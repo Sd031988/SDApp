@@ -124,7 +124,7 @@
   function vergleichFreigeben(liste,basis) {
     return new Promise(resolve => {
       const dialog=document.createElement('dialog');
-      dialog.style.cssText='max-width:min(92vw,900px);max-height:85vh;width:900px;overflow:auto;color:inherit;background:var(--panel,#fff);';
+      dialog.style.cssText='max-width:min(92vw,900px);max-height:85vh;width:900px;overflow:auto;color:#e5e7eb;background:#172033;';
       const titel=document.createElement('h2'); titel.textContent='Dateivergleich – KI-Änderungen prüfen';
       const hinweis=document.createElement('p'); hinweis.textContent='Prüfe den bisherigen und neuen Inhalt. Erst deine Freigabe speichert die Änderungen.';
       dialog.append(titel,hinweis);
@@ -191,7 +191,7 @@
       if (LAEUFT) return;
       if (!aktuell(HALT)) { ZURUECK = []; HALT = null; zurueckZeigen(); status('Projekt geändert. Bitte neue KI-Anfrage erstellen.', 'fehler'); return; }
       LAEUFT = true;
-      try { const l = ZURUECK; ZURUECK = []; HALT = null; zurueckZeigen(); const r = await anwenden(l, 'trotzdem'); status('✓ Übernommen: ' + r.geaendert.concat(r.neu).join(', ') + '. „Rückgängig“ holt den alten Stand zurück.', 'ok'); }
+      try { const l = ZURUECK; const r = await anwenden(l, 'trotzdem'); ZURUECK = []; HALT = null; zurueckZeigen(); status('✓ Übernommen: ' + r.geaendert.concat(r.neu).join(', ') + '. „Rückgängig“ holt den alten Stand zurück.', 'ok'); }
       catch(e) { status(e.message, 'fehler'); }
       finally { LAEUFT = false; }
     };
@@ -312,5 +312,5 @@
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bauen); else bauen();
-  window.SDKIAendern = { zeigen, einfuegen, rueckgaengig, anfrageBauen, _luecke: luecke };
+  window.SDKIAendern = { zeigen, einfuegen, rueckgaengig, anfrageBauen, _luecke: luecke, vergleichFreigeben };
 })();
