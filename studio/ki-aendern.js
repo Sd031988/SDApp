@@ -121,10 +121,43 @@
     if (S.aktiv && p.dateien[S.aktiv] == null) S.aktiv=Object.keys(p.dateien)[0]||null;
     return true;
   }
+  function vergleichFreigeben(liste,basis) {
+    return new Promise(resolve => {
+      const dialog=document.createElement('dialog');
+      dialog.style.cssText='max-width:min(92vw,900px);max-height:85vh;width:900px;overflow:auto;color:inherit;background:var(--panel,#fff);';
+      const titel=document.createElement('h2'); titel.textContent='Dateivergleich – KI-Änderungen prüfen';
+      const hinweis=document.createElement('p'); hinweis.textContent='Prüfe den bisherigen und neuen Inhalt. Erst deine Freigabe speichert die Änderungen.';
+      dialog.append(titel,hinweis);
+      for(const f of liste) {
+        const h=document.createElement('h3'); h.textContent=f.path;
+        dialog.append(h);
+        for(const [label,inhalt] of [['Bisher',basis.files[f.path]],['Neu',f.content]]) {
+          const l=document.createElement('strong'); l.textContent=label;
+          const pre=document.createElement('pre'); pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:32vh;overflow:auto;border:1px solid #888;padding:8px;';
+          pre.textContent=inhalt===undefined?'(Neue Datei)':inhalt;
+          dialog.append(l,pre);
+        }
+      }
+      const abbrechen=document.createElement('button'); abbrechen.textContent='Abbrechen';
+      const ok=document.createElement('button'); ok.textContent='Geprüft – Änderungen übernehmen';
+      let fertig=false;
+      const ende=wert=>{if(fertig)return;fertig=true;dialog.remove();resolve(wert);};
+      abbrechen.onclick=()=>ende(false); ok.onclick=()=>ende(true);
+      dialog.addEventListener('cancel',e=>{e.preventDefault();ende(false);});
+      dialog.addEventListener('close',()=>ende(false));
+      dialog.append(abbrechen,ok); document.body.append(dialog);
+      try {dialog.showModal();abbrechen.focus();} catch(e){ende(false);}
+    });
+  }
+
   async function anwenden(liste, quelle) {
     const p=S.p, basis=stand();
     const echt=liste.filter(f=>basis.files[f.path]!==f.content);
     if (!echt.length) return {geaendert:[],neu:[]};
+    // Every quick apply, including an override, requires a visible comparison.
+    const freigabe = await vergleichFreigeben(echt,basis);
+    if (!freigabe) throw Error('KI-Übernahme abgebrochen. Keine Datei geändert.');
+    if (!aktuell(basis)) throw Error('Projekt wurde während der Prüfung geändert.');
     const vorher=Object.fromEntries(echt.map(f=>[f.path,basis.files[f.path]]));
     const changes=Object.fromEntries(echt.map(f=>[f.path,f.content]));
     const geaendert=echt.filter(f=>vorher[f.path]!==undefined).map(f=>f.path);
