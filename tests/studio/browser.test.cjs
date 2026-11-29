@@ -416,8 +416,17 @@ const assert = require('node:assert/strict');
     await page.locator('#kiAnalyse').click();
     assert.equal(await page.locator('#kiDirect').isEnabled(),true,'Direkt-import button enabled for recognized code');
     assert.equal(await page.locator('#kiFiles .kiFile').count(),4,'All recognized code files listed');
-    page.once('dialog',dialog=>dialog.accept());
     await page.locator('#kiDirect').click();
+    const comparison=page.locator('dialog[open]').filter({hasText:'Dateivergleich – KI-Änderungen prüfen'});
+    await comparison.waitFor({state:'visible'});
+    const contents=await comparison.locator('pre').allTextContents();
+    assert(contents.includes(directBefore.html),'Comparison shows complete original HTML');
+    assert(contents.some(v=>v.includes('id="direkt"')),'Comparison shows proposed HTML');
+    await comparison.getByRole('button',{name:'Abbrechen',exact:true}).click();
+    await comparison.waitFor({state:'detached'});
+    assert.deepEqual(await page.evaluate(async()=>({name:S.p.name,html:S.p.dateien['index.html'],versionCount:S.p.versionen.length,saved:(await projLesen(S.p.name)).dateien['index.html']})),{...directBefore,saved:directBefore.html},'Cancellation preserves project, stored file and versions');
+    await page.locator('#kiDirect').click();
+    await comparison.getByRole('button',{name:'Geprüft – Änderungen übernehmen',exact:true}).click();
     await page.waitForFunction(()=>document.querySelector('#kiOverlay').hidden,{timeout:10000});
     const directAfter=await page.evaluate(async()=>({
       name:S.p.name,html:S.p.dateien['index.html'],python:S.p.dateien['main.py'],
@@ -544,8 +553,8 @@ const assert = require('node:assert/strict');
     await page.locator('#kiResult').fill('### Datei: index.html\n'+ticks+'html\n'+changedHtml+'\n'+ticks);
     await page.locator('#kiAnalyse').click();
     assert.equal(await page.locator('#kiFiles .kiFile').count(),1,'Only requested updated file is imported');
-    page.once('dialog',dialog=>dialog.accept());
     await page.locator('#kiDirect').click();
+    await page.locator('dialog[open]').filter({hasText:'Dateivergleich – KI-Änderungen prüfen'}).getByRole('button',{name:'Geprüft – Änderungen übernehmen',exact:true}).click();
     await page.waitForFunction(()=>document.querySelector('#kiOverlay').hidden,{timeout:12000});
     const changeAfter=await page.evaluate(()=>({
       project:S.p.name,html:S.p.dateien['index.html'],js:S.p.dateien['js/app.js'],
