@@ -226,9 +226,10 @@
   }
   let formatLaeuft=false;
   async function formatierenPy() {
-    if(formatLaeuft||!S.p||!S.cm||!S.aktiv||!/\.pyw?$/i.test(S.aktiv))return;
-    const projekt=S.p,pfad=S.aktiv,editor=S.cm,doc=editor.getDoc(),alt=editor.getValue();
-    const aktuell=()=>S.p===projekt&&S.aktiv===pfad&&S.cm===editor&&editor.getDoc()===doc&&editor.getValue()===alt;
+    if(!S.p||!S.cm||!S.aktiv||!/\.pyw?$/i.test(S.aktiv))return;
+    if(formatLaeuft){toast('Eine Formatierung läuft bereits. Bitte anschließend erneut versuchen.');return;}
+    const projekt=S.p,pfad=S.aktiv,editor=S.cm,doc=editor.getDoc(),alt=editor.getValue(),dateien=projekt.dateien,gespeichert=dateien[pfad];
+    const aktuell=()=>S.p===projekt&&S.aktiv===pfad&&S.cm===editor&&editor.getDoc()===doc&&editor.getValue()===alt&&projekt.dateien===dateien&&dateien[pfad]===gespeichert;
     formatLaeuft=true;
     try {
       toast('✨ Formatiere mit Ruff …');
@@ -239,7 +240,7 @@
       if(typeof neu==='string'&&neu!==alt){
         const pos=editor.getCursor();
         editor.setValue(neu);editor.setCursor(pos);
-        if(S.p===projekt&&S.aktiv===pfad&&S.cm===editor&&editor.getDoc()===doc&&editor.getValue()===neu){
+        if(S.p===projekt&&S.aktiv===pfad&&S.cm===editor&&editor.getDoc()===doc&&editor.getValue()===neu&&projekt.dateien===dateien&&(dateien[pfad]===gespeichert||dateien[pfad]===neu)){
           projekt.dateien[pfad]=neu;
           if(typeof speichernBald==='function')speichernBald();
           toast('✨ Mit Ruff formatiert');
