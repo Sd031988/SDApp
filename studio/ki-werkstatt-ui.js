@@ -274,7 +274,7 @@ function renderCodeReview(){
  const report=engine.review(selectedFiles(),stagedSnapshot||currentFiles());
  const parserButton=node('button','','Erweiterte Syntax- und Codeprüfung (ESLint / Ruff / JSON)');
  parserButton.type='button';
- const parserResults=node('div','kiHint','Optional: nutzt bereits geladene Prüfmodule; startet keine CDN-Anfragen. Kein Projektcode wird ausgeführt. HTML/CSS werden hier nicht syntaktisch geprüft.');
+ const parserResults=node('div','kiHint','Optional: nutzt bereits geladene Prüfmodule; startet keine CDN-Anfragen. Kein Projektcode wird ausgeführt. Nur eigenständige .css-Dateien: lokale Strukturprüfung, keine vollständige Grammatikprüfung. HTML und eingebettete Styles werden nicht geprüft.');
  items.append(parserButton,parserResults);
  parserButton.onclick=async()=>{
   const files=selectedFiles().map(f=>({path:f.path,content:f.content}));
@@ -289,6 +289,7 @@ function renderCodeReview(){
     const result=engine?.pruefeKandidat?await engine.pruefeKandidat(f.path,f.content,context):{status:'unavailable',findings:[]};
     if(!parserResults.isConnected)return;
     if(result.status==='truncated'){unchecked++;parserResults.append(node('p','',f.path+': Befunde abgeschnitten (maximal 200).'));}
+    else if(result.status==='partial'){unchecked++;parserResults.append(node('p','',f.path+': Teilprüfung (CSS-Klammern, Kommentare und Zeichenketten).'+(result.truncated?' Weitere Befunde abgeschnitten (maximal 100).':'')));}
     else if(result.status!=='checked'){unchecked++;parserResults.append(node('p','',f.path+': nicht geprüft ('+(result.status==='unsupported'?'Sprache nicht unterstützt':'Prüfer nicht verfügbar oder Dateilimit')+')'));continue;}
     for(const d of result.findings){
      if(d.severity==='error')errors++;else warnings++;

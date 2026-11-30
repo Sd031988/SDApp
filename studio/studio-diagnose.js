@@ -20,6 +20,43 @@ function attr(tag,name){
   const m=new RegExp('(?:^|\\s)'+name+'\\s*=\\s*(?:"([^"]*)"|\\x27([^\\x27]*)\\x27|([^\\s>]+))','i').exec(tag);
   return m?(m[1]??m[2]??m[3]):null;
 }
+// Conservative lexical CSS checks; not a full CSS grammar validator.
+function cssSyntax(source){
+ source=source.replace(/\r\n|\r|\f/g,'\n');
+ const findings=[],stack=[];let quote='',quoteAt=null,comment=null,url=null,escaped=false,line=1,col=1,truncated=false;
+ const add=(at,text)=>{if(findings.length<100)findings.push({line:at.line,col:at.col,severity:'error',text});else truncated=true;};
+ for(let i=0;i<source.length;i++){
+  const c=source[i],n=source[i+1],at={line,col};
+  if(c==='\n'){line++;col=1;}else col++;
+  if(comment){if(c==='*'&&n==='/'){comment=null;i++;col++;}continue;}
+  if(escaped){escaped=false;continue;}
+  if(c==='\\'){escaped=true;continue;}
+  if(url){if(c===')')url=null;continue;}
+  if(quote){
+   if(c===quote)quote='';
+   else if(c==='\n'){add(at,'Nicht erlaubter Zeilenumbruch in CSS-Zeichenkette.');quote='';}
+   continue;
+  }
+  if(c==='/'&&n==='*'){comment=at;i++;col++;continue;}
+  if(c==='"'||c==="'"){quote=c;quoteAt=at;continue;}
+  if(c==='('&&/url$/i.test(source.slice(Math.max(0,i-3),i))&&
+     (i<4||!/[\w\u0080-\uffff\\-]/.test(source[i-4]))){
+   let j=i+1;while(/[\t\n ]/.test(source[j]||''))j++;
+   if(source[j]!=='"'&&source[j]!=="'"){url=at;continue;}
+  }
+  if(c==='{'||c==='('||c==='[')stack.push({c,...at});
+  else if(c==='}'||c===')'||c===']'){
+   const expected={'}':'{',')':'(',']':'['}[c];
+   if(stack.at(-1)?.c===expected)stack.pop();
+   else add(at,'Unerwartete schließende CSS-Klammer: '+c);
+  }
+ }
+ if(comment)add(comment,'CSS-Kommentar nicht geschlossen.');
+ if(quote)add(quoteAt,'CSS-Zeichenkette nicht geschlossen.');
+ if(url)add(url,'CSS-URL nicht geschlossen.');
+ for(const item of stack)add(item,'CSS-Klammer nicht geschlossen: '+item.c);
+ return {findings,truncated};
+}
 function inspect(input){
  const issues=[],files=input&&typeof input==='object'?input:{};
  const has=p=>Object.prototype.hasOwnProperty.call(files,p);
@@ -79,7 +116,7 @@ function fixPrompt(issues,projectName){
   'Keine geheimen Zugangsdaten anfordern. Bestehende Dateien möglichst unverändert lassen.',
   'Wenn Informationen fehlen, benötigte Datei nennen statt sie zu erfinden.'].join('\n');
 }
-const api={inspect,resolvePath,fixPrompt};
+const api={inspect,resolvePath,fixPrompt,cssSyntax};
 root.SDKIDiagnose=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
