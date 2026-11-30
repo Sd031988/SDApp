@@ -66,3 +66,16 @@ test('transient code data are not mutated or sent anywhere by test module',()=>{
  assert(html.includes('id="kiTestResults"'));
  assert(html.includes('ki-test-loop.js'));
 });
+
+test('missing or malformed dependency verification cannot pass',()=>{
+ const files=[{path:'app.js',content:'const x=1;'}];
+ for(const graph of [undefined,()=>null,()=>({}),()=>{throw Error('failed');}])
+  assert.equal(run(files,{},review,graph).blocked,true);
+});
+test('incomplete review and dependency result limits block staging',()=>{
+ const files=[{path:'app.js',content:'const x=1;'}];
+ assert.equal(run(files,{},()=>({findings:[],scanned:0}),projectGraph).blocked,true);
+ const result=run(files,{},review,()=>({missing:Array.from({length:81},(_,i)=>({from:'other.js',to:i+'.js'}))}));
+ assert.equal(result.blocked,true);
+ assert(result.tests.some(t=>t.id==='graph-limit'));
+});
