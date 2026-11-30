@@ -134,6 +134,12 @@ function inspect(input){
        if(href&&href.startsWith('/'))add(file,source,m.index,'base','Absoluter <base>-Pfad kann die Studio-Vorschau umgehen: '+href,'Relative Pfade verwenden oder <base> entfernen.','warning');
      }
    }else if(/\.css$/i.test(file)){
+     const structural=cssSyntax(source);
+     for(const finding of structural.findings){
+       if(issues.length>=100)break;
+       issues.push({file,...finding,kind:'css-structure',suggestion:'CSS-Struktur an der angegebenen Position prüfen.'});
+     }
+     if(structural.truncated&&issues.length<100)issues.push({file,line:1,kind:'limit',severity:'warning',text:'Weitere CSS-Strukturbefunde abgeschnitten.',suggestion:'Datei einzeln prüfen.'});
      for(const m of source.matchAll(/@import\s+(?:url\(\s*)?["']([^"']+)["']/gi))reference(file,source,m.index,m[1],'asset');
      for(const m of source.matchAll(/url\(\s*(?:"([^"]+)"|'([^']+)'|([^'")\s]+))\s*\)/gi))reference(file,source,m.index,m[1]||m[2]||m[3],'asset');
    }else if(/\.json$/i.test(file)){
