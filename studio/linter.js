@@ -53,9 +53,9 @@
     return { zeile: s.row || s.line || 1, spalte: s.column || s.col || 1 };
   }
 
-  function ruffPruefen(pfad, text) {
+  function ruffPruefen(pfad, text, limit=200) {
     const roh = ruff.ws.check(text) || [];
-    return roh.slice(0, 200).map(d => {
+    return roh.slice(0, limit).map(d => {
       const code = d.code || (d.kind && d.kind.name) || '';
       const st = ort(d, 'start_location', 'location'), en = ort(d, 'end_location', 'end');
       const msg = String(d.message || d.body || '').trim();
@@ -128,7 +128,7 @@
     }
     return namen;
   }
-  function eslintPruefen(pfad, text, namen) {
+  function eslintPruefen(pfad, text, namen, limit=200) {
     const modul = /\.mjs$/i.test(pfad) || /^\s*(import\s[\s\S]*?from\s|import\s*['"]|export\s)/m.test(text);
     const cfg = [{
       files: ['**/*'],
@@ -143,7 +143,7 @@
       }
     }];
     const roh = eslint.linter.verify(text, cfg, { filename: pfad.split('/').pop() }) || [];
-    return roh.slice(0, 200).map(d => {
+    return roh.slice(0, limit).map(d => {
       const regel = d.ruleId || '';
       const syntax = d.fatal || !regel;
       return {
@@ -224,5 +224,32 @@
     } catch (e) { toast('Formatieren ging nicht: ' + String(ruffFehler || (e && e.message) || e).split('\n')[0].slice(0, 140)); }
   }
 
-  window.SDLinter = { lintenJetzt, ruffLaden, eslintLaden, nachDiagnose, get eslintStatus() { return eslint ? 'bereit ' + eslint.version : (eslintFehler ? 'Fehler: ' + eslintFehler : 'nicht geladen'); }, formatieren: formatierenPy, get ruffStatus() { return ruff ? 'bereit ' + ruff.version : (ruffFehler ? 'Fehler: ' + ruffFehler : 'nicht geladen'); }, _cache: cache };
+  // Explicit candidate checks: never modify the editor, cache or project.
+  async function pruefeKandidat(pfad, text, dateien={}) {
+    if(typeof text!=='string'||text.length>180000)return {status:'unavailable',findings:[]};
+    try {
+      if(/\.json$/i.test(pfad)){
+        try{JSON.parse(text);return {status:'checked',findings:[]};}
+        catch(e){
+          const msg=String(e.message||''), pos=/position\s+(\d+)/i.exec(msg), lc=/line\s+(\d+)\s+column\s+(\d+)/i.exec(msg);
+          const prefix=pos?text.slice(0,Math.min(text.length,Number(pos[1]))):null;
+          const lines=prefix===null?null:prefix.split(/\r\n|\r|\n/);
+          return {status:'checked',findings:[{line:lines?lines.length:lc?Number(lc[1]):null,col:lines?lines.at(-1).length+1:lc?Number(lc[2]):null,severity:'error',text:'Ungültige JSON-Syntax'}]};
+        }
+      }
+      if(/\.pyw?$/i.test(pfad)){
+        // Do not initiate unverified CDN loads from the candidate workflow.
+        if(!ruff)return {status:'unavailable',findings:[]};
+        const findings=ruffPruefen(pfad,text,201);
+        return {status:findings.length>200?'truncated':'checked',findings:findings.slice(0,200)};
+      }
+      if(/\.(?:m?js|cjs|jsx)$/i.test(pfad)){
+        if(!eslint)return {status:'unavailable',findings:[]};
+        const findings=eslintPruefen(pfad,text,projektNamen({...dateien,[pfad]:text}),201);
+        return {status:findings.length>200?'truncated':'checked',findings:findings.slice(0,200)};
+      }
+      return {status:'unsupported',findings:[]};
+    }catch(_){return {status:'unavailable',findings:[]};}
+  }
+  window.SDLinter = { pruefeKandidat, lintenJetzt, ruffLaden, eslintLaden, nachDiagnose, get eslintStatus() { return eslint ? 'bereit ' + eslint.version : (eslintFehler ? 'Fehler: ' + eslintFehler : 'nicht geladen'); }, formatieren: formatierenPy, get ruffStatus() { return ruff ? 'bereit ' + ruff.version : (ruffFehler ? 'Fehler: ' + ruffFehler : 'nicht geladen'); }, _cache: cache };
 })();
