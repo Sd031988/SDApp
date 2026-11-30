@@ -26,7 +26,7 @@ function run(files,original,reviewFn,graphFn){
  for(const f of valid)Object.defineProperty(source,f.path,{value:f.content,writable:true,enumerable:true,configurable:true});
  let review=null;
  try{if(typeof reviewFn==='function')review=reviewFn(valid,previous);}catch(_){}
- if(!review||review.blocked||review.skipped||review.truncated){
+ if(!review||!Array.isArray(review.findings)||review.scanned!==valid.length||review.blocked||review.skipped||review.truncated){
   add('review-blocked','','Sicherheits- oder Vollständigkeitsprüfung nicht bestanden','fail','review');
  }
  for(const finding of (review&&Array.isArray(review.findings)?review.findings:[]).slice(0,75)){
@@ -46,14 +46,15 @@ function run(files,original,reviewFn,graphFn){
  if(typeof graphFn==='function'){
   try{
    const graph=graphFn(source);
-   if(graph&&graph.truncated)add('graph-limit','','Dateiverknüpfungen nur teilweise geprüft','fail','limit');
+   if(!graph||!Array.isArray(graph.missing))throw Error('Ungültiger Prüfbericht');
+   if(graph.truncated||graph.missing.length>80)add('graph-limit','','Dateiverknüpfungen nur teilweise geprüft','fail','limit');
    for(const edge of (graph&&Array.isArray(graph.missing)?graph.missing:[]).slice(0,80)){
     if(!valid.some(f=>f.path===edge.from))continue;
     add('asset:'+edge.from+':'+edge.to,edge.from,
       'Lokale Verknüpfung verweist auf fehlende Datei','fail','asset');
    }
   }catch(_){add('graph-error','','Dateiverknüpfungen konnten nicht geprüft werden','fail','graph');}
- }
+ }else add('graph-unavailable','','Dateiverknüpfungsprüfung nicht verfügbar','fail','graph');
  // Completeness of the test mechanism itself is a hard gate, not a warning.
  if(overflow){
   tests.pop();
