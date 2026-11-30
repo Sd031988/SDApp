@@ -20,7 +20,8 @@
   const FEHLER = /^(E9|F821|F822|F823|F63|F7|invalid-syntax|syntax)/i;
   let ruff = null, ruffLaedt = null, ruffFehler = '';
   const cache = new Map();   // pfad -> { text, funde }
-  let lintTimer = null, marken = [];
+  let lintTimer = null, marken = [], cacheProjekt = null, lintGeneration = 0;
+  function projektCache(){if(cacheProjekt!==S.p){cache.clear();cacheProjekt=S.p;lintGeneration++;}}
 
   async function ruffLaden() {
     if (ruff) return ruff;
@@ -160,6 +161,7 @@
   const aktuellerText = p => (S.docs[p] && typeof S.docs[p].getValue === 'function') ? S.docs[p].getValue() : S.p.dateien[p];
 
   function ergebnisseEinfuegen() {
+    projektCache();
     if (!S.p) return;
     const alle = [];
     for (const p of pyDateien().concat(jsDateien())) { const c = cache.get(p); if (c && c.text === aktuellerText(p)) alle.push(...c.funde); }
@@ -167,35 +169,43 @@
   }
 
   async function lintenJetzt() {
+    projektCache();
+    const projekt=S.p, generation=++lintGeneration;
+    const aktuell=()=>S.p===projekt&&generation===lintGeneration;
     const py = pyDateien(), js = jsDateien();
     let neu = false;
     if (py.length) {
       try {
         await ruffLaden();
-        for (const p of py) {
+        if(!aktuell())return;
+        for (const p of pyDateien()) {
           const text = aktuellerText(p), c = cache.get(p);
           if (c && c.text === text) continue;
-          try { cache.set(p, { text, funde: ruffPruefen(p, text) }); neu = true; } catch (e) { cache.set(p, { text, funde: [] }); }
+          try { cache.set(p, { text, funde: ruffPruefen(p, text) }); neu = true; } catch (e) { cache.delete(p); neu=true; }
         }
       } catch (e) { /* Ruff nicht verfügbar */ }
     }
     if (js.length) {
       try {
         await eslintLaden();
+        if(!aktuell())return;
+        const js=jsDateien();
         const alle = {}; for (const p of js) alle[p] = aktuellerText(p);
         const namen = projektNamen(alle), schluessel = [...namen].sort().join(',');
         for (const p of js) {
           const text = alle[p], c = cache.get(p);
           if (c && c.text === text && c.namen === schluessel) continue;
-          try { cache.set(p, { text, namen: schluessel, funde: eslintPruefen(p, text, namen) }); neu = true; } catch (e) { cache.set(p, { text, namen: schluessel, funde: [] }); }
+          try { cache.set(p, { text, namen: schluessel, funde: eslintPruefen(p, text, namen) }); neu = true; } catch (e) { cache.delete(p); neu=true; }
         }
       } catch (e) { /* ESLint nicht verfügbar */ }
     }
+    if(!aktuell())return;
     if (neu) { ergebnisseEinfuegen(); if (typeof probleme === 'function') probleme(); }
     markieren();
   }
 
   function markieren() {
+    projektCache();
     marken.forEach(m => { try { m.clear(); } catch (e) { /* egal */ } }); marken = [];
     if (!S.cm || !S.aktiv || !/\.(pyw?|m?js|cjs|jsx)$/i.test(S.aktiv)) return;
     const c = cache.get(S.aktiv); if (!c || c.text !== aktuellerText(S.aktiv)) return;
