@@ -65,3 +65,21 @@ test('AI workbench mounts review in preview and blocks high confidence secrets b
  assert(ui.includes('kiReviewFindings'));
  assert(ui.includes('review.blocked'));
 });
+
+test('late credentials remain blocking after the advisory display limit',()=>{
+ const token='ghp_'+'X'.repeat(30);
+ const r=review([{path:'warnings.js',content:'eval(x);\n'.repeat(90)},
+  {path:'late.js',content:'const token="'+token+'";'}],{});
+ assert.equal(r.warnings,90);
+ assert.equal(r.critical,1);
+ assert.equal(r.blocked,true);
+ assert.equal(r.truncated,true);
+ assert(r.findings.some(f=>f.rule==='secret-value'));
+ assert(r.findings.length<=75);
+ assert(!JSON.stringify(r).includes(token));
+});
+test('files beyond the scan limit are explicitly unreviewed',()=>{
+ const r=review(Array.from({length:41},(_,i)=>({path:i+'.js',content:''})),{});
+ assert.equal(r.scanned,40);
+ assert.equal(r.skipped,1);
+});

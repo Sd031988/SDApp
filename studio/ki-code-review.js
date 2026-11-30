@@ -17,10 +17,17 @@ function review(files,original){
  const inputs=Array.isArray(files)?files.slice(0,40):[];
  const previous=original&&typeof original==='object'?original:{};
  const findings=[];
- let scanned=0,skipped=0;
+ let scanned=0,skipped=Array.isArray(files)?Math.max(0,files.length-inputs.length):0;
+ let critical=0,warnings=0,infos=0,truncated=false;
  function add(path,line,severity,rule,title,advice){
-  if(findings.length>=MAX_FINDINGS)return;
-  findings.push({file:String(path).slice(0,220),line,rule,severity,title,advice});
+  if(severity==='critical')critical++;else if(severity==='warning')warnings++;else infos++;
+  const finding={file:String(path).slice(0,220),line,rule,severity,title,advice};
+  if(findings.length<MAX_FINDINGS){findings.push(finding);return;}
+  truncated=true;
+  if(severity==='critical'){
+   const index=findings.findIndex(f=>f.severity!=='critical');
+   if(index!==-1)findings[index]=finding;
+  }
  }
  for(const f of inputs){
   if(!f||typeof f.path!=='string'||typeof f.content!=='string'||f.content.startsWith('data:')){skipped++;continue;}
@@ -32,11 +39,11 @@ function review(files,original){
   if(/(?:^|\/)(?:\.env(?:\..*)?|credentials?(?:\..+)?|secrets?(?:\..+)?|id_rsa|id_ed25519|[^/]*private[-_]?key[^/]*)$/i.test(path))
    add(path,1,'critical','secret-path','Mögliche Zugangsdaten-Datei','Datei nicht als KI-Code übernehmen oder veröffentlichen.');
   const secret=/(?:-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|(?:sk-proj-|sk_live_|github_pat_|ghp_)[a-z0-9_-]{12,}|AIza[a-zA-Z0-9_-]{25,})/i;
-  for(let i=0;i<lines.length&&findings.length<MAX_FINDINGS;i++)
+  for(let i=0;i<lines.length;i++)
    if(secret.test(lines[i]))add(path,i+1,'critical','secret-value','Möglicher echter Zugangsschlüssel','Geheimnis entfernen und gegebenenfalls widerrufen. Der Wert wird hier nicht angezeigt.');
   const span=changedLines(Object.prototype.hasOwnProperty.call(previous,path)?previous[path]:undefined,code);
   if(span.end<span.start)continue;
-  for(let i=span.start-1;i<span.end&&findings.length<MAX_FINDINGS;i++){
+  for(let i=span.start-1;i<span.end;i++){
    const line=lines[i]||'',trim=line.trim();
    if(!trim||/^(?:\/\/|#(?!include\b)|\*|\/\*|<!--)/.test(trim))continue;
    const js=/\.(?:[cm]?js|jsx|tsx?|ts)$/i.test(path);
@@ -64,10 +71,7 @@ function review(files,original){
  }
  const order={critical:0,warning:1,info:2};
  findings.sort((a,b)=>order[a.severity]-order[b.severity]||a.file.localeCompare(b.file)||a.line-b.line);
- const critical=findings.filter(f=>f.severity==='critical').length;
- const warnings=findings.filter(f=>f.severity==='warning').length;
- const infos=findings.filter(f=>f.severity==='info').length;
- return {findings,critical,warnings,infos,scanned,skipped,truncated:findings.length>=MAX_FINDINGS,
+ return {findings,critical,warnings,infos,scanned,skipped,truncated,
   blocked:critical>0,checksExecuted:false,localOnly:true};
 }
 const api={review,changedLines};
