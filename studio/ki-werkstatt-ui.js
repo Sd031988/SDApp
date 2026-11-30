@@ -272,6 +272,34 @@ function renderCodeReview(){
   headline.dataset.state='blocked';return null;
  }
  const report=engine.review(selectedFiles(),stagedSnapshot||currentFiles());
+ const parserButton=node('button','','Erweiterte Syntax- und Codeprüfung (ESLint / Ruff / JSON)');
+ parserButton.type='button';
+ const parserResults=node('div','kiHint','Optional: nutzt bereits geladene Prüfmodule; startet keine CDN-Anfragen. Kein Projektcode wird ausgeführt. HTML/CSS werden hier nicht syntaktisch geprüft.');
+ items.append(parserButton,parserResults);
+ parserButton.onclick=async()=>{
+  const files=selectedFiles().map(f=>({path:f.path,content:f.content}));
+  parserButton.disabled=true;
+  parserResults.textContent='Prüfung läuft …';
+  const engine=window.SDLinter;
+  const context={...currentFiles(),...Object.fromEntries(files.map(f=>[f.path,f.content]))};
+  let errors=0,warnings=0,unchecked=0;
+  parserResults.replaceChildren();
+  try{
+   for(const f of files.slice(0,40)){
+    const result=engine?.pruefeKandidat?await engine.pruefeKandidat(f.path,f.content,context):{status:'unavailable',findings:[]};
+    if(!parserResults.isConnected)return;
+    if(result.status==='truncated'){unchecked++;parserResults.append(node('p','',f.path+': Befunde abgeschnitten (maximal 200).'));}
+    else if(result.status!=='checked'){unchecked++;parserResults.append(node('p','',f.path+': nicht geprüft ('+(result.status==='unsupported'?'Sprache nicht unterstützt':'Prüfer nicht verfügbar oder Dateilimit')+')'));continue;}
+    for(const d of result.findings){
+     if(d.severity==='error')errors++;else warnings++;
+     parserResults.append(node('p','',f.path+(d.line==null?' (Position unbekannt)':':'+d.line+':'+d.col)+' · '+d.text));
+    }
+   }
+   unchecked+=Math.max(0,files.length-40);
+   parserResults.prepend(node('p','',errors+' angezeigte Fehler, '+warnings+' angezeigte Warnungen, '+unchecked+' nicht vollständig geprüfte Dateien. Diagnose des ausgewählten KI-Entwurfs, kein Laufzeittest und keine Freigabe.'));
+  }catch(_){parserResults.append(node('p','','Prüfung abgebrochen oder unvollständig.'));}
+  finally{parserButton.disabled=false;}
+ };
  const guard=window.SDKIAendern?._luecke;
  const basis=stagedSnapshot||currentFiles();
  const incomplete=typeof guard==='function'?selectedFiles().map(f=>({path:f.path,reason:guard(f.path,f.content,basis[f.path])})).filter(f=>f.reason):null;
@@ -298,32 +326,6 @@ function renderCodeReview(){
  }
  if(report.skipped&&report.blocked)items.append(node('p','kiMessage',report.skipped+' Datei(en) konnten nicht vollständig geprüft werden. Übernahme bleibt gesperrt.'));
  if(report.truncated||report.findings.length>50)items.append(node('p','kiHint','Weitere Befunde nicht angezeigt. Bitte Code zusätzlich manuell prüfen.'));
- const parserButton=node('button','','Erweiterte Syntax- und Codeprüfung (ESLint / Ruff / JSON)');
- parserButton.type='button';
- const parserResults=node('div','kiHint','Optional: lädt bei Bedarf Prüfmodule vom CDN. Kein Projektcode wird ausgeführt. HTML/CSS werden hier nicht syntaktisch geprüft.');
- items.append(parserButton,parserResults);
- parserButton.onclick=async()=>{
-  const files=selectedFiles().map(f=>({path:f.path,content:f.content}));
-  parserButton.disabled=true;
-  parserResults.textContent='Prüfung läuft …';
-  const engine=window.SDLinter;
-  let errors=0,warnings=0,unchecked=0;
-  parserResults.replaceChildren();
-  try{
-   for(const f of files.slice(0,40)){
-    const result=engine?.pruefeKandidat?await engine.pruefeKandidat(f.path,f.content):{status:'unavailable',findings:[]};
-    if(!parserResults.isConnected)return;
-    if(result.status!=='checked'){unchecked++;parserResults.append(node('p','',f.path+': nicht geprüft ('+(result.status==='unsupported'?'Sprache nicht unterstützt':'Prüfer nicht verfügbar oder Dateilimit')+')'));continue;}
-    for(const d of result.findings){
-     if(d.severity==='error')errors++;else warnings++;
-     parserResults.append(node('p','',f.path+':'+d.line+':'+d.col+' · '+d.text));
-    }
-   }
-   unchecked+=Math.max(0,files.length-40);
-   parserResults.prepend(node('p','',errors+' Fehler, '+warnings+' Warnungen, '+unchecked+' ungeprüfte Dateien. Diagnose des ausgewählten KI-Entwurfs, kein Laufzeittest und keine Freigabe.'));
-  }catch(_){parserResults.append(node('p','','Prüfung abgebrochen oder unvollständig.'));}
-  finally{parserButton.disabled=false;}
- };
  return report;
 }
 
