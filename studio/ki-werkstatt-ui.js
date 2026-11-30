@@ -586,17 +586,15 @@ async function applyDirect(){
    Object.fromEntries(changes.map(f=>[f.path,f.content])),null)||[];
  const secrets=risk.filter(i=>i.kind==='secret');
  if(secrets.length){status('Sicherheitsprüfung blockiert den Import: '+secrets.map(i=>i.file).join(', ')+'. Bitte Zugangsdaten entfernen.',true);return}
- const replaced=changes.filter(f=>Object.prototype.hasOwnProperty.call(latest,f.path)).length;
- if(changes.length&&!window.confirm(
-  'Ausgewählte KI-Dateien DIREKT in das geöffnete Projekt „'+S.p.name+'“ übernehmen?\n\n'+
-  changes.length+' neue/geänderte Datei(en), davon '+replaced+' bestehende Datei(en) ersetzen.\n'+
-  changes.map(f=>'• '+f.path).join('\n')+
-  '\n\nVorher wird eine Sicherung unter 🕘 Versionen gespeichert. Der Code wird NICHT automatisch ausgeführt.'
- ))return;
  busy=true;updateActions();
  const project=S.p;
  try{
   if(changes.length){
+   if(!window.SDKIAendern?.vergleichFreigeben)throw Error('Dateivergleich nicht verfügbar.');
+   if(!await window.SDKIAendern.vergleichFreigeben(changes,{files:latest}))return;
+   if(S.p!==project)throw Error('Projekt wurde während der Prüfung gewechselt.');
+   const reviewed=currentFiles();
+   for(const f of selected)if(reviewed[f.path]!==latest[f.path])throw Error('Datei wurde während der Prüfung geändert: '+f.path);
    await versionNeu('Vor direktem KI-Code-Import',true);
    if(S.p!==project)throw Error('Projekt wurde während des Imports gewechselt');
    const now=currentFiles();
