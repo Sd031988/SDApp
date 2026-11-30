@@ -61,14 +61,14 @@ function cssSyntax(source){
 function htmlSyntax(source){
  source=source.replace(/\r\n|\r/g,'\n');
  const findings=[];let truncated=false,i=0;
- const starts=[0];for(let j=0;j<source.length;j++)if(source[j]==='\n')starts.push(j+1);
+ const starts=[0];for(let j=0;j<source.length;j++)if(source[j]==='\n'||source[j]==='\f')starts.push(j+1);
  function loc(at){let lo=0,hi=starts.length;while(lo+1<hi){const mid=(lo+hi)>>1;if(starts[mid]<=at)lo=mid;else hi=mid;}return {line:lo+1,col:at-starts[lo]+1};}
  function add(at,text){if(findings.length<100)findings.push({...loc(at),severity:'error',text});else truncated=true;}
  const raw=new Set(['style','script','textarea','title','xmp','iframe','noembed','noframes','noscript']);
  while(i<source.length){
   const at=source.indexOf('<',i);if(at<0)break;i=at+1;
   if(source.startsWith('<!--',at)){
-   const end=source.indexOf('-->',at+4);if(end<0){add(at,'HTML-Kommentar nicht geschlossen.');break;}i=end+3;continue;
+   const end=/--!?>/g;end.lastIndex=at+4;const close=end.exec(source);if(!close){add(at,'HTML-Kommentar nicht geschlossen.');break;}i=end.lastIndex;continue;
   }
   const m=/^<(\/?)([a-z][a-z0-9:_-]*)(?=[\t\n\f />]|$)/i.exec(source.slice(at,at+256));
   if(!m)continue;
@@ -81,6 +81,7 @@ function htmlSyntax(source){
   if(j===source.length){add(at,q?'HTML-Attributzeichenkette nicht geschlossen.':'HTML-Tag nicht geschlossen.');break;}
   i=j+1;
   const name=m[2].toLowerCase();
+  if(!m[1]&&name==='plaintext')break;
   if(m[1]||!raw.has(name))continue;
   const end=new RegExp('</'+name+'(?=[\\t\\n\\f />])','ig');end.lastIndex=i;
   const close=end.exec(source),stop=close?close.index:source.length;
@@ -116,6 +117,12 @@ function inspect(input){
    if(!/\.(?:html?|css|m?js|cjs|json)$/i.test(file)||typeof source!=='string'||source.startsWith('data:'))continue;
    if(source.length>500000){add(file,'',0,'limit','Datei zu groß für automatische Prüfung.','Einzeln prüfen.','warning');continue;}
    if(/\.html?$/i.test(file)){
+     const structural=htmlSyntax(source);
+     for(const finding of structural.findings){
+       if(issues.length>=100)break;
+       issues.push({file,...finding,kind:'html-structure',suggestion:'HTML- oder CSS-Struktur an der angegebenen Position prüfen.'});
+     }
+     if(structural.truncated&&issues.length<100)issues.push({file,line:1,kind:'limit',severity:'warning',text:'Weitere HTML-Strukturbefunde abgeschnitten.',suggestion:'Datei einzeln prüfen.'});
      for(const m of source.matchAll(/<(script|link|img|source|video|audio)\b[^>]*>/gi)){
        const tag=m[0],name=m[1].toLowerCase();
        if(name==='link'&&!/\b(?:stylesheet|icon|preload|modulepreload)\b/i.test(attr(tag,'rel')||''))continue;
