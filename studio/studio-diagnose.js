@@ -99,10 +99,11 @@ function htmlSyntax(source){
  return {findings,truncated};
 }
 function inspect(input){
+ let limited=false;
  const issues=[],files=input&&typeof input==='object'?input:{};
  const has=p=>Object.prototype.hasOwnProperty.call(files,p);
  function add(file,source,at,kind,text,suggestion,severity='error'){
-   if(issues.length<100)issues.push({file,line:lineAt(source,at),kind,text,suggestion,severity});
+   if(issues.length<99)issues.push({file,line:lineAt(source,at),kind,text,suggestion,severity});else limited=true;
  }
  function reference(file,source,at,ref,kind){
    if(!ref||SKIP.test(ref))return;
@@ -113,16 +114,16 @@ function inspect(input){
      'Datei "'+path+'" importieren oder den Pfad in "'+file+'" korrigieren.');
  }
  for(const [file,source] of Object.entries(files)){
-   if(issues.length>=100)break;
+   if(issues.length>=99){limited=true;break;}
    if(!/\.(?:html?|css|m?js|cjs|json)$/i.test(file)||typeof source!=='string'||source.startsWith('data:'))continue;
    if(source.length>500000){add(file,'',0,'limit','Datei zu groß für automatische Prüfung.','Einzeln prüfen.','warning');continue;}
    if(/\.html?$/i.test(file)){
      const structural=htmlSyntax(source);
      for(const finding of structural.findings){
-       if(issues.length>=100)break;
+       if(issues.length>=99){limited=true;break;}
        issues.push({file,...finding,kind:'html-structure',suggestion:'HTML- oder CSS-Struktur an der angegebenen Position prüfen.'});
      }
-     if(structural.truncated&&issues.length<100)issues.push({file,line:1,kind:'limit',severity:'warning',text:'Weitere HTML-Strukturbefunde abgeschnitten.',suggestion:'Datei einzeln prüfen.'});
+     if(structural.truncated)limited=true;
      for(const m of source.matchAll(/<(script|link|img|source|video|audio)\b[^>]*>/gi)){
        const tag=m[0],name=m[1].toLowerCase();
        if(name==='link'&&!/\b(?:stylesheet|icon|preload|modulepreload)\b/i.test(attr(tag,'rel')||''))continue;
@@ -136,10 +137,10 @@ function inspect(input){
    }else if(/\.css$/i.test(file)){
      const structural=cssSyntax(source);
      for(const finding of structural.findings){
-       if(issues.length>=100)break;
+       if(issues.length>=99){limited=true;break;}
        issues.push({file,...finding,kind:'css-structure',suggestion:'CSS-Struktur an der angegebenen Position prüfen.'});
      }
-     if(structural.truncated&&issues.length<100)issues.push({file,line:1,kind:'limit',severity:'warning',text:'Weitere CSS-Strukturbefunde abgeschnitten.',suggestion:'Datei einzeln prüfen.'});
+     if(structural.truncated)limited=true;
      for(const m of source.matchAll(/@import\s+(?:url\(\s*)?["']([^"']+)["']/gi))reference(file,source,m.index,m[1],'asset');
      for(const m of source.matchAll(/url\(\s*(?:"([^"]+)"|'([^']+)'|([^'")\s]+))\s*\)/gi))reference(file,source,m.index,m[1]||m[2]||m[3],'asset');
    }else if(/\.json$/i.test(file)){
@@ -156,6 +157,7 @@ function inspect(input){
      }
    }
  }
+ if(limited)issues.push({file:'Projekt',line:1,kind:'limit',severity:'warning',text:'Diagnose unvollständig: Meldungslimit erreicht; weitere Befunde oder Dateien können fehlen.',suggestion:'Fehler schrittweise beheben und Diagnose erneut starten.'});
  return issues;
 }
 function fixPrompt(issues,projectName){
