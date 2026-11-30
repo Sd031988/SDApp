@@ -20,6 +20,32 @@ function attr(tag,name){
   const m=new RegExp('(?:^|\\s)'+name+'\\s*=\\s*(?:"([^"]*)"|\\x27([^\\x27]*)\\x27|([^\\s>]+))','i').exec(tag);
   return m?(m[1]??m[2]??m[3]):null;
 }
+// Conservative lexical CSS checks; not a full CSS grammar validator.
+function cssSyntax(source){
+ const findings=[], stack=[];let quote='',quoteAt=0,comment=-1,escaped=false,line=1,col=1;
+ const add=(at,text)=>{if(findings.length<100)findings.push({...at,severity:'error',text});};
+ for(let i=0;i<source.length;i++){
+  const c=source[i],n=source[i+1],at={line,col};
+  if(c==='\n'){line++;col=1;}else col++;
+  if(comment>=0){if(c==='*'&&n==='/'){comment=-1;i++;col++;}continue;}
+  if(escaped){escaped=false;continue;}
+  if(c==='\\'){escaped=true;continue;}
+  if(quote){if(c===quote)quote='';continue;}
+  if(c==='/'&&n==='*'){comment=i;i++;col++;continue;}
+  if(c==='"'||c==="'"){quote=c;quoteAt=i;continue;}
+  if(c==='{'||c==='('||c==='[')stack.push({c,...at});
+  else if(c==='}'||c===')'||c===']'){
+   const expected={'}':'{',')':'(',']':'['}[c];
+   if(stack.at(-1)?.c===expected)stack.pop();
+   else add(at,'Unerwartete schließende CSS-Klammer: '+c);
+  }
+ }
+ const location=i=>{const before=source.slice(0,i);return {line:lineAt(source,i),col:i-before.lastIndexOf('\n')};};
+ if(comment>=0)add(location(comment),'CSS-Kommentar nicht geschlossen.');
+ if(quote)add(location(quoteAt),'CSS-Zeichenkette nicht geschlossen.');
+ for(const item of stack.slice(0,100))add(item,'CSS-Klammer nicht geschlossen: '+item.c);
+ return findings;
+}
 function inspect(input){
  const issues=[],files=input&&typeof input==='object'?input:{};
  const has=p=>Object.prototype.hasOwnProperty.call(files,p);
@@ -79,7 +105,7 @@ function fixPrompt(issues,projectName){
   'Keine geheimen Zugangsdaten anfordern. Bestehende Dateien möglichst unverändert lassen.',
   'Wenn Informationen fehlen, benötigte Datei nennen statt sie zu erfinden.'].join('\n');
 }
-const api={inspect,resolvePath,fixPrompt};
+const api={inspect,resolvePath,fixPrompt,cssSyntax};
 root.SDKIDiagnose=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
