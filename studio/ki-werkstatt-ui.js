@@ -296,7 +296,8 @@ function renderCodeReview(){
     node('p','',finding.advice));
   items.append(line);
  }
- if(report.truncated)items.append(node('p','kiHint','Weitere Befunde nicht angezeigt. Bitte Code zusätzlich manuell prüfen.'));
+ if(report.skipped&&report.blocked)items.append(node('p','kiMessage',report.skipped+' Datei(en) konnten nicht vollständig geprüft werden. Übernahme bleibt gesperrt.'));
+ if(report.truncated||report.findings.length>50)items.append(node('p','kiHint','Weitere Befunde nicht angezeigt. Bitte Code zusätzlich manuell prüfen.'));
  return report;
 }
 
