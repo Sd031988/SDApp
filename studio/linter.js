@@ -224,15 +224,29 @@
     ergebnisseEinfuegen();
     clearTimeout(lintTimer); lintTimer = setTimeout(lintenJetzt, 700);
   }
+  let formatLaeuft=false;
   async function formatierenPy() {
-    if (!S.cm || !S.aktiv) return;
+    if(formatLaeuft||!S.p||!S.cm||!S.aktiv||!/\.pyw?$/i.test(S.aktiv))return;
+    const projekt=S.p,pfad=S.aktiv,editor=S.cm,doc=editor.getDoc(),alt=editor.getValue();
+    const aktuell=()=>S.p===projekt&&S.aktiv===pfad&&S.cm===editor&&editor.getDoc()===doc&&editor.getValue()===alt;
+    formatLaeuft=true;
     try {
       toast('✨ Formatiere mit Ruff …');
       await ruffLaden();
-      const alt = S.cm.getValue(), neu = ruff.ws.format(alt);
-      if (typeof neu === 'string' && neu !== alt) { const pos = S.cm.getCursor(); S.cm.setValue(neu); S.cm.setCursor(pos); S.p.dateien[S.aktiv] = neu; if (typeof speichernBald === 'function') speichernBald(); toast('✨ Mit Ruff formatiert'); }
-      else toast('✓ Schon ordentlich formatiert');
-    } catch (e) { toast('Formatieren ging nicht: ' + String(ruffFehler || (e && e.message) || e).split('\n')[0].slice(0, 140)); }
+      if(!aktuell()){toast('Formatierung abgebrochen: Datei, Projekt oder Inhalt geändert.');return;}
+      const neu=ruff.ws.format(alt);
+      if(!aktuell()){toast('Formatierung abgebrochen: Datei, Projekt oder Inhalt geändert.');return;}
+      if(typeof neu==='string'&&neu!==alt){
+        const pos=editor.getCursor();
+        editor.setValue(neu);editor.setCursor(pos);
+        if(S.p===projekt&&S.aktiv===pfad&&S.cm===editor&&editor.getDoc()===doc&&editor.getValue()===neu){
+          projekt.dateien[pfad]=neu;
+          if(typeof speichernBald==='function')speichernBald();
+          toast('✨ Mit Ruff formatiert');
+        }
+      }else toast('✓ Schon ordentlich formatiert');
+    }catch(e){toast('Formatieren ging nicht: '+String(ruffFehler||(e&&e.message)||e).split('\n')[0].slice(0,140));}
+    finally{formatLaeuft=false;}
   }
 
   // Explicit candidate checks: never modify the editor, cache or project.
