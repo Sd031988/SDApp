@@ -75,7 +75,30 @@ test('missing or malformed dependency verification cannot pass',()=>{
 test('incomplete review and dependency result limits block staging',()=>{
  const files=[{path:'app.js',content:'const x=1;'}];
  assert.equal(run(files,{},()=>({findings:[],scanned:0}),projectGraph).blocked,true);
- const result=run(files,{},review,()=>({missing:Array.from({length:81},(_,i)=>({from:'other.js',to:i+'.js'}))}));
+ const result=run(files,{},review,()=>({truncated:false,missing:Array.from({length:81},(_,i)=>({from:'app.js',to:i+'.js'}))}));
  assert.equal(result.blocked,true);
  assert(result.tests.some(t=>t.id==='graph-limit'));
+});
+
+test('completion metadata and skipped counts must be explicit',()=>{
+ const files=[{path:'app.js',content:'const x=1;'}];
+ const good=review(files,{});
+ for(const key of ['blocked','skipped','truncated']){
+  const incomplete={...good};delete incomplete[key];
+  assert(run(files,{},()=>incomplete,projectGraph).blocked);
+ }
+ assert(run(files,{},()=>({...good,skipped:1}),projectGraph).blocked);
+ assert(run(files,{},review,()=>({missing:[]})).blocked);
+});
+test('malformed missing entries fail before filtering; unrelated valid links do not',()=>{
+ const files=[{path:'app.js',content:'const x=1;'}],base={'other.js':''};
+ for(const edge of [null,{}, {from:'other.js'}, {from:7,to:'x.js'}])
+  assert(run(files,base,review,()=>({truncated:false,missing:[edge]})).blocked);
+ assert.equal(run(files,base,review,()=>({truncated:false,missing:Array.from({length:81},(_,i)=>({from:'other.js',to:i+'.js'}))})).blocked,false);
+});
+test('per-file dependency limits report incomplete scans',()=>{
+ for(const content of ['<img src="missing.png">'.repeat(56),' '.repeat(130001)+'<img src="late.png">']){
+  assert.equal(projectGraph({'index.html':content}).truncated,true);
+  assert(run([{path:'index.html',content}],{},review,projectGraph).blocked);
+ }
 });
