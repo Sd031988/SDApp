@@ -172,35 +172,36 @@
     projektCache();
     const projekt=S.p, generation=++lintGeneration;
     const aktuell=()=>S.p===projekt&&generation===lintGeneration;
-    const py = pyDateien(), js = jsDateien();
-    let neu = false;
-    if (py.length) {
-      try {
-        await ruffLaden();
-        if(!aktuell())return;
-        for (const p of pyDateien()) {
-          const text = aktuellerText(p), c = cache.get(p);
-          if (c && c.text === text) continue;
-          try { cache.set(p, { text, funde: ruffPruefen(p, text) }); neu = true; } catch (e) { cache.delete(p); neu=true; }
-        }
-      } catch (e) { /* Ruff nicht verfügbar */ }
-    }
-    if (js.length) {
-      try {
-        await eslintLaden();
-        if(!aktuell())return;
-        const js=jsDateien();
-        const alle = {}; for (const p of js) alle[p] = aktuellerText(p);
-        const namen = projektNamen(alle), schluessel = [...namen].sort().join(',');
-        for (const p of js) {
-          const text = alle[p], c = cache.get(p);
-          if (c && c.text === text && c.namen === schluessel) continue;
-          try { cache.set(p, { text, namen: schluessel, funde: eslintPruefen(p, text, namen) }); neu = true; } catch (e) { cache.delete(p); neu=true; }
-        }
-      } catch (e) { /* ESLint nicht verfügbar */ }
+    if(!projekt)return;
+    const versucht=new Set();
+    // At most two language loaders; refresh both lists after each await.
+    while(aktuell()){
+      const sprache=pyDateien().length&&!versucht.has('py')?'py':jsDateien().length&&!versucht.has('js')?'js':null;
+      if(!sprache)break;
+      versucht.add(sprache);
+      try{await (sprache==='py'?ruffLaden():eslintLaden());}catch(_){}
     }
     if(!aktuell())return;
-    if (neu) { ergebnisseEinfuegen(); if (typeof probleme === 'function') probleme(); }
+    const js=jsDateien(), alle=Object.create(null);
+    for(const p of js)alle[p]=aktuellerText(p);
+    const namen=projektNamen(alle),schluessel=[...namen].sort().join(',');
+    const fehler=(p,text,context)=>cache.set(p,{text,namen:context,failed:true,funde:[{
+      file:p,line:1,col:1,endLine:1,endCol:1,severity:'warning',lint:true,
+      text:'Prüfung nicht abgeschlossen: Sprachprüfer nicht verfügbar oder fehlgeschlagen.',
+      suggestion:'Prüfung erneut starten.'
+    }]});
+    for(const p of pyDateien()){
+      const text=aktuellerText(p),c=cache.get(p);
+      if(c&&!c.failed&&c.text===text)continue;
+      try{if(!ruff)throw Error('unavailable');cache.set(p,{text,funde:ruffPruefen(p,text)});}catch(_){fehler(p,text);}
+    }
+    for(const p of js){
+      const text=alle[p],c=cache.get(p);
+      if(c&&!c.failed&&c.text===text&&c.namen===schluessel)continue;
+      try{if(!eslint)throw Error('unavailable');cache.set(p,{text,namen:schluessel,funde:eslintPruefen(p,text,namen)});}catch(_){fehler(p,text,schluessel);}
+    }
+    ergebnisseEinfuegen();
+    if(typeof probleme==='function')probleme();
     markieren();
   }
 
