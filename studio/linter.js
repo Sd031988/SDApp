@@ -231,7 +231,7 @@
       if(/\.css$/i.test(pfad)){
         const check=window.SDKIDiagnose?.cssSyntax;
         if(typeof check!=='function')return {status:'unavailable',findings:[]};
-        return {status:'partial',findings:check(text)};
+        return {status:'partial',...check(text)};
       }
       if(/\.json$/i.test(pfad)){
         try{JSON.parse(text);return {status:'checked',findings:[]};}
