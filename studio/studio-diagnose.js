@@ -57,6 +57,46 @@ function cssSyntax(source){
  for(const item of stack)add(item,'CSS-Klammer nicht geschlossen: '+item.c);
  return {findings,truncated};
 }
+// Text-only HTML subset: no DOM creation, resource loads or script execution.
+function htmlSyntax(source){
+ source=source.replace(/\r\n|\r/g,'\n');
+ const findings=[];let truncated=false,i=0;
+ const starts=[0];for(let j=0;j<source.length;j++)if(source[j]==='\n')starts.push(j+1);
+ function loc(at){let lo=0,hi=starts.length;while(lo+1<hi){const mid=(lo+hi)>>1;if(starts[mid]<=at)lo=mid;else hi=mid;}return {line:lo+1,col:at-starts[lo]+1};}
+ function add(at,text){if(findings.length<100)findings.push({...loc(at),severity:'error',text});else truncated=true;}
+ const raw=new Set(['style','script','textarea','title','xmp','iframe','noembed','noframes','noscript']);
+ while(i<source.length){
+  const at=source.indexOf('<',i);if(at<0)break;i=at+1;
+  if(source.startsWith('<!--',at)){
+   const end=source.indexOf('-->',at+4);if(end<0){add(at,'HTML-Kommentar nicht geschlossen.');break;}i=end+3;continue;
+  }
+  const m=/^<(\/?)([a-z][a-z0-9:_-]*)(?=[\t\n\f />]|$)/i.exec(source.slice(at,at+256));
+  if(!m)continue;
+  let j=at+m[0].length,q='';
+  for(;j<source.length;j++){
+   const c=source[j];if(q){if(c===q)q='';continue;}
+   if(c==='"'||c==="'"){q=c;continue;}
+   if(c==='>')break;
+  }
+  if(j===source.length){add(at,q?'HTML-Attributzeichenkette nicht geschlossen.':'HTML-Tag nicht geschlossen.');break;}
+  i=j+1;
+  const name=m[2].toLowerCase();
+  if(m[1]||!raw.has(name))continue;
+  const end=new RegExp('</'+name+'(?=[\\t\\n\\f />])','ig');end.lastIndex=i;
+  const close=end.exec(source),stop=close?close.index:source.length;
+  if(name==='style'){
+   const css=cssSyntax(source.slice(i,stop));
+   const base=loc(i);
+   for(const d of css.findings){
+    if(findings.length<100)findings.push({...d,line:base.line+d.line-1,col:d.line===1?base.col+d.col-1:d.col,text:'Eingebettetes CSS: '+d.text});else truncated=true;
+   }
+   if(css.truncated)truncated=true;
+  }
+  if(!close){add(at,'HTML-Rohtextbereich <'+name+'> nicht geschlossen.');break;}
+  i=stop;
+ }
+ return {findings,truncated};
+}
 function inspect(input){
  const issues=[],files=input&&typeof input==='object'?input:{};
  const has=p=>Object.prototype.hasOwnProperty.call(files,p);
@@ -116,7 +156,7 @@ function fixPrompt(issues,projectName){
   'Keine geheimen Zugangsdaten anfordern. Bestehende Dateien möglichst unverändert lassen.',
   'Wenn Informationen fehlen, benötigte Datei nennen statt sie zu erfinden.'].join('\n');
 }
-const api={inspect,resolvePath,fixPrompt,cssSyntax};
+const api={inspect,resolvePath,fixPrompt,cssSyntax,htmlSyntax};
 root.SDKIDiagnose=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
