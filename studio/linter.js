@@ -224,5 +224,24 @@
     } catch (e) { toast('Formatieren ging nicht: ' + String(ruffFehler || (e && e.message) || e).split('\n')[0].slice(0, 140)); }
   }
 
-  window.SDLinter = { lintenJetzt, ruffLaden, eslintLaden, nachDiagnose, get eslintStatus() { return eslint ? 'bereit ' + eslint.version : (eslintFehler ? 'Fehler: ' + eslintFehler : 'nicht geladen'); }, formatieren: formatierenPy, get ruffStatus() { return ruff ? 'bereit ' + ruff.version : (ruffFehler ? 'Fehler: ' + ruffFehler : 'nicht geladen'); }, _cache: cache };
+  // Explicit candidate checks: never modify the editor, cache or project.
+  async function pruefeKandidat(pfad, text) {
+    if(typeof text!=='string'||text.length>180000)return {status:'unavailable',findings:[]};
+    try {
+      if(/\.json$/i.test(pfad)){
+        try{JSON.parse(text);return {status:'checked',findings:[]};}
+        catch(_){return {status:'checked',findings:[{line:1,col:1,severity:'error',text:'Ungültige JSON-Syntax'}]};}
+      }
+      if(/\.pyw?$/i.test(pfad)){
+        await ruffLaden();
+        return {status:'checked',findings:ruffPruefen(pfad,text)};
+      }
+      if(/\.(?:m?js|cjs|jsx)$/i.test(pfad)){
+        await eslintLaden();
+        return {status:'checked',findings:eslintPruefen(pfad,text,projektNamen({[pfad]:text}))};
+      }
+      return {status:'unsupported',findings:[]};
+    }catch(_){return {status:'unavailable',findings:[]};}
+  }
+  window.SDLinter = { pruefeKandidat, lintenJetzt, ruffLaden, eslintLaden, nachDiagnose, get eslintStatus() { return eslint ? 'bereit ' + eslint.version : (eslintFehler ? 'Fehler: ' + eslintFehler : 'nicht geladen'); }, formatieren: formatierenPy, get ruffStatus() { return ruff ? 'bereit ' + ruff.version : (ruffFehler ? 'Fehler: ' + ruffFehler : 'nicht geladen'); }, _cache: cache };
 })();
