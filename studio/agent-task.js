@@ -28,7 +28,9 @@ function resolve(owner,reference){
  return parts.join('/')||null;
 }
 function extract(file,source){
- const out=[],add=(ref,kind)=>{if(out.length<55)out.push({ref,kind});};
+ const out=[];
+ let truncated=/\.(?:html?|css|m?js|cjs|jsx|tsx?|ts)$/i.test(file)&&source.length>130000;
+ const add=(ref,kind)=>{if(out.length<55)out.push({ref,kind});else truncated=true;};
  const s=source.slice(0,130000);
  if(/\.html?$/i.test(file)){
   for(const m of s.matchAll(/<(script|link|img|audio|video|source)\b[^>]*>/gi)){
@@ -42,14 +44,17 @@ function extract(file,source){
  }else if(/\.(?:m?js|cjs|jsx|tsx?|ts)$/i.test(file)){
   for(const m of s.matchAll(/\b(?:import\s*(?:[^'";]*?\s+from\s*)?|export\s+[^'";]*?\s+from\s*|require\s*\(\s*)["'](\.{1,2}\/[^'"]+)["']/g))add(m[1],'module');
  }
- return out;
+ return {items:out,truncated};
 }
 function projectGraph(files){
  const src=files&&typeof files==='object'?files:{}, paths=Object.keys(src).slice(0,450),all=new Set(Object.keys(src));
  const edges=[],missing=[],incoming={};
+ let truncated=all.size>450;
  for(const file of paths){
   const value=src[file];if(typeof value!=='string'||value.startsWith('data:'))continue;
-  for(const item of extract(file,value)){
+  const extracted=extract(file,value);
+  truncated=truncated||extracted.truncated;
+  for(const item of extracted.items){
    if(edges.length>=350)break;
    const target=resolve(file,item.ref);if(!target)continue;
    let dest=target,exists=all.has(target);
@@ -64,7 +69,7 @@ function projectGraph(files){
    else missing.push(edge);
   }
  }
- return {edges,missing,incoming,truncated:paths.length>=450||edges.length>=350};
+ return {edges,missing,incoming,truncated:truncated||edges.length>=350};
 }
 function suggestedFiles(goal,files,graph,activeFile){
  const src=files&&typeof files==='object'?files:{},words=tokenize(goal);
