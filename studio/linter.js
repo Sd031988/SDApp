@@ -228,6 +228,11 @@
   async function pruefeKandidat(pfad, text, dateien={}) {
     if(typeof text!=='string'||text.length>180000)return {status:'unavailable',findings:[]};
     try {
+      if(/\.css$/i.test(pfad)){
+        const check=window.SDKIDiagnose?.cssSyntax;
+        if(typeof check!=='function')return {status:'unavailable',findings:[]};
+        return {status:'partial',findings:check(text)};
+      }
       if(/\.json$/i.test(pfad)){
         try{JSON.parse(text);return {status:'checked',findings:[]};}
         catch(e){
