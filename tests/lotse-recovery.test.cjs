@@ -11,6 +11,8 @@ const missing = () => new Error('ModelNotLoadedError: Model not loaded before tr
 const chunk = { choices: [{ delta: { content: 'OK' } }] };
 const engine = mode => ({ chat: { completions: { create: async () => {
     if (mode === 'create-error') throw missing();
+    if (mode === 'disposed') throw new Error('Object has already been disposed');
+    if (mode === 'gpu') throw new Error('DXGI_ERROR_DEVICE_REMOVED');
     if (mode === 'unrelated') throw new Error('unrelated');
     return (async function* () {
         if (mode === 'stream-error') throw missing();
@@ -25,6 +27,8 @@ const cases = [
     ['cache missing means no new download', 'create-error', false, 'ok', 0, true, ''],
     ['repeated failure is bounded', 'create-error', true, 'create-error', 1, true, ''],
     ['healthy model needs no restart', 'ok', true, 'ok', 0, false, 'OK'],
+    ['raw disposed model recovers once', 'disposed', true, 'ok', 1, false, 'OK'],
+    ['GPU failure is not retried', 'gpu', true, 'ok', 0, true, ''],
     ['unrelated failure is not retried', 'unrelated', true, 'ok', 0, true, '']
 ];
 for (const [name, mode, cached, replacement, expectedRestarts, expectedError, expectedText] of cases) {
@@ -46,3 +50,16 @@ for (const [name, mode, cached, replacement, expectedRestarts, expectedError, ex
         assert.equal(text, expectedText);
     });
 }
+
+test('standalone assistant uses the common loader, including cache-only retry',async()=>{
+    const start=html.indexOf('        async function ladeLlama(');
+    const end=html.indexOf('        // Verlauf in das Chat-Format',start);
+    const llama={laedt:false,gpu:{ok:true}};
+    const engine={};const nodes=new Map();const $=key=>{if(!nodes.has(key))nodes.set(key,{style:{}});return nodes.get(key);};
+    let params,loads=0;
+    const window={sdKi:{bereitmachen:async opt=>{loads++;params=opt;return engine;},modellIdFuerEngine:e=>e===engine?'cached':null}};
+    const load=new Function('llama','pruefeWebGpu','aktualisiereLlamaKarte','$','t','llamaModellId','window','sichereSpeicher','zeigeSpeicherInfo','setTimeout','zeigeLlamaKarte','geraeteInfo',html.slice(start,end)+'\nreturn ladeLlama;')(llama,async()=>llama.gpu,async()=>{},$,key=>key,()=> 'cached',window,async()=>true,()=>{},()=>{},()=>{},()=> 'test');
+    await load(false,true);
+    assert.equal(loads,1);assert.equal(params.id,'cached');assert.equal(params.neu,true);assert.equal(params.nurCache,true);
+    assert.equal(llama.engine,engine);assert.equal(llama.modellId,'cached');assert.equal(llama.laedt,false);
+});
