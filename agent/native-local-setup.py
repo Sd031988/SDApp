@@ -4,6 +4,7 @@ No CLI entry point or network-accessible endpoint. Call only from the native UI
 after a real user gesture. Never pass model-generated text into these functions.
 """
 import ctypes
+import json
 import os
 import platform
 import shutil
@@ -77,6 +78,23 @@ def disk_space():
     return shutil.disk_usage(target).free / GIB
 
 
+def gpu_names():
+    # Adapter names only. Win32_VideoController.AdapterRAM is unreliable
+    # for larger cards and does not measure currently available VRAM.
+    powershell = shutil.which("powershell.exe")
+    if not powershell:
+        return []
+    try:
+        result = run_command([powershell, "-NoProfile", "-NonInteractive", "-Command",
+                              "Get-CimInstance Win32_VideoController | Select-Object -ExpandProperty Name | ConvertTo-Json -Compress"], 15)
+        names = json.loads(result.stdout)
+        if isinstance(names, str):
+            names = [names]
+        return [name for name in (names or []) if isinstance(name, str)]
+    except (OSError, ValueError, TypeError, subprocess.SubprocessError):
+        return []
+
+
 def inspect():
     if platform.system() != "Windows":
         return {"supported": False, "reason": "Windows-Einrichtung; andere Systeme noch nicht integriert."}
@@ -86,14 +104,14 @@ def inspect():
     installed = installed_models(exe)
     return {
         "supported": True, "ram_gib": round(total, 1), "free_ram_gib": round(available, 1),
-        "free_disk_gib": round(disk, 1), "gpu_verified": False,
+        "free_disk_gib": round(disk, 1), "gpu_names": gpu_names(), "gpu_verified": False,
         "ollama_installed": bool(exe), "ollama_reachable": installed is not None,
         "installed_supported_models": installed or [],
         "recommended": recommend(total, available, disk, installed or ()),
     }
 
 
-def setup(approved, progress=lambda message: None):
+def setup(approved, expected_model, progress=lambda message: None):
     """Must run off the UI thread after local user confirmation. Never auto-call."""
     if approved is not True:
         raise PermissionError("Installation nicht bestätigt.")
@@ -101,6 +119,8 @@ def setup(approved, progress=lambda message: None):
     if not state["supported"] or not state["recommended"]:
         raise RuntimeError("Kein geeignetes Modell für die ermittelten Ressourcen.")
     model = state["recommended"]
+    if expected_model != model:
+        raise RuntimeError("Modell-Empfehlung hat sich geändert. Bitte erneut bestätigen.")
     exe = ollama_executable()
     if not exe:
         winget = shutil.which("winget")
