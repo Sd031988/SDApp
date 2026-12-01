@@ -24,7 +24,7 @@
   const IOS_MAX_MB = 1700;
 
   const ZU_GROSS_KEY = 'sdLotseZuGross';       // ["qwen3", ...] - auf diesem Geraet abgestuerzt
-  const START_KEY = 'sdLotseStartLaeuft';      // Modell-ID waehrend des Ladens
+  const START_KEY = 'sdLotseStartLaeuftTabV2';      // Modell-ID waehrend des Ladens
   const OK_KEY = 'sdLotseOkModelle';           // Modell-IDs, die hier schon erfolgreich geladen wurden
   const ABSTURZ_KEY = 'sdLotseAbsturz';        // Info fuer die Anzeige im KI-Assistenten
   const OPTIONEN_KEY = 'sdAssistentOptionen';
@@ -126,7 +126,7 @@
   // Absturz. Deshalb gilt der Merker nur, solange die Seite sichtbar ist.
   let laufendeId = null;
   function merkerSetzen(an) {
-    try { if (an && laufendeId) localStorage.setItem(START_KEY, laufendeId); else localStorage.removeItem(START_KEY); } catch (e) { /* egal */ }
+    try { if (an && laufendeId) sessionStorage.setItem(START_KEY, laufendeId); else sessionStorage.removeItem(START_KEY); } catch (e) { /* egal */ }
   }
   document.addEventListener('visibilitychange', () => {
     if (laufendeId) merkerSetzen(document.visibilityState === 'visible');
@@ -139,7 +139,7 @@
   }
   function startFertig(id, erfolgreich) {
     laufendeId = null;
-    try { localStorage.removeItem(START_KEY); } catch (e) { /* egal */ }
+    try { sessionStorage.removeItem(START_KEY); } catch (e) { /* egal */ }
     if (erfolgreich) {
       const ok = okListe();
       if (!ok.includes(id)) { ok.push(id); schreib(OK_KEY, ok); }
@@ -152,8 +152,13 @@
   // stellen - ausser es war schon das kleinste moegliche Modell.
   function pruefeAbsturz() {
     let id = null;
-    try { id = localStorage.getItem(START_KEY); localStorage.removeItem(START_KEY); } catch (e) { return; }
+    try { id = sessionStorage.getItem(START_KEY); sessionStorage.removeItem(START_KEY); } catch (e) { return; }
     if (!id) return;
+    // A duplicated/new tab can inherit sessionStorage. Only a reload of
+    // this tab can classify an unfinished marker as an interrupted load.
+    let nav;
+    try { nav = performance.getEntriesByType('navigation')[0]; } catch (_) {}
+    if (!nav || nav.type !== 'reload') return;
     const key = keyVonId(id);
     const info = { id, key, name: key ? KATALOG[key].name : id, gesperrt: false };
     if (key) {
