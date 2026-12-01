@@ -53,6 +53,22 @@
     }
   }
 
+  // User starts setup once; existing SD Lotse handles download confirmation,
+  // progress and persistence. No silent download or fallback to online AI.
+  async function prepare() {
+    if (busy) throw new Error('Die lokale KI bearbeitet bereits einen Auftrag.');
+    const { ki } = libraries();
+    busy = true;
+    try {
+      const status = await browserStatus();
+      if (!status.available) throw new Error(status.reason || 'Lokale KI nicht verfügbar.');
+      await ki.bereitmachen();
+      return { ready: true, model: status.selected, provider: 'browser-local' };
+    } finally {
+      busy = false;
+    }
+  }
+
   // Text/plan generation only. Tool use must remain in the protected
   // agent's permission-checked executor; never evaluate returned text.
   async function plan(task, options = {}) {
@@ -77,5 +93,5 @@
     }
   }
 
-  return Object.freeze({ browserStatus, pcStatus, plan, PC_URL });
+  return Object.freeze({ browserStatus, pcStatus, prepare, plan, PC_URL });
 });
