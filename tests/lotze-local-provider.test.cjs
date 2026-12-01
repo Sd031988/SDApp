@@ -3,8 +3,9 @@ const assert = require('node:assert/strict');
 const factory = require('../agent/local-ki.js');
 function setup({ gpu = { ok: true, f16: true }, write = async () => '1. Projekt prüfen', fetch } = {}) {
   const calls = [];
+  let prepares = 0;
   const env = {
-    sdKi: { pruefeGeraet: async () => gpu, lotseSchreibe: async (...args) => { calls.push(args); return write(...args); } },
+    sdKi: { bereitmachen: async () => { prepares++; }, pruefeGeraet: async () => gpu, lotseSchreibe: async (...args) => { calls.push(args); return write(...args); } },
     SDLotseModelle: {
       NACH_GROESSE: ['small', 'big'], KATALOG: { small: { name: 'Small' }, big: { name: 'Big' } },
       erlaubt: key => key === 'small', empfehlung: () => 'small', variante: () => 'small',
@@ -13,7 +14,7 @@ function setup({ gpu = { ok: true, f16: true }, write = async () => '1. Projekt 
     AbortController, setTimeout, clearTimeout,
     fetch: fetch || (() => { throw Error('unexpected network call'); })
   };
-  return { api: factory(env), calls };
+  return { api: factory(env), calls, prepares: () => prepares };
 }
 test('only suitable local models, no network', async () => {
   const { api } = setup();
@@ -68,4 +69,17 @@ test('PC ping is fixed loopback, read-only and sends no credentials', async () =
 test('failed connection is not treated as installed Ollama', async () => {
   const { api } = setup({ fetch: async () => { throw Error('offline'); } });
   assert.deepEqual(await api.pcStatus(), { reachable: false, url: 'http://localhost:8765/' });
+});
+
+test('setup only on explicit call and local model ready', async () => {
+  const { api, prepares } = setup();
+  await api.browserStatus();
+  assert.equal(prepares(), 0);
+  assert.deepEqual(await api.prepare(), { ready: true, model: 'small', provider: 'browser-local' });
+  assert.equal(prepares(), 1);
+});
+test('setup does not run on unsupported hardware', async () => {
+  const { api, prepares } = setup({ gpu: { ok: false, grund: 'WebGPU fehlt' } });
+  await assert.rejects(api.prepare(), /WebGPU fehlt/);
+  assert.equal(prepares(), 0);
 });
