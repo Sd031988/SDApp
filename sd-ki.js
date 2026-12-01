@@ -408,6 +408,7 @@
   // ------------------------------------------------------------
   const lotse = { lib: null, engine: null, modellId: null, gpu: null, ladeVersprechen: null, aktuellerStream: null, worker: null };
   const abgesicherteEngines = new WeakSet();
+  const verworfeneEngines = new WeakSet();
 
   function lokalerFehlertyp(err) {
     const meldung = String(err && err.name) + ' ' + String(err && err.message || err);
@@ -418,12 +419,13 @@
 
   function gpuFehlerText() {
     return sprache() === 'en'
-      ? 'The browser lost its GPU connection. Close all SD Lotse tabs, restart the browser and select a smaller local model. If the error returns, restart Windows and check the graphics driver. No automatic cloud switch.'
-      : 'Die Grafikverbindung des Browsers ist abgebrochen. Schließe alle SD-Lotse-Tabs, starte den Browser neu und wähle ein kleineres lokales Modell. Falls der Fehler bleibt: Windows neu starten und Grafiktreiber prüfen. Kein automatischer Wechsel zur Cloud.';
+      ? 'The browser lost its GPU connection. Close all SD Lotse tabs, restart the browser and select a smaller local model. If the error returns, restart the device and check the graphics driver. No automatic cloud switch.'
+      : 'Die Grafikverbindung des Browsers ist abgebrochen. Schließe alle SD-Lotse-Tabs, starte den Browser neu und wähle ein kleineres lokales Modell. Falls der Fehler bleibt: Gerät neu starten und Grafiktreiber prüfen. Kein automatischer Wechsel zur Cloud.';
   }
 
   function engineVerwerfen(engine) {
     if (!engine || lotse.engine !== engine) return;
+    verworfeneEngines.add(engine);
     const worker = lotse.worker;
     lotse.engine = null; lotse.modellId = null; lotse.worker = null;
     if (lotse.aktuellerStream === engine) lotse.aktuellerStream = null;
@@ -548,6 +550,7 @@
       const gpu = await pruefeGeraet();
       if (!gpu.ok) throw new Error(gpu.grund || tx('unsupported'));
       if (lotse.engine && lotse.modellId === modellId()) return engineAbsichern(lotse.engine);
+      if (!lotse.engine && lotse.worker) { try { lotse.worker.terminate(); } catch (_) {} lotse.worker = null; }
       const lib = await ladeBibliothek();
       const id = modellId();
       let imSpeicher = false;
@@ -656,7 +659,7 @@
   // Der KI-Assistent hat SD Lotse evtl. schon geladen: dieselbe Instanz
   // verwenden statt ein zweites Modell in den Speicher zu laden.
   function teileLotse(info) {
-    if (!info || !info.engine) return;
+    if (!info || !info.engine || verworfeneEngines.has(info.engine)) return;
     // Nie eine defekte Grafikverbindung durch eine alte geteilte Engine reaktivieren.
     if (lotse.gpu && !lotse.gpu.ok) return;
     if (lotse.engine && lotse.engine !== info.engine) engineVerwerfen(lotse.engine);
