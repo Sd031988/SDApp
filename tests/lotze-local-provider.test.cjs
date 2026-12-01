@@ -1,15 +1,15 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const factory = require('../agent/local-ki.js');
-function setup({ gpu = { ok: true, f16: true }, write = async () => '1. Projekt prüfen', fetch } = {}) {
+function setup({ gpu = { ok: true, f16: true }, write = async () => '1. Projekt prüfen', fetch, loaded = 'small' } = {}) {
   const calls = [];
   let prepares = 0;
   const env = {
-    sdKi: { bereitmachen: async () => { prepares++; }, pruefeGeraet: async () => gpu, lotseSchreibe: async (...args) => { calls.push(args); return write(...args); } },
+    sdKi: { bereitmachen: async () => { prepares++; return { id: loaded + '-MLC' }; }, modellIdFuerEngine: e => e.id, pruefeGeraet: async () => gpu, lotseSchreibe: async (...args) => { calls.push(args); return write(...args); } },
     SDLotseModelle: {
       NACH_GROESSE: ['small', 'big'], KATALOG: { small: { name: 'Small' }, big: { name: 'Big' } },
       erlaubt: key => key === 'small', empfehlung: () => 'small', variante: () => 'small',
-      gewaehlteEinstellung: () => 'auto', modellId: key => key + '-MLC', speicherBedarf: () => 800
+      gewaehlteEinstellung: () => 'auto', modellId: key => key + '-MLC', keyVonId: id => id.replace('-MLC', ''), speicherBedarf: () => 800
     },
     AbortController, setTimeout, clearTimeout,
     fetch: fetch || (() => { throw Error('unexpected network call'); })
@@ -82,4 +82,10 @@ test('setup does not run on unsupported hardware', async () => {
   const { api, prepares } = setup({ gpu: { ok: false, grund: 'WebGPU fehlt' } });
   await assert.rejects(api.prepare(), /WebGPU fehlt/);
   assert.equal(prepares(), 0);
+});
+
+test('setup reports actual loaded model even if preference changed', async () => {
+  const { api } = setup({ loaded: 'big' });
+  assert.equal((await api.browserStatus()).selected, 'small');
+  assert.equal((await api.prepare()).model, 'big');
 });
