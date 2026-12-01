@@ -17,3 +17,12 @@
 6. Erst nach echten Tests und Freigabe neues Web- und aktualisiertes PC-Paket zusammen mit dem bestehenden Verfahren verschlüsseln, committen und veröffentlichen. Siehe [PC-UPDATE.md](PC-UPDATE.md). Keine entschlüsselten Dateien ins Repo.
 
 Diese Grundlage ist bewusst nicht in die verschlüsselte Agent-Oberfläche eingebunden. Die Original-Quelldateien und die native Testumgebung fehlen. Keine produktive Änderung oder Umgehung des Zugangsschutzes.
+
+## Ergänzung: Einrichtung auf Windows (Entwurf)
+
+- `prepare()` startet den vorhandenen Browser-Download-Dialog und Modellstart auf Nutzerklick. Die Geräteprüfung allein lädt nichts.
+- `native-local-setup.py` bietet der nativen Windows-Oberfläche `inspect()` und `setup(approved, expected_model, progress)`. Ermittelt werden Gesamtspeicher, verfügbarer RAM, freier Speicherplatz, GPU-Namen, Ollama-CLI und erreichbare unterstützte Modell-Tags. GPU-Beschleunigung und verfügbarer VRAM sind nicht verifiziert. Modell-Empfehlungen sind konservative Richtwerte (Qwen3.5 0.8B/2B/4B/9B), kein Leistungstest.
+- Installation nur nach lokaler Nutzerbestätigung des konkreten Modells über Windows-Paketmanager (`Ollama.Ollama`, Quelle winget); Modell per festem `ollama pull`-Argument. Keine Shell, kein Modelltext als Befehl, keine Web-Freigabe. Bereits vorhandene unterstützte Modelle werden wiederverwendet. Bei fehlendem Paketmanager, nicht laufender lokaler Ollama-Anwendung oder geänderter Empfehlung stoppt der Helfer. Fortschrittsmeldungen sind Phasenmeldungen, keine Prozentanzeige. Ein echter Inferenztest bleibt Pflicht. Installation und Download benötigen Internet; der lokale Betrieb anschließend keinen Cloud-API-Key.
+- UI muss diese Funktionen in einem Worker-Thread der nativen App ausführen, nur nach tatsächlichem Nutzerklick, mit Fehleranzeige und Abbruch-Konzept. Nicht als neue HTTP-Route, KI-Werkzeug oder öffentlich aufrufbare Aktion exponieren. Mac/Linux-native Installation nicht implementiert.
+- Quellen für technische Planung: https://ollama.com/library/qwen3.5 , https://github.com/ollama/ollama/blob/main/docs/windows.mdx .
+- Testworkflow `.github/workflows/lotze-local-setup.yml` führt simulierte Browser- und Native-Tests unter Windows und Linux aus; echte Installation/Inferenz werden dort absichtlich nicht ausgeführt.
