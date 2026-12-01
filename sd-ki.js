@@ -21,7 +21,7 @@
   const WEBLLM_URL = 'https://esm.run/@mlc-ai/web-llm@0.2.83';
   // Gleiche Modelle wie im KI-Assistenten -> derselbe Download fuer alle
   // Apps. Katalog, automatische Auswahl und Absturz-Schutz: sd-lotse-modelle.js
-  const MODELLE_URL = new URL('sd-lotse-modelle.js?v=2', SKRIPT_URL).href;
+  const MODELLE_URL = new URL('sd-lotse-modelle.js?v=4', SKRIPT_URL).href;
   const modelleBereit = window.SDLotseModelle ? Promise.resolve(window.SDLotseModelle) : new Promise((ok, fehler) => {
     const sc = document.createElement('script');
     sc.src = MODELLE_URL;
@@ -512,11 +512,28 @@
       try {
         const result = await original(...args);
         if (!result || typeof result[Symbol.asyncIterator] !== 'function') { frei(); return result; }
-        return (async function* () {
-          try { yield* result; }
-          catch (err) { throw lokalerFehler(err, engine); }
-          finally { frei(); }
-        })();
+        const iterator = result[Symbol.asyncIterator]();
+        // Also release when a consumer cancels before its first next().
+        return {
+          [Symbol.asyncIterator]() { return this; },
+          async next(...values) {
+            try {
+              const part = await iterator.next(...values);
+              if (part.done) frei();
+              return part;
+            } catch (err) { frei(); throw lokalerFehler(err, engine); }
+          },
+          async return(value) {
+            try { return iterator.return ? await iterator.return(value) : { done: true, value }; }
+            catch (err) { throw lokalerFehler(err, engine); }
+            finally { frei(); }
+          },
+          async throw(err) {
+            try { if (iterator.throw) return await iterator.throw(err); throw err; }
+            catch (e) { throw lokalerFehler(e, engine); }
+            finally { frei(); }
+          }
+        };
       } catch (err) { frei(); throw lokalerFehler(err, engine); }
     };
     abgesicherteEngines.add(engine);
@@ -602,6 +619,8 @@
   async function bereitmachen(optionen = {}) {
     if (lotse.ladeVersprechen) {
       const engine = await lotse.ladeVersprechen;
+      gpuSicherstellen();
+      if (verworfeneEngines.has(engine) || lotse.engine !== engine) throw new Error('ModelNotLoadedError');
       if (optionen.id && engineModelle.get(engine) !== optionen.id) throw new Error('Andere Modellladung aktiv. Bitte erneut versuchen.');
       return engine;
     }
@@ -612,7 +631,9 @@
       const gpu = await pruefeGeraet();
       if (!gpu.ok) throw new Error(gpu.grund || tx('unsupported'));
       const id = optionen.id || modellId();
-      if (!window.SDLotseModelle.alleIds().includes(id)) throw new Error('Unbekanntes lokales Modell.');
+      const LM = window.SDLotseModelle;
+      const key = LM.keyVonId(id);
+      if (!key || !LM.erlaubt(key, gpu) || LM.modellId(key, gpu) !== id) throw new Error('Ungeeignetes lokales Modell.');
       if (!optionen.neu && lotse.engine && lotse.modellId === id) return engineAbsichern(lotse.engine);
       if (lotse.generierung) throw new Error('Eine lokale Anfrage läuft bereits.');
       if (!lotse.engine && lotse.worker) { try { lotse.worker.terminate(); } catch (_) {} lotse.worker = null; }
@@ -658,6 +679,8 @@
         window.SDLotseModelle.startFertig(id, true);
         // Browser bitten, die Modelldateien dauerhaft zu behalten
         try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) { /* egal */ }
+        gpuSicherstellen();
+        if (lotse.engine !== engine || verworfeneEngines.has(engine)) throw new Error('ModelNotLoadedError');
         return engine;
       } catch (err) {
         window.SDLotseModelle.startFertig(id, false);
@@ -694,7 +717,8 @@
     const engine = await bereitmachen();
     const spracheHinweis = sprache() === 'en' ? ' Write in English unless the task says otherwise.' : ' Write in German (Deutsch) unless the task says otherwise.';
     const LM = window.SDLotseModelle;
-    const k = LM.KATALOG[LM.keyVonId(lotse.modellId) || variante()];
+    const id = engineModelle.get(engine);
+    const k = LM.KATALOG[LM.keyVonId(id) || variante()];
     const system = LOTSE_SYSTEM.replace('{MODELL}', k.name + ' by ' + k.firma);
     const stream = await engine.chat.completions.create(Object.assign({
       messages: [
@@ -705,19 +729,17 @@
       temperature: 0.3,
       top_p: 0.9,
       max_tokens: opt.maxTokens || 900
-    }, LM.anfrageZusatz(lotse.modellId)));
+    }, LM.anfrageZusatz(id)));
     let text = '';
     let roh = '';
-    try {
-      for await (const teil of stream) {
-        const neu = (teil.choices && teil.choices[0] && teil.choices[0].delta && teil.choices[0].delta.content) || '';
-        if (!neu) continue;
-        roh += neu;
-        const vorher = text;
-        text = LM.bereinige(roh);
-        if (opt.onToken && text.length > vorher.length) opt.onToken(text.slice(vorher.length), text);
-      }
-    } finally { /* shared completion wrapper releases its own ticket */ }
+    for await (const teil of stream) {
+      const neu = (teil.choices && teil.choices[0] && teil.choices[0].delta && teil.choices[0].delta.content) || '';
+      if (!neu) continue;
+      roh += neu;
+      const vorher = text;
+      text = LM.bereinige(roh);
+      if (opt.onToken && text.length > vorher.length) opt.onToken(text.slice(vorher.length), text);
+    }
     if (!text.trim()) throw new Error(tx('kein_text'));
     return text.trim();
   }
@@ -737,7 +759,14 @@
   }
 
   function lotseStopp() {
-    if (lotse.aktuellerStream) { try { lotse.aktuellerStream.interruptGenerate(); } catch (e) { /* egal */ } }
+    if (lotse.aktuellerStream) {
+      try { Promise.resolve(lotse.aktuellerStream.interruptGenerate()).catch(() => {}); } catch (_) {}
+    }
+  }
+
+  async function lokalesModellEntladen() {
+    if (lotse.ladeVersprechen || lotse.generierung) throw new Error('Eine lokale Anfrage oder Modellladung läuft bereits.');
+    await engineVerwerfen(lotse.engine);
   }
 
   // ------------------------------------------------------------
@@ -1607,7 +1636,7 @@
     geminiSchreibe, onlineSchreibe, schreibe, dokumentDialog, einleseDialog, leseDatei,
     diktatAnbinden, spracherkennungVorhanden, lebenslaufFelder, lebenslaufRegeln, lebenslaufSpeichern, teileLotse,
     modellIdFuerEngine: engine => engineModelle.get(engine) || null,
-    aufLokaleInvalidierung, lokalesModellEntladen: () => engineVerwerfen(lotse.engine),
+    aufLokaleInvalidierung, lokalesModellEntladen,
     _intern: { lotse, lokalerFehlertyp, engineAbsichern, lokalerFehler }
   };
 })();
