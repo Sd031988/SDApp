@@ -1,0 +1,27 @@
+name: SD Lotze – lokale Einrichtung
+on:
+  pull_request:
+    paths:
+      - 'agent/local-ki.js'
+      - 'agent/native-local-setup.py'
+      - 'tests/lotze-local-provider.test.cjs'
+      - 'tests/lotze_native_setup_test.py'
+      - '.github/workflows/lotze-local-setup.yml'
+permissions:
+  contents: read
+jobs:
+  setup-tests:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --test tests/lotze-local-provider.test.cjs
+      - run: python tests/lotze_native_setup_test.py
