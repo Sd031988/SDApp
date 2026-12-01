@@ -529,9 +529,12 @@
             finally { frei(); }
           },
           async throw(err) {
-            try { if (iterator.throw) return await iterator.throw(err); throw err; }
-            catch (e) { throw lokalerFehler(e, engine); }
-            finally { frei(); }
+            try {
+              if (!iterator.throw) throw err;
+              const part = await iterator.throw(err);
+              if (part.done) frei();
+              return part;
+            } catch (e) { frei(); throw lokalerFehler(e, engine); }
           }
         };
       } catch (err) { frei(); throw lokalerFehler(err, engine); }
@@ -572,6 +575,7 @@
       if (!adapter) return (lotse.gpu = { ok: false, grund: 'WebGPU vorhanden, aber keine passende Grafikeinheit' });
       return (lotse.gpu = { ok: true, f16: adapter.features.has('shader-f16') });
     } catch (e) {
+      if (lotse.gpu && !lotse.gpu.ok) return lotse.gpu;
       return (lotse.gpu = { ok: false, grund: 'WebGPU-Fehler: ' + ((e && e.message) || e) });
     }
   }
@@ -1635,7 +1639,7 @@
     pruefeGeraet, bereitmachen, lotseSchreibe, lotseStopp,
     geminiSchreibe, onlineSchreibe, schreibe, dokumentDialog, einleseDialog, leseDatei,
     diktatAnbinden, spracherkennungVorhanden, lebenslaufFelder, lebenslaufRegeln, lebenslaufSpeichern, teileLotse,
-    modellIdFuerEngine: engine => engineModelle.get(engine) || null,
+    modellIdFuerEngine: engine => engine && lotse.engine === engine && !verworfeneEngines.has(engine) ? engineModelle.get(engine) || null : null,
     aufLokaleInvalidierung, lokalesModellEntladen,
     _intern: { lotse, lokalerFehlertyp, engineAbsichern, lokalerFehler }
   };
