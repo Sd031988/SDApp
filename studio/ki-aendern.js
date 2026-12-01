@@ -81,6 +81,11 @@
     o.textContent = text; o.dataset.art = art || '';
   }
 
+  function parserFehler(errors) {
+    return errors.slice(0, 10).map(e => String(e).slice(0, 300)).join(' · ') +
+      (errors.length > 10 ? ' · Weitere Fehler: ' + (errors.length - 10) : '');
+  }
+
   // Backup and replacement commit together, without mutating live documents first.
   async function sicherSchreiben(p, basis, changes, titel) {
     await speichernJetzt();
@@ -205,7 +210,7 @@
     const K = window.SDKICoding;
     const basis = stand();
     const r = K.parse(text, basis.aktiv, basis.files);
-    if (r.errors.length) { ZURUECK = []; HALT = null; zurueckZeigen(); status('Übernahme gesperrt: Die KI-Antwort enthält Formatfehler. Bitte vollständige, korrigierte Antwort einfügen.', 'fehler'); return; }
+    if (r.errors.length) { ZURUECK = []; HALT = null; zurueckZeigen(); status('Übernahme gesperrt: Die KI-Antwort enthält Formatfehler: ' + parserFehler(r.errors) + '. Bitte vollständige, korrigierte Antwort einfügen.', 'fehler'); return; }
     if (!r.files.length) { status('Nichts übernommen: ' + (r.errors[0] || 'kein Code erkannt.') + ' Tipp: In Gemini unter der Antwort auf „Kopieren“ klicken, nicht nur einen Codeblock.', 'fehler'); return; }
     const ok = [], halt = [];
     for (const f of r.files) {
@@ -293,7 +298,7 @@
       if (!text.trim()) { status('Bitte zuerst die KI-Antwort einfügen.', 'fehler'); return; }
       const basis = stand();
       const result = window.SDKICoding.parse(text, basis.aktiv, basis.files);
-      if (result.errors.length) { ZURUECK = []; HALT = null; zurueckZeigen(); status('Prüfung gesperrt: Die KI-Antwort enthält Formatfehler. Bitte korrigierte Antwort einfügen.', 'fehler'); return; }
+      if (result.errors.length) { ZURUECK = []; HALT = null; zurueckZeigen(); status('Prüfung gesperrt: Die KI-Antwort enthält Formatfehler: ' + parserFehler(result.errors) + '. Bitte korrigierte Antwort einfügen.', 'fehler'); return; }
       const unvollstaendig = result.files.filter(f => luecke(f.path, f.content, basis.files[f.path]));
       if (unvollstaendig.length) {
         status('Unvollständiger KI-Code: ' + unvollstaendig.map(f => f.path).join(', ') + '. Bitte vollständige Dateien anfordern.', 'fehler');
