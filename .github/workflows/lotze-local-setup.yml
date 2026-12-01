@@ -2,6 +2,12 @@ name: SD Lotze – lokale Einrichtung
 on:
   pull_request:
     paths:
+      - 'sd-ki.js'
+      - 'sd-lotse-modelle.js'
+      - 'assistent/index.html'
+      - 'tests/lotse-recovery.test.cjs'
+      - 'tests/lotse-tab-markers.test.cjs'
+      - 'tests/lotse-webgpu-recovery.test.cjs'
       - 'agent/local-ki.js'
       - 'agent/native-local-setup.py'
       - 'tests/lotze-local-provider.test.cjs'
@@ -23,5 +29,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: node --test tests/lotze-local-provider.test.cjs
+      - run: node --test tests/lotze-local-provider.test.cjs tests/lotse-webgpu-recovery.test.cjs tests/lotse-recovery.test.cjs tests/lotse-tab-markers.test.cjs
       - run: python tests/lotze_native_setup_test.py
