@@ -66,7 +66,7 @@ function loader({workerError, holdCache, cleanup} = {}) {
     CreateWebWorkerMLCEngine: async()=>{calls.worker++;if(workerError)throw workerError;return fake;},
     CreateMLCEngine: async()=>{calls.fallback++;return fake;}
   };
-  const LM={variante:()=> 'small',gewaehlteEinstellung:()=> 'auto',modellId:()=> 'id',alleIds:()=>['id'],startBeginnt(){},startFertig(){}};
+  const LM={variante:()=> 'small',gewaehlteEinstellung:()=> 'auto',modellId:()=> 'id',alleIds:()=>['id'],keyVonId:id=>id==='id'?'small':null,erlaubt:()=>true,startBeginnt(){},startFertig(){}};
   const window={SDLotseModelle:LM};
   const navigator={gpu:{requestAdapter:async()=>({features:{has:()=>true}})},storage:{persist:async()=>true}};
   const document={createElement:()=>({querySelector:()=>({style:{}}),remove(){}}),body:{appendChild(){}}};
@@ -131,4 +131,14 @@ test('shared generation rejects overlap and releases stream ownership',async()=>
   await i.return();assert.equal(api.lotse.aktuellerStream,null);
   const out=[];for await(const x of await e.chat.completions.create({}))out.push(x);
   assert.deepEqual(out,['a','b']);
+});
+
+test('cancel before first token releases the generation lock',async()=>{
+  const api=setup(), e=engine(async()=> (async function*(){yield 'a';})());
+  api.lotse.engine=e;api.engineAbsichern(e);
+  const a=await e.chat.completions.create({});
+  await a.return();
+  assert.equal(api.lotse.aktuellerStream,null);
+  const out=[];for await(const x of await e.chat.completions.create({}))out.push(x);
+  assert.deepEqual(out,['a']);
 });
