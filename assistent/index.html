@@ -3554,13 +3554,13 @@
             el.hidden = false;
         }
 
-        function starteLlama(automatisch) {
+        function starteLlama(automatisch, neuErzeugen = false) {
             if (llama.ladeVersprechen) return llama.ladeVersprechen;
-            llama.ladeVersprechen = ladeLlama(automatisch).finally(() => { llama.ladeVersprechen = null; });
+            llama.ladeVersprechen = ladeLlama(automatisch, neuErzeugen).finally(() => { llama.ladeVersprechen = null; });
             return llama.ladeVersprechen;
         }
 
-        async function ladeLlama(automatisch) {
+        async function ladeLlama(automatisch, neuErzeugen = false) {
             if (llama.laedt) return;
             const gpu = await pruefeWebGpu();
             if (!gpu.ok) { await aktualisiereLlamaKarte(); return; }
@@ -3579,13 +3579,24 @@
             const id = llamaModellId();
             try {
                 const lib = await ladeWebLlm();
-                if (llama.engine) { try { await llama.engine.unload(); } catch (e) { /* egal */ } llama.engine = null; }
+                if (llama.engine) {
+                    const alt = llama.engine;
+                    // Keine entladene Instanz im gemeinsamen KI-Zustand behalten.
+                    const geteilt = window.sdKi && window.sdKi._intern && window.sdKi._intern.lotse;
+                    if (geteilt && geteilt.engine === alt) {
+                        geteilt.engine = null;
+                        geteilt.modellId = null;
+                    }
+                    llama.engine = null;
+                    llama.modellId = null;
+                    try { await alt.unload(); } catch (e) { /* egal */ }
+                }
                 llama.absturzText = '';
                 LM.startBeginnt(id);
                 let engine = null;
                 // Hat der Lebenslauf-Dialog (sd-ki.js) dasselbe Modell schon geladen? Dann mitbenutzen.
                 const geteilt = window.sdKi && window.sdKi._intern && window.sdKi._intern.lotse;
-                if (geteilt && geteilt.engine && geteilt.modellId === id) engine = geteilt.engine;
+                if (!neuErzeugen && geteilt && geteilt.engine && geteilt.modellId === id) engine = geteilt.engine;
                 if (!engine) try {
                     // Bevorzugt im Hintergrund-Thread, damit die Seite fluessig bleibt.
                     const worker = new Worker(new URL('llama-worker.js', location.href), { type: 'module' });
@@ -3736,6 +3747,37 @@
             return null;
         }
 
+        // Ein entladenes WebLLM-Modell darf eine Unterhaltung nicht beenden.
+        // Einmal aus dem vorhandenen Cache neu starten; nie erneut herunterladen,
+        // nie auf einen Online-Anbieter wechseln und keine Teilantwort duplizieren.
+        async function* lotseAntwortStream(anfrage) {
+            for (let versuch = 0; versuch < 2; versuch++) {
+                let hatText = false;
+                try {
+                    if (!llama.engine) throw new Error('ModelNotLoadedError');
+                    const stream = await llama.engine.chat.completions.create(
+                        Object.assign({}, anfrage, LM.anfrageZusatz(llama.modellId)));
+                    for await (const teil of stream) {
+                        if (teil.choices && teil.choices[0] && teil.choices[0].delta &&
+                            teil.choices[0].delta.content) hatText = true;
+                        yield teil;
+                    }
+                    return;
+                } catch (err) {
+                    const nichtGeladen = /ModelNotLoadedError|model not loaded before trying to complete/i
+                        .test(String(err && err.name) + ' ' + String(err && err.message) + ' ' + String(err));
+                    if (!nichtGeladen || hatText) throw err;
+                    if (versuch !== 0 || !(await modellImSpeicher(llamaModellId()))) {
+                        throw new Error(t('llama_not_started'));
+                    }
+                    await starteLlama(false, true);
+                    if (!llama.engine || llama.modellId !== llamaModellId()) {
+                        throw new Error(t('llama_not_started'));
+                    }
+                }
+            }
+        }
+
         async function antworteMitLlama(hinweis) {
             sendetGerade = true;
             llama.generiert = true;
@@ -3780,14 +3822,14 @@
                 nachUntenScrollen();
             };
             try {
-                const stream = await llama.engine.chat.completions.create(Object.assign({
+                const stream = lotseAntwortStream({
                     messages: nachrichten,
                     stream: true,
                     // Weniger Zufall: kleine Modelle "fantasieren" sonst schnell.
                     temperature: 0.3,
                     top_p: 0.9,
                     max_tokens: 1024
-                }, LM.anfrageZusatz(llama.modellId)));
+                });
                 let roh = '';
                 for await (const teil of stream) {
                     const neu = (teil.choices && teil.choices[0] && teil.choices[0].delta && teil.choices[0].delta.content) || '';
@@ -3804,7 +3846,7 @@
                     if (zweit) {
                         bubble.innerHTML = '<span class="typing"><span></span><span></span><span></span></span>';
                         let roh2 = '';
-                        const s2 = await llama.engine.chat.completions.create(Object.assign({ messages: zweit, stream: true, temperature: 0.2, top_p: 0.9, max_tokens: 700 }, LM.anfrageZusatz(llama.modellId)));
+                        const s2 = lotseAntwortStream({ messages: zweit, stream: true, temperature: 0.2, top_p: 0.9, max_tokens: 700 });
                         for await (const teil of s2) {
                             const neu = (teil.choices && teil.choices[0] && teil.choices[0].delta && teil.choices[0].delta.content) || '';
                             if (!neu) continue;
@@ -3873,7 +3915,17 @@
                     if (await lib.hasModelInCache(id)) { await lib.deleteModelAllInfoInCache(id); geloescht = true; }
                 }
                 LM.sperrenZuruecksetzen();
-                if (llama.engine) { try { await llama.engine.unload(); } catch (e) { /* egal */ } llama.engine = null; llama.modellId = null; }
+                if (llama.engine) {
+                    const alt = llama.engine;
+                    const geteilt = window.sdKi && window.sdKi._intern && window.sdKi._intern.lotse;
+                    if (geteilt && geteilt.engine === alt) {
+                        geteilt.engine = null;
+                        geteilt.modellId = null;
+                    }
+                    llama.engine = null;
+                    llama.modellId = null;
+                    try { await alt.unload(); } catch (e) { /* egal */ }
+                }
                 status.textContent = geloescht ? t('llama_deleted') : t('llama_delete_none');
                 aktualisiereLlamaKarte();
             } catch (err) {
