@@ -5,6 +5,7 @@ const core=window.SDKICoding;
 if(!core)return;
 const $=id=>document.getElementById(id);
 const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+let stagedProjectRef=null;
 let parsed=null,stagedProject=null,stagedSnapshot=null,busy=false,changeMode=false;
 let repairDraft=null,repairSource=null,testResult=null;
 let agentRequest=null;
@@ -72,7 +73,7 @@ function openDialog(mode){
  if(!S.gestartet){toast('Bitte Code-Studio zuerst vollständig starten.');return}
  $('kiProject').textContent=S.p?'Aktuelles Projekt: '+S.p.name:'Noch kein Projekt geöffnet.';
  $('kiOverlay').hidden=false;
- parsed=null;stagedSnapshot=null;stagedProject=null;agentRequest=null;
+ parsed=null;stagedSnapshot=null;stagedProject=null;stagedProjectRef=null;agentRequest=null;
  clearRepairDraft();
  $('kiResult').value='';$('kiFiles').replaceChildren();$('kiDiff').hidden=true;$('kiApply').disabled=true;$('kiDirect').disabled=true;
  $('kiReview').hidden=true;$('kiReviewFindings').replaceChildren();
@@ -578,6 +579,7 @@ function analyse(){
  $('kiDiff').hidden=true;
  parsed=core.parse($('kiResult').value,S.aktiv,currentFiles());
  stagedProject=S.p?S.p.name:null;
+ stagedProjectRef=S.p;
  stagedSnapshot=currentFiles();
  validateProposalPreview();
  renderPlan();
@@ -605,7 +607,7 @@ function importStand(selected){
  const files=selected.map(f=>[f.path,f.content]);
  return ()=>{
   const now=selectedFiles();
-  if(parsed!==proposal||S.p!==project||$('kiResult').value!==answer||now.length!==files.length||
+  if(parsed!==proposal||S.p!==project||S.p!==stagedProjectRef||$('kiResult').value!==answer||now.length!==files.length||
    now.some((f,i)=>f.path!==files[i][0]||f.content!==files[i][1]))
    throw Error('KI-Antwort, Dateiauswahl oder Projekt geändert. Bitte erneut analysieren.');
  };
@@ -669,6 +671,7 @@ async function applyDirect(){
 }
 /* KI-Code als NEUES, LEERES Projekt: nur die ausgewählten KI-Dateien, nichts aus dem offenen Projekt. */
 async function applyNew(){
+ if(S.p!==stagedProjectRef){status('Projekt gewechselt. Bitte KI-Code neu analysieren.',true);return;}
  if(busy||!parsed||parsed.errors.length||!parsed.files.length){status('Zuerst Code ohne Fehler analysieren.',true);return}
  const chosen=new Set([...$('kiFiles').querySelectorAll('input[type=checkbox]:checked')].map(x=>x.dataset.path));
  const selected=parsed.files.filter(f=>chosen.has(f.path));
@@ -687,7 +690,7 @@ async function applyNew(){
   verify();
   const files={};for(const file of selected)files[file.path]=file.content;
   const haupt=selected.find(f=>/(^|\/)index\.html$/i.test(f.path))?.path||selected.find(f=>/(^|\/)(main|app)\.(py|js|ts)$/i.test(f.path))?.path||selected[0].path;
-  await projSchreiben({name,dateien:files,haupt,versionen:[],erstellt:Date.now(),kiQuelle:null});
+  await dbTx('readwrite',os=>os.add({name,dateien:files,haupt,versionen:[],erstellt:Date.now(),t:Date.now(),kiQuelle:null}));
   await projektOeffnen(name,haupt,{keineAutoVorschau:true});
   if(S.p?.name!==name)throw Error('Neues Projekt konnte nicht geöffnet werden');
   closeDialog();
@@ -722,10 +725,13 @@ async function apply(){
  status('Neue Projektkopie wird angelegt …');
   if(original){await speichernJetzt();if(S.p!==original)throw Error('Projektwechsel während Speichern');}
   verify();
+  const current=currentFiles();
+  if(Object.keys(current).length!==Object.keys(latest).length||Object.keys(latest).some(p=>!Object.prototype.hasOwnProperty.call(current,p)||current[p]!==latest[p]))throw Error('Quelldateien geändert. Bitte erneut analysieren.');
   const files={...latest};for(const file of selected)files[file.path]=file.content;
   const project={name,dateien:files,haupt:original?.haupt||selected.find(f=>/(^|\/)index\.html$/i.test(f.path))?.path||selected[0].path,
    versionen:[],erstellt:Date.now(),kiQuelle:original?.name||null};
-  await projSchreiben(project);
+  project.t=Date.now();
+  await dbTx('readwrite',os=>os.add(project));
   await projektOeffnen(name,selected[0].path,{keineAutoVorschau:true});
   if(S.p?.name!==name)throw Error('Neue Projektkopie konnte nicht geöffnet werden');
   closeDialog();
