@@ -1,0 +1,85 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-06a-mittwoch.mp3",
+      "sha256": "379a5643dcf801c8a726e805c19679d7e735391adf0b720e88b1656b519107ec",
+      "roles_and_text": [
+        [
+          "M2",
+          "Omar",
+          "Stehst du am Mittwoch früh auf, Lina?"
+        ],
+        [
+          "F2",
+          "Lina",
+          "Ja, um sechs Uhr dreißig stehe ich auf. Um sieben frühstücke ich."
+        ],
+        [
+          "M2",
+          "Omar",
+          "Und wann fängt dein Kurs an?"
+        ],
+        [
+          "F2",
+          "Lina",
+          "Um acht Uhr. Um zehn vor acht komme ich im Kursraum an."
+        ],
+        [
+          "M2",
+          "Omar",
+          "Kaufst du nach dem Kurs ein?"
+        ],
+        [
+          "F2",
+          "Lina",
+          "Nein, am Mittwoch kaufe ich erst um fünf Uhr nachmittags ein. Nach dem Kurs gehe ich zuerst nach Hause."
+        ]
+      ],
+      "sekunden": 23.271
+    },
+    {
+      "file": "a1-06b-bibliothek.mp3",
+      "sha256": "7bda025c3ad4cd1f909be668f2e8a006fc921e208dc758cbd3dbd44d5a05718f",
+      "roles_and_text": [
+        [
+          "F2",
+          "Vera",
+          "Kannst du am Dienstag um vier Uhr mit mir lernen?"
+        ],
+        [
+          "M2",
+          "Leon",
+          "Um vier kann ich nicht. Ich muss bis fünf arbeiten."
+        ],
+        [
+          "F2",
+          "Vera",
+          "Und um halb sechs? Die Bibliothek ist dann noch offen."
+        ],
+        [
+          "M2",
+          "Leon",
+          "Ja, um halb sechs kann ich kommen. Wann macht die Bibliothek zu?"
+        ],
+        [
+          "F2",
+          "Vera",
+          "Um sieben Uhr abends. Treffen wir uns vor dem Eingang?"
+        ],
+        [
+          "M2",
+          "Leon",
+          "Ja. Bis Dienstag, um halb sechs vor dem Eingang!"
+        ]
+      ],
+      "sekunden": 21.939
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+# A02.3 und A02-Check · Feste Hördateien
+Synthetische Wiedergabe (keine menschliche Aufnahme), Piper 1.3.0, Thorsten CC0 (neu).
+Quelle: https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0/tree/9beb8542b91ec176ad58adbf9f6085f96b6caa17
+Modell-SHA256: 3fb6d89734bba7b995e398955722a1aae8ccd237bf64ed67f5256f79300fb62f
+
+a02c-anleitung.mp3 · Höre jedes Wort. Sprich nur den ersten Laut. Dann sprich das ganze Wort. · SHA256 0cd5f7306de62e1e4393144aeed0ef4aef7e1fedaada87900e35430d48b1b57e
+a02c-n-beispiele.mp3 · Name. Nase. · SHA256 e8013cf52da8cb6de880e9a8cf243dd50af8ecf0952aece96452cd52dcd6a7b2
+a02c-s-beispiele.mp3 · Sonne. Salat. · SHA256 3a062b60281d0f644bce432cc2db56da2c71462b55fc45f13e6e78cb4abea976
+a02c-s-vergleich.mp3 · Sonne. Bus. · SHA256 d8d60c044d98092c3a58d083d5aff26b8066652befd8530fca1eebcab7e7bc06
+a02c-frage-1.mp3 · Nuss. · SHA256 32538a5693984efdb5757b795249a0e1ec8bcc16fcfe540bb29813e227574056
+a02c-frage-2.mp3 · Sofa. · SHA256 23494df6a158e069dd7cabf478c64a3fba58e13c91d3ff1353e087193e8657a7
+a02c-frage-3.mp3 · Nummer. · SHA256 1470b6b66a0aafb2cebb343db6d7db7c6fd62e91c3676c93e7316012e761ff4a
+a02c-frage-4.mp3 · Seife. · SHA256 05dbaebf2f0ccf2063dfebccc040303a352d3a199e834e959c915070a997589c
+a02c-name-nase.mp3 · Name. Nase. · SHA256 ce7aafd49ad2c86c4a42a82990dbe6cf075c44e19b8d440d170b014bfec2f926
+a02c-schild.mp3 · Ich heiße Mina. · SHA256 afe0ec1913c50fd30757c9ca60888ba36646abc9394feb0c555526c76451161b
+a02x-anleitung.mp3 · Höre das Wort. Zeige auf den ersten Buchstaben. Höre noch einmal, wenn du unsicher bist. · SHA256 648f96ec458d96127ed39996b4b22e53742987b483c4d19d6fb2f6e7dcb2306a
+a02x-frage-1.mp3 · Nadel. · SHA256 f70ad906a3eea50649a489bdcdcd5ccdf9ae71f292c56538b4a6f887ef95eb21
+a02x-frage-2.mp3 · Salz. · SHA256 285716e7e974d3a82acbdbc153f2d2f7c1f5ccaf9428fd2ecc6464c41dcef5bd
+a02x-frage-3.mp3 · Maus. · SHA256 7106d2f94d19099de463a65ccf5df70f6473c99c1c9b7a5c34669565e89f6318
+a02x-frage-4.mp3 · Löffel. · SHA256 c27c13b7de2d7ae17f87323f3a55211068255a9a24836e02556a290ff98cf019
+a02x-frage-5.mp3 · Nebel. · SHA256 97bd78341d56d793cfdfd0cfd89da72291106f2fb3f6ca58413a758f44ef891c
+a02x-frage-6.mp3 · Suppe. · SHA256 5ed34a9521e5bff62e093b0a03f718d826bad9d9261b68fc51d85b87f2730298
+a02x-namensschilder.mp3 · Nina. Sami. Mona. · SHA256 d459e405e12071bfd139ad95663f8984fff0db66d450080016de01670ece4660

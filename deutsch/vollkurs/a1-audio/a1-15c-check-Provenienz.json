@@ -1,0 +1,77 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-15c-gruss.mp3",
+      "sha256": "a1800fc0a5cc3a9690cb25ab3ad07a9cbf542816cdbf0b2ba0bb4539e264eedf",
+      "roles_and_text": [
+        [
+          "M2",
+          "Nico",
+          "Hallo, Rana. Alles Gute zum Geburtstag! Sehen wir uns heute um siebzehn Uhr?"
+        ],
+        [
+          "F2",
+          "Rana",
+          "Danke! Um siebzehn Uhr kann ich leider nicht. Ich bin erst um achtzehn Uhr zu Hause. Geht es auch um achtzehn Uhr dreißig?"
+        ],
+        [
+          "M2",
+          "Nico",
+          "Ja, das passt. Treffen wir uns dann im Café am Park?"
+        ],
+        [
+          "F2",
+          "Rana",
+          "Ja, gern. Bis halb sieben im Café am Park!"
+        ]
+      ],
+      "sekunden": 21.666
+    },
+    {
+      "file": "a1-15k-haus.mp3",
+      "sha256": "493e52f8233c929d5550590deb10f51e05019cffdf412761475057193436dc99",
+      "roles_and_text": [
+        [
+          "F2",
+          "Nachbarschaftshaus",
+          "Guten Tag. Das Nachbarschaftshaus ist am Donnerstag wegen eines Feiertags geschlossen. Am Freitag sind wir wieder da, von neun bis zwölf Uhr."
+        ]
+      ],
+      "sekunden": 10.25
+    },
+    {
+      "file": "a1-15k-sommer.mp3",
+      "sha256": "5910ac854e3d6675e8130a0f432db618b6e1e64138bef2d92e3f08e53e7cc931",
+      "roles_and_text": [
+        [
+          "M2",
+          "Tarek",
+          "Hallo, Ela. Unser Sommerfest ist am Samstag auf der Wiese am Teich. Kommst du um vierzehn Uhr?"
+        ],
+        [
+          "F2",
+          "Ela",
+          "Danke für die Einladung. Um vierzehn Uhr bin ich noch bei der Arbeit. Kann ich um sechzehn Uhr kommen?"
+        ],
+        [
+          "M2",
+          "Tarek",
+          "Ja, gern. Der Eingang ist neben dem Kiosk."
+        ],
+        [
+          "F2",
+          "Ela",
+          "Gut. Samstag um sechzehn Uhr. Bis dann!"
+        ]
+      ],
+      "sekunden": 20.02
+    }
+  ]
+}

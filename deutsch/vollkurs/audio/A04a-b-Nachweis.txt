@@ -1,0 +1,25 @@
+# A04.1–2 · Feste Hördateien
+Synthetische Wiedergabe (keine menschliche Aufnahme), Piper 1.3.0, Thorsten CC0 (neu).
+Quelle: https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0/tree/9beb8542b91ec176ad58adbf9f6085f96b6caa17
+Modell-SHA256: 3fb6d89734bba7b995e398955722a1aae8ccd237bf64ed67f5256f79300fb62f
+
+a04a-anleitung.mp3 · Höre die Wörter. Sprich zuerst den Anfang nach. Dann sprich das ganze Wort. · SHA256 3009862e03492cfc9f82af6fa7ae405641ba91fc6e3a002c2b24e87e561f6448
+a04a-k-beispiele.mp3 · Karte. Kasse. · SHA256 c41f430aeff039b10c82e33886340ea5d1271cb9cd1bed9661e6f54017c2b3fc
+a04a-p-beispiele.mp3 · Paket. Post. · SHA256 a281b27123128b44ab215583a5ba5cd82dd59532d743d927ddf1b53acb89dfbe
+a04a-frage-1.mp3 · Koffer. · SHA256 f9673f47d6aa2364cb4a83741cdf9f1235df947374c4979294009fc5b1f91776
+a04a-frage-2.mp3 · Pilot. · SHA256 eeec493bb2371d46e9e25675b91c6ca28ce321745383e7144bacf94efdcfd8f2
+a04a-frage-3.mp3 · Kino. · SHA256 38dd78e7977c77b3f13c20b76768e86542e8e4fc3a24450394fa3cb73e34a59d
+a04a-frage-4.mp3 · Park. · SHA256 053f6a1e312cb0ca829b4aace894eddd88c5364a738dd03ae4706a7f977c9641
+a04a-frage-5.mp3 · Bus. · SHA256 0f7c12740568ec120c039d163e65dc9dcce950b39979bc840af2424ab0178042
+a04a-schilder.mp3 · Kasse. Mit Karte zahlen. Post. Paket abholen. · SHA256 472d44e09d9cdfbfb8bbf0c1dc230d8f44a54eff66a3d333bf6f798f23a78418
+a04a-paket.mp3 · Ich möchte ein Paket abholen. · SHA256 e16ec997cd565b38545985840a22252f69a074dc17f1f2b7173310a3fa2a3361
+a04b-anleitung.mp3 · Höre das Wort. Sag den Laut am Anfang nach. Dann zeige auf D oder G. · SHA256 0140df4ab44c84d00f3223cda93c6c0765734c0b58944c6be2f1f1a8f619423b
+a04b-d-beispiele.mp3 · Dose. Datum. · SHA256 9861376af32a3d8c90b611e1045efd16b8d2ada200f39790ef18de2e921de425
+a04b-g-beispiele.mp3 · Gabel. Glas. · SHA256 08bb3356507288112e738d7cee3a85128f6b17c3bcece4125e564835f66b9655
+a04b-frage-1.mp3 · Dach. · SHA256 8054be819e5d1734e4ca1c55a0f1796c6f6c771fdf1b71fae9389b3e23f2a827
+a04b-frage-2.mp3 · Gurt. · SHA256 1f0eddc4f574e342d719b9ec6d38c9e32ac46053e3d0124ec8851efbe6737383
+a04b-frage-3.mp3 · Dorf. · SHA256 5d3b5fb9b4130db67d56029776d7a90bdea4e0c2bc658e4e110f42e0e521f5da
+a04b-frage-4.mp3 · Gans. · SHA256 8368dfc237f7f39f40b5f55bbf11477217223f77da9bb85f44508c30a3709d43
+a04b-frage-5.mp3 · Karte. · SHA256 d1914b8ea332d3726dc204676f31777ed24fc740bb06fd9ae376c833220d26fb
+a04b-liste.mp3 · Eine Dose. Ein Glas. · SHA256 5a7adef18ead47224244b22135e7ef93cb14066c0da381c6907f5d2b2ff09777
+a04b-bitte.mp3 · Ein Glas haben wir schon. Bitte kauf noch eine Dose. · SHA256 64614894e5533700f9bd2bf6b8ece9917d5401c27b714dd2c2c2d1200205ded7

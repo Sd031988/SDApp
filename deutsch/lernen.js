@@ -511,6 +511,8 @@
       '<small>Nach B1: Musterprüfungen (Goethe, telc, DTZ) und Prüfungstraining für alle Prüfungsteile.</small><small class="l-lvn">Eigener Bereich · ändert dein Niveau nicht</small></span></button>' +
       '</div>';
   }
+  const mp3Weg = level => level === 'alpha' ? 'vollkurs/alpha-weg.html' : level === 'A1' ? 'vollkurs/a1-weg.html' : '';
+  const mp3Einstieg = () => '<nav class="l-card l-release-nav" aria-label="Kurse und Prüfungen mit MP3"><b>Lernen mit festen Hördateien</b><div class="l-grid"><a class="l-btn" href="vollkurs/alpha-weg.html">Alphabetisierung</a><a class="l-btn" href="vollkurs/a1-weg.html">Deutsch A1</a><a class="l-btn" href="b1-pruefung.html">B1-Übungsprüfungen</a></div></nav>';
   // Eigener Bereich für die B1-Prüfung (Musterprüfungen und Training), getrennt von den Lernniveaus
   function showB1Pruefung() {
     stopAll(); L.view = 'b1pruef'; topbar();
@@ -518,10 +520,9 @@
       '<h2 class="l-h">🎓 ' + bi('B1-Prüfung', 'b1pruef') + '</h2>' +
       '<p class="l-note">Hier übst du für die B1-Prüfung. Am besten, wenn du die B1-Einheiten schon gelernt hast.</p>' +
       '<div class="l-kacheln">' +
-      '<button type="button" class="l-kachel" id="lB1Muster"><span class="l-kachel-ic">📝</span><b>B1-Musterprüfungen</b><small>Goethe, telc und DTZ, je 5 Übungssätze</small></button>' +
-      '<a class="l-kachel" id="lB1Training" href="b1-pruefung.html"><span class="l-kachel-ic">🎯</span><b>B1-Prüfungstraining</b><small>Alle Prüfungsteile Schritt für Schritt üben</small></a>' +
+      '<a class="l-kachel" id="lB1Muster" href="b1-pruefung.html"><span class="l-kachel-ic">🎯</span><b>Sechs Übungsprüfungen mit MP3</b><small>Je zwei Sätze für DTZ, telc und Goethe</small></a>' +
+      '<a class="l-kachel" id="lB1Training" href="b1-papierpruefung.html"><span class="l-kachel-ic">📝</span><b>Aufgabenhefte und Druckansicht</b><small>Auch auf Papier üben</small></a>' +
       '</div>');
-    $('lB1Muster').onclick = () => { if (window.SDB1Muster) window.SDB1Muster.open(); };
   }
   function showLevels() {
     stopAll(); L.view = 'levels'; topbar();
@@ -576,7 +577,7 @@
       '<p class="l-note">Erklärsprache: In dieser Sprache hilft der Lehrer, wenn etwas schwer ist.</p>' +
       '<button type="button" class="l-btn l-primary" id="lCreate">Profil anlegen</button></div>' +
       '<p class="l-note" id="lSync">' + esc(syncText()) + '</p>';
-    body(h);
+    body(mp3Einstieg() + h);
     document.querySelectorAll('[data-pid]').forEach(b => b.onclick = () => { DB.active = b.dataset.pid; save(); showHome(); });
     document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
       const p = DB.profiles[b.dataset.del];
@@ -690,8 +691,8 @@
       '<button type="button" class="l-btn" id="lSprBtn">🌐 Erklärsprache: <bdi>' + esc(SPRACHEN[spr()].name) + '</bdi></button>' +
       kiKnopf() + '<button type="button" class="l-btn" id="lTonTest">🔊 Ton testen</button></div>' +
       '<p class="l-note">Ganzer Weg bis B1: ' + progressPct(p) + ' %</p><p class="l-note l-sync" id="lSync">' + esc(syncText()) + '</p></details>';
-    body(h);
-    if ($('lCont')) $('lCont').onclick = () => startLesson(p.level, p.unit, p.lesson);
+    body(mp3Einstieg() + h);
+    if ($('lCont')) $('lCont').onclick = () => { const url = mp3Weg(p.level); if (url) location.href = url; else startLesson(p.level, p.unit, p.lesson); };
     $('lLvChange').onclick = showLevels;
     $('lTrainBtn').onclick = showTraining;
     $('lChatBtn').onclick = () => startChat(p.level, p.unit, false);
@@ -1278,7 +1279,7 @@
       sec('phrases', '💬', 'Redemittel', 'phrases', '', u.phrases.length + ' Sätze') +
       sec('grammar', '📐', 'Grammatik', 'gram', 'g', u.grammars.length > 1 ? cnt(u.grammars.length, 'Thema', 'Themen') : u.grammar.title) +
       sec('read', '📖', 'Lesen', 'read', 'r', u.reads.length > 1 ? cnt(u.reads.length, 'Text', 'Texte') : u.read.title, u.reads.length) +
-      sec('hear', '🎧', 'Hören', 'hear', 'd', u.dialogs.length > 1 ? cnt(u.dialogs.length, 'Hörtext', 'Hörtexte') : u.dialog.title, u.dialogs.length) +
+      (mp3Weg(level) ? '<a class="l-sec" href="' + mp3Weg(level) + '"><span class="l-sec-ic">🎧</span><span class="l-sec-t">Hören mit MP3<small>Geführter Lernweg</small></span></a>' : '') +
       sec('write', '✍️', 'Schreiben', 'write', 's', cnt(u.writes.length, 'Aufgabe', 'Aufgaben'), u.writes.length) +
       sec('print', '🖨️', 'Drucken / PDF', 'print', '') + '</div>' +
       '<h3 class="l-h3">🧑‍🏫 ' + bi('Übungen mit dem KI-Lehrer', 'exercises') + '</h3><div class="l-list">' +
@@ -1713,16 +1714,15 @@
       tb('lTSrs', '🧠', 'Wiederholung', 'review', due ? due + ' Wörter warten auf dich' : 'Gelernte Wörter wiederholen', due) + '</div>' +
       tgrp('🗣️ Sätze') + '<div class="l-tlist">' +
       tb('lTSatz', '🧩', 'Satzbau', 'order', 'Wörter in die richtige Reihenfolge bringen') +
-      tb('lTHq', '🎧', 'Hör-Quiz', 'hquiz', 'Satz hören – richtigen Satz tippen') +
-      tb('lTDik', '✍️', 'Diktat', 'dictation', 'Satz hören und aufschreiben') + '</div>' +
+      (mp3Weg(p.level) ? '<a class="l-trow" href="' + mp3Weg(p.level) + '">Hörübungen mit festen MP3s</a>' : '') + '</div>' +
       tgrp('🏁 Test') + '<div class="l-tlist">' +
       tb('lTMix', '🏁', 'Niveau-Test ' + lvInfo(p.level).kurz, 'mix', 'Gemischte Fragen aus dem ganzen Niveau') + '</div>' +
       '<button type="button" class="l-btn l-tipslink" id="lTTips">💡 ' + bi('Artikel-Tricks', 'tricks') + ' · Videos</button>' +
       '<label class="l-note l-phototgl"><input type="checkbox" id="lPhotos"' + (p.photos !== false ? ' checked' : '') + '> 📷 Echte Fotos zeigen (aus Wikipedia, braucht Internet)</label>';
     box.querySelectorAll('[data-say]').forEach(b => b.onclick = () => lSpeak(b.dataset.say, slowFor()));
     $('lTPic').onclick = startPics; $('lTTips').onclick = showArtTips; $('lPhotos').onchange = () => { p.photos = $('lPhotos').checked; save(); };
-    $('lTSrs').onclick = startSrs; $('lTArt').onclick = startArticles; $('lTSatz').onclick = startOrder; $('lTDik').onclick = startDictation;
-    $('lTWq').onclick = startWordQuiz; $('lTPl').onclick = startPlural; $('lTHq').onclick = startHearQuiz; $('lTMix').onclick = startMix;
+    $('lTSrs').onclick = startSrs; $('lTArt').onclick = startArticles; $('lTSatz').onclick = startOrder;
+    $('lTWq').onclick = startWordQuiz; $('lTPl').onclick = startPlural;  $('lTMix').onclick = startMix;
     $('lGoalBtn').onclick = () => {
       const opts = [10, 30, 60, 100], i = (opts.indexOf(p.goal || 30) + 1) % opts.length;
       p.goal = opts[i]; save(); homeTraining();
@@ -2140,7 +2140,7 @@
     shuffle(ws.filter(simpleNoun)).slice(0, 3).forEach(w => qs.push({kind: 'Artikel', hint: 'der, die oder das?', top: picBox(w, true) + '<div class="l-word">___ ' + esc(w.de.slice(w.art.length + 1)) + '</div>',
       opts: ['der', 'die', 'das'].map(a => ({v: a, html: '<span class="' + artCls(a) + '">' + a + '</span>'})), answer: w.art, w, fb: wordHtml(w), sayAfter: w.de}));
     shuffle(ws.filter(pluralOk)).slice(0, 3).forEach(w => qs.push(qPlural(w)));
-    shuffle(ss.filter(x => x.de.split(' ').length <= 10)).slice(0, 3).forEach(x => { const q = qHear(x, ss); if (q) qs.push(q); });
+
     runMC('🏁', 'Niveau-Test', 'mix', shuffle(qs), startMix, 2);
   }
 

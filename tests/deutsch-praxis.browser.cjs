@@ -62,7 +62,9 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,"http://loc
   assert.deepEqual(errors,[]);
   // eigener B1-Prüfungsbereich öffnet die Musterprüfungen
   await page.goto(base+"/deutsch/");await page.locator("#lLvBtn").click();await page.locator("#lB1PruefCard").click();
-  await page.locator("#lB1Muster").click();await page.locator("#b1x").waitFor();
+  await page.locator("#lB1Muster").click();
+  await page.waitForURL(/\/deutsch\/b1-pruefung[.]html$/);
+  assert.equal(await page.locator('main a[href^="pruefungssaetze/"]').count(),6,"alle sechs neuen Prüfungen erreichbar");
   // Direkte Adressen aus der Akademie (vorhandenes Profil)
   await page.goto(base+"/deutsch/?stufe=A2");await page.locator("#lPraxisBtn").waitFor();
   assert.equal(await page.locator("#lLvBtn").textContent(),"A2 ▾");assert.equal(new URL(page.url()).search,"","Adresse wird bereinigt");

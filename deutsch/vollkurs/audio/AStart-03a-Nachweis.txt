@@ -1,0 +1,17 @@
+# Alpha-Startcheck und A03.1 · Feste Hördateien
+Synthetische Wiedergabe (keine menschliche Aufnahme), Piper 1.3.0, Thorsten CC0 (neu).
+Quelle: https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0/tree/9beb8542b91ec176ad58adbf9f6085f96b6caa17
+Modell-SHA256: 3fb6d89734bba7b995e398955722a1aae8ccd237bf64ed67f5256f79300fb62f
+
+astart-anleitung.mp3 · Du brauchst Papier und einen Stift. Nimm dir Zeit. Das ist keine Prüfung. Du musst nichts auf dieser Seite schreiben. · SHA256 f4b3cf39fbbe1949cba38061488acc69b7baa2eaee166845a007934e7b16008e
+astart-raum.mp3 · Der Kurs ist in Raum zwei. Bitte warten Sie vor der Tür. · SHA256 581a3af302b914e0129022035801f980918afa6a9ca7d2a7ecb8ff9342839a44
+a03a-anleitung.mp3 · Höre die Wörter und sprich sie langsam nach. Was hörst du am Anfang? Zeige auf den Buchstaben. · SHA256 405e7511e8a7f1192c9588c237dd76fbc27bcfa05790d2342f7b65a846b21676
+a03a-t-beispiele.mp3 · Tee. Tasse. · SHA256 d84bafd4f5c9149072cc29fb8bf3c21219d4d195c3f2bdaf1916c28df7911ff5
+a03a-r-beispiele.mp3 · rot. Rose. · SHA256 81e553a97e951ccb61c7e22354b3ef6d089c6fd4c8e674474b4ecd599d985e5b
+a03a-frage-1.mp3 · Tisch. · SHA256 0b769c15a67b5a817b015235f3a904d879d443b2b0d2c47ae24d7d05b4f83976
+a03a-frage-2.mp3 · Rad. · SHA256 7c099eeccac968c0978c7920d1f283432847a3b5c91a270c82192f6b5752e9f4
+a03a-frage-3.mp3 · Regen. · SHA256 f0ad444cacfcfd349b5e20b2d8bdc4b2acb26c6d55eccb603da1f4f7d498f0d5
+a03a-frage-4.mp3 · Telefon. · SHA256 b4c37bc2572d0f213a690d62c55ab6e8d7c96e5a2ab0fbd9ddc54270f5e8c714
+a03a-frage-5.mp3 · Miete. · SHA256 736b4119622227de028d442e95cea5f265547deee5fbe155ff01f8d32b8c0926
+a03a-lesen.mp3 · Tee. rot. rosa. · SHA256 e276ac30dd193dea3c644f3e967a9b76fa67b08dfdc1f34e1cb84f95a5288858
+a03a-bitte.mp3 · Tee, bitte. · SHA256 910e19442ea66db67a01c98a5384fa4582cbf252259fa75e1e1c49608b3ee622

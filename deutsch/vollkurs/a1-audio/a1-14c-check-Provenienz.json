@@ -1,0 +1,77 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-14c-infokarte.mp3",
+      "sha256": "6f2d9b4bc73b029cee38d232fa20f2a667d51993e4ceb43a44ab84d3ca1a71e4",
+      "roles_and_text": [
+        [
+          "F2",
+          "Mitarbeiterin",
+          "Die neue Uhrzeit steht auf der Infokarte. Tippen Sie auf Infokarte herunterladen."
+        ],
+        [
+          "M2",
+          "Besucher",
+          "Ich habe die Datei. Was mache ich jetzt?"
+        ],
+        [
+          "F2",
+          "Mitarbeiterin",
+          "Öffnen Sie die PDF-Datei in Ihren Downloads. Schauen Sie unter Uhrzeit und Ort."
+        ],
+        [
+          "M2",
+          "Besucher",
+          "Gut, ich schreibe die neue Uhrzeit und den Raum auf."
+        ]
+      ],
+      "sekunden": 17.809
+    },
+    {
+      "file": "a1-14k-termin.mp3",
+      "sha256": "6bd4271ef249e1f7a37641a4ea53fa65171bd65da91716e7f98defa6463880b0",
+      "roles_and_text": [
+        [
+          "M2",
+          "Information",
+          "Guten Tag. Ihr Termin ist am Mittwoch um dreizehn Uhr. Melden Sie sich bitte an Schalter vier. Falls Sie zu früh sind, warten Sie bitte neben der Treppe."
+        ]
+      ],
+      "sekunden": 9.109
+    },
+    {
+      "file": "a1-14k-nachname.mp3",
+      "sha256": "084ad5494c23506709febf0ebdf9907fe81f7a4984c35367de5b836bce3988e8",
+      "roles_and_text": [
+        [
+          "F2",
+          "Besucherin",
+          "Guten Tag. Was bedeutet Familienname?"
+        ],
+        [
+          "M2",
+          "Mitarbeiter",
+          "Das ist der Nachname. Schreiben Sie ihn bitte hier."
+        ],
+        [
+          "F2",
+          "Besucherin",
+          "Danke. Muss ich bei der Straße auch die Hausnummer schreiben?"
+        ],
+        [
+          "M2",
+          "Mitarbeiter",
+          "Ja, in dieses Feld kommen Straße und Hausnummer."
+        ]
+      ],
+      "sekunden": 14.293
+    }
+  ]
+}

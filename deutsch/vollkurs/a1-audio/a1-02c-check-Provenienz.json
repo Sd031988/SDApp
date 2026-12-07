@@ -1,0 +1,107 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-02c-wechsel.mp3",
+      "sha256": "f02647caaa092a402b8df50be44c045c736b88c9f271a3c529b22add6e8e5d1c",
+      "roles_and_text": [
+        [
+          "F2",
+          "Mitarbeiterin",
+          "Guten Tag, Lernhaus. Wie kann ich Ihnen helfen?"
+        ],
+        [
+          "M2",
+          "Amir",
+          "Ich habe einen Termin am Dienstag, dem sechsten April, um neun Uhr. Da kann ich leider nicht."
+        ],
+        [
+          "F2",
+          "Mitarbeiterin",
+          "Kein Problem. Passt Ihnen Donnerstag, der achte April, um halb drei nachmittags?"
+        ],
+        [
+          "M2",
+          "Amir",
+          "Ja, das passt. Donnerstag, achter April, vierzehn Uhr dreißig. Stimmt das?"
+        ],
+        [
+          "F2",
+          "Mitarbeiterin",
+          "Genau. Kommen Sie bitte in Raum vier."
+        ],
+        [
+          "M2",
+          "Amir",
+          "Vielen Dank. Auf Wiederhören!"
+        ]
+      ],
+      "sekunden": 26.803
+    },
+    {
+      "file": "a1-02k-wechsel.mp3",
+      "sha256": "9fa3c413f1129b2ab6c6dec8832af4c429b777a4ebc735b225a4673a034c71bf",
+      "roles_and_text": [
+        [
+          "M2",
+          "Herr König",
+          "Guten Tag. Ihr Termin ist am Montag, dem vierzehnten Juni, um zehn Uhr."
+        ],
+        [
+          "F2",
+          "Eva",
+          "Am Montag kann ich nicht. Geht Dienstag auch?"
+        ],
+        [
+          "M2",
+          "Herr König",
+          "Ja. Dienstag, der fünfzehnte Juni, um Viertel vor vier nachmittags."
+        ],
+        [
+          "F2",
+          "Eva",
+          "Also Dienstag, der fünfzehnte Juni, fünfzehn Uhr fünfundvierzig. Ist das richtig?"
+        ],
+        [
+          "M2",
+          "Herr König",
+          "Ja. Warten Sie bitte vor Raum zwölf."
+        ]
+      ],
+      "sekunden": 21.993
+    },
+    {
+      "file": "a1-02k-abholen.mp3",
+      "sha256": "6984ee5c9db65dc8288dbd13155bed6e5b7776c0394c8332f50498e4baff16f9",
+      "roles_and_text": [
+        [
+          "F2",
+          "Mitarbeiterin",
+          "Wir haben am Mittwoch von dreizehn bis sechzehn Uhr offen."
+        ],
+        [
+          "M2",
+          "Tom",
+          "Ich komme um halb vier nachmittags. Wie ist meine Abholnummer?"
+        ],
+        [
+          "F2",
+          "Mitarbeiterin",
+          "Null drei acht fünf."
+        ],
+        [
+          "M2",
+          "Tom",
+          "Null drei acht fünf. Dann komme ich um fünfzehn Uhr dreißig."
+        ]
+      ],
+      "sekunden": 13.46
+    }
+  ]
+}

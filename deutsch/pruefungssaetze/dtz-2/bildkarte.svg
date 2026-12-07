@@ -1,0 +1,31 @@
+<svg viewBox="0 0 650 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="titel">
+<title id="titel">Zwei Personen bereiten gemeinsam in einer Küche Gemüse vor</title>
+<defs><pattern id="tiles" width="64" height="48" patternUnits="userSpaceOnUse"><path d="M64 0H0V48" fill="none" stroke="#d7ddcb" stroke-width="2"/></pattern><linearGradient id="top" x2="0" y2="1"><stop stop-color="#e4b587"/><stop offset="1" stop-color="#ce9769"/></linearGradient></defs>
+<path fill="#f3eddf" d="M0 0h650v360H0z"/><path fill="url(#tiles)" d="M0 142h650v118H0z"/>
+<g stroke="#3b534a" stroke-width="5"><path fill="#c6dfd7" d="M42 25h180v124H42z"/><path fill="#a3bf9d" stroke="none" d="M45 115l38-24 47 28 43-21 45 30v17H45z"/><path d="M132 28v119m-89-59h177" fill="none"/><path stroke="#6b5b4b" fill="#d9b8a1" d="M464 39h152v90H464z"/><path stroke="#6b5b4b" d="M540 39v90m-17-35h6m22 0h6"/></g>
+<path fill="#526c63" d="M0 232h650v128H0z"/><path fill="#8a9d8f" d="M0 243h650v8H0z"/>
+<path d="M61 227h99l-20 13H80z" fill="#527c86"/><path d="M116 225v-32c0-23-33-23-33-4v4" stroke="#53717a" stroke-width="6" fill="none" stroke-linecap="round"/>
+<g stroke="#553928" stroke-width="3" stroke-linejoin="round">
+<path fill="#a16648" d="M227 151l3 32 32 14 25-16-5-41z"/>
+<path fill="#376b68" d="M229 174q20 25 54-2l32 11 22 38-23 23-22-31 6 55H207l4-60-20 36-26-16 17-44z"/>
+<path fill="#dcebe1" d="M230 173l10 34h35l9-35 7 6-4 38 14 54h-90l18-54-7-39z"/>
+<path fill="#aa714f" d="M167 223l20 7 21 29 34-1 6 9-45 8q-8 0-13-7zM325 218l-19 18-21 26 19 8 25-14 14-22z"/>
+<path fill="#aa714f" d="M220 125q0-34 34-33 32 1 36 28l-3 25q-6 28-32 26-30-2-34-31z"/>
+<path fill="#3c2c26" d="M219 139q-13-9-5-31 11-27 41-24 21 0 35 17 10 14 1 33l-8-21q-32 13-57 9l-3 17z"/>
+<path stroke-linecap="round" fill="none" d="M257 137h1m17 0h1m-15 17q8 6 15-1"/>
+<path fill="#d99c72" d="M374 143l-3 32 24 11 27-12-5-36z"/>
+<path fill="#a14d37" d="M375 171q22 20 46 0l38 16 26 36-24 19-25-30 6 55H343l10-53-24 27-22-19 30-39z"/>
+<path fill="#eadfc5" d="M375 171l6 29h32l8-29 8 4-5 38 18 58h-99l21-58 1-37z"/>
+<path fill="#e1a97e" d="M311 218l17 16 25 16 19-4 7 9-23 12q-8 4-14-1l-32-14-9-17zM478 214l-19 18-31 26-25 3-2 12 35 2 45-27 10-19z"/>
+<path fill="#e6ab83" d="M369 114q4-28 32-29 28 0 36 27l-3 26q-7 27-32 26-25 1-33-25z"/>
+<path fill="#66452e" d="M365 130q-7-30 15-44 20-13 40-1 21 6 19 38-14-2-29-24-9 16-45 22z"/>
+<path stroke-linecap="round" fill="none" d="M379 131h1m18 2h1m-16 15q8 5 15 0"/>
+</g>
+<path d="M103 265h447l53 39H45z" fill="url(#top)" stroke="#835a3d" stroke-width="3"/><path d="M45 304h558v27H45z" fill="#835a3d"/>
+<ellipse cx="198" cy="275" rx="33" ry="7" fill="#a97954"/><path d="M168 269h60q-7 20-30 20t-30-20z" fill="#efe9d2" stroke="#767246" stroke-width="2"/>
+<path fill="#567743" d="M174 269q-4-10 5-11 0-10 11-8 4-8 13-1 10-1 12 7 9 2 7 13z"/>
+<path d="M250 269h165l10 21H241z" fill="#f5d6a5" stroke="#946c45" stroke-width="2"/>
+<path d="M274 274l47 2-38 10z" fill="#dd682c"/><path d="M282 278l-12-7m10 9l-14 1" stroke="#537b43" stroke-width="3"/>
+<path d="M332 280l42-4-5 8-38 1z" fill="#d7e5df" stroke="#536762" stroke-width="1.5"/><path d="M373 279l20-2" stroke="#574339" stroke-width="5" stroke-linecap="round"/>
+<path d="M449 267h74q-5 24-37 24t-37-24z" fill="#3b6a73"/><path d="M461 269l12-10 18 7 17-10 10 13z" fill="#c06538"/>
+</svg>

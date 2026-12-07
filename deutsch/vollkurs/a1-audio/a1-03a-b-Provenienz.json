@@ -1,0 +1,102 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-03a-besuch.mp3",
+      "sha256": "7dd5923d6947916eaafde1e83202c7876c751821c32a8d0b9557dc4942c24253",
+      "roles_and_text": [
+        [
+          "F2",
+          "Maja",
+          "Hallo, Ben. Meine Schwester Lina kommt heute auch."
+        ],
+        [
+          "M2",
+          "Ben",
+          "Ah, wohnt deine Schwester bei dir?"
+        ],
+        [
+          "F2",
+          "Maja",
+          "Nein. Lina wohnt allein. Ich wohne mit meiner Tochter Nika."
+        ],
+        [
+          "M2",
+          "Ben",
+          "Und Jan?"
+        ],
+        [
+          "F2",
+          "Maja",
+          "Jan ist mein Bruder. Er wohnt auch in der Stadt."
+        ]
+      ],
+      "sekunden": 16.281
+    },
+    {
+      "file": "a1-03b-wg.mp3",
+      "sha256": "f3a154d299b39d3ec74a3cbc73f4530f8bd42cf57b073007468751f89b8001b0",
+      "roles_and_text": [
+        [
+          "M2",
+          "Ali",
+          "Wohnst du allein, Emma?"
+        ],
+        [
+          "F2",
+          "Emma",
+          "Nein. Wir sind drei in der Wohnung. Meine Freundin Jule, ihr Sohn und ich."
+        ],
+        [
+          "M2",
+          "Ali",
+          "Ah, ihr wohnt zusammen. Ich wohne allein, aber meine Eltern wohnen in der Nähe."
+        ],
+        [
+          "F2",
+          "Emma",
+          "Dann kannst du sie schnell besuchen."
+        ]
+      ],
+      "sekunden": 15.11
+    },
+    {
+      "file": "a1-03b-bild.mp3",
+      "sha256": "b8a4fbcab3b253f513529fdbe717e5a1dd9e63a99484d5500d8f0cc52703d70b",
+      "roles_and_text": [
+        [
+          "M2",
+          "Herr Becker",
+          "Ist das Ihre Schwester auf dem Foto, Frau Kurz?"
+        ],
+        [
+          "F2",
+          "Frau Kurz",
+          "Ja, das ist meine Schwester Anne. Daneben steht ihr Sohn Paul."
+        ],
+        [
+          "M2",
+          "Herr Becker",
+          "Und wer ist das links?"
+        ],
+        [
+          "F2",
+          "Frau Kurz",
+          "Das ist mein Freund Nico. Die zwei Personen rechts sind meine Eltern."
+        ],
+        [
+          "M2",
+          "Herr Becker",
+          "Danke. Jetzt weiß ich, wer wer ist."
+        ]
+      ],
+      "sekunden": 17.54
+    }
+  ]
+}

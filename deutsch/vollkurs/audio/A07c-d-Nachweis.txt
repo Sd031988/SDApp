@@ -1,0 +1,28 @@
+# A07.3–4 Umlaute und Alphabet · Feste Hördateien
+Synthetische Wiedergabe (keine menschliche Aufnahme), Piper 1.3.0, Thorsten CC0 (neu).
+Quelle: https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0/tree/9beb8542b91ec176ad58adbf9f6085f96b6caa17
+Modell-SHA256: 3fb6d89734bba7b995e398955722a1aae8ccd237bf64ed67f5256f79300fb62f
+
+a07c-ae.mp3 · Apfel. Äpfel. · SHA256 d2dfa6e3e60b57549d36971b51117f782f3ee9fd037daf1522f879d38e4f70c8
+a07c-oe.mp3 · Ofen. Öfen. · SHA256 ecd5bbe64826d0ad41ac704be50a805d370e1c63539d5ea224cab661cb8bbbfe
+a07c-ue.mp3 · Mutter. Mütter. · SHA256 69b3c1a7c7d076ddc4f7270269ce4795570ffcb06f66068723b8761edd082a0f
+a07c-aeu.mp3 · Haus. Häuser. heute. · SHA256 b612e9f3ba39abd977f56204561d4f8932aab16d17aaee403ca1123438bbef19
+a07c-frage-1.mp3 · Äpfel. · SHA256 703ada8a63dcbba2059bc0bc66a213238b1fb0c3afe253964cc0a7a2f23f2857
+a07c-frage-2.mp3 · Ofen. · SHA256 dc21c3e72722f05c1d9d372e96a8fb3dd8807836d51bb71d2e15301e1db6475c
+a07c-frage-3.mp3 · Öfen. · SHA256 53dd8b668892a0899de9823ed33ed0c86a0f668faa704c2ea61407203774e47c
+a07c-frage-4.mp3 · Mutter. · SHA256 d592b63a21543471b15017ac8d73c54a99a8f8ce61cc2c2e0f1aa148b7a700cc
+a07c-frage-5.mp3 · Mütter. · SHA256 0602823efca56462db96a594e67b0d3c93c90294f66e58ccb696c0921280eb1a
+a07c-frage-6.mp3 · Tür. · SHA256 50100cffda04630170db6aadb5d7c02bf5d886430405012c42925daf364a4563
+a07c-tuer.mp3 · Tür links. · SHA256 035982946424c925e2b3439786aa7ba06450854f0f7ee399cc3f9cd986b2bc74
+a07d-cafe.mp3 · Café. · SHA256 fe8fe1e2c9044f7602eb5610f20f0a29d6f481e83e766246e47295d02aa1dbbb
+a07d-jahr.mp3 · Jahr. · SHA256 ebf9c9004641ad6cb68044e68da699c6cd8679699b0520d145e0d029b0c89df0
+a07d-quittung.mp3 · Quittung. · SHA256 731adbef23b1761b9ba4c98dc2cd4ccfe08b7da0318905a4c3981944f22e7adb
+a07d-v.mp3 · Vater. Vase. · SHA256 d97846a5057eb61c65f8a33ed7978ce60804ae0705280046c02cf898e20ec52d
+a07d-taxi.mp3 · Taxi. · SHA256 9e1b1395557c57a95534a34121955f5d997d8e5ca9e036fdaf0b9336264f8729
+a07d-yoga.mp3 · Yoga. · SHA256 bda28272b7a459fa2e3172bbe004bf33825769943bab0d80ea4820829d5955bb
+a07d-zug.mp3 · Zug. · SHA256 ec2d090b36e32376ab6d3cdd741913ca3347aef2f3da0e37083a3b7c354df058
+a07d-strasse.mp3 · Straße. · SHA256 846d2f5fbd7d2171494529a1e359e912458a1bd16a8485a2bbb81e49802b330b
+a07d-frage-1.mp3 · Quittung. · SHA256 b9ae5429c46c9e4ced2aafec9de5bdcf58f928d8679aabf38cce22c27c179757
+a07d-frage-2.mp3 · Vase. · SHA256 cd9cf0a95c77b0ac9c36915d1a7d488bf9909c67915b8028759dd1d94973a869
+a07d-frage-3.mp3 · Taxi. · SHA256 66c4771e0c2214c9f1f314c649df1fc6065def4b114e12f1db6c68209786456a
+a07d-frage-4.mp3 · Yoga. · SHA256 f2fd1f01e84f477c3c0dbd080e4d4ba354b272a80daddb11a07332b7860a8156

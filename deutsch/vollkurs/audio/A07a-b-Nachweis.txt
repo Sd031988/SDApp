@@ -1,0 +1,25 @@
+# A07.1–2 Buchstabengruppen · Feste Hördateien
+Synthetische Wiedergabe (keine menschliche Aufnahme), Piper 1.3.0, Thorsten CC0 (neu).
+Quelle: https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0/tree/9beb8542b91ec176ad58adbf9f6085f96b6caa17
+Modell-SHA256: 3fb6d89734bba7b995e398955722a1aae8ccd237bf64ed67f5256f79300fb62f
+
+a07a-sch.mp3 · Schule. Fisch. · SHA256 7c4f9c28b8b7d04bd7bc42b126e5018a14aa301327165f416673782f13d0858a
+a07a-ch.mp3 · ich. Buch. · SHA256 00e3fb7dd931140c324563b209228ff5ccd4969e88df704175800a18c151bb73
+a07a-frage-1.mp3 · Schirm. · SHA256 e56f53bd5c6cadab57d616c77b3863ff8ebd618cc3e6e3694ddf6a52534bcf1d
+a07a-frage-2.mp3 · Licht. · SHA256 465b0700ba85a327bb391b4da533455b9bcbd1a1e503186139125c32ab67f1fe
+a07a-frage-3.mp3 · Tasche. · SHA256 28f9e5a76faf424493f730c6552323492e53142eee3423621c630bad41e2a7b3
+a07a-frage-4.mp3 · Dach. · SHA256 1d5b2c8143cb644c8eaaa3ab042353149206f9c4753ff7261e3019aba07234b0
+a07a-frage-5.mp3 · Milch. · SHA256 19d957dbd639b4b7e258705cb2e3a8464d28e589907950f52e398cffd461e87b
+a07a-schilder.mp3 · Schulung: Raum zwei. Bücher: Raum vier. · SHA256 040b8f5be1ff02806d742f641fab2c5872ec6a9b32ce9d1ee32c4e34f5fff8fc
+a07a-bitte.mp3 · Ich suche ein Buch. · SHA256 74b0b1504f7a78a752c6a1740cf489ec52132a3d7000fac62f62da424ac2c638
+a07b-ei.mp3 · Ei. Zeit. · SHA256 7546f7083356710ff96d423e1e66d22a0272306b016b9fa6e2d814d2650cd135
+a07b-au.mp3 · Haus. Maus. · SHA256 535355a488d8325ea8e240d50dfced1ffe1ccf520f835a35668f81492fcdcc78
+a07b-eu.mp3 · heute. Eule. · SHA256 7f0e9ded23da931897573945aae98007dd46904b3cc577ed2c01823a32c0894d
+a07b-frage-1.mp3 · Bein. · SHA256 aff24e5ed1720ea183c4045ab5838666f6b849f55adf316db04c85c57a8f62ff
+a07b-frage-2.mp3 · Baum. · SHA256 c550227e08707af559ffbe87593108afaa87f690d490156ce618776128d26a7b
+a07b-frage-3.mp3 · Leute. · SHA256 ddbce41abf844f3a28e44ac1ea6380c9b79a7ee756b6b102be06d744f9d60d93
+a07b-frage-4.mp3 · Eis. · SHA256 f12caf998732c1d02e160476d2d824bcd545afcb2057062b944942ce610511ef
+a07b-frage-5.mp3 · Auto. · SHA256 af41fbffc05569b0b4c97142b47d11f6a1048874d9a101975a3268d279e0d445
+a07b-frage-6.mp3 · neu. · SHA256 acfe5bc1c9be351e4ed4e836d3b6d38d9cabc9859745165c3a056853c04be2f4
+a07b-hinweis.mp3 · Der Kurs ist heute in Haus B, Raum vier. Er beginnt um neun Uhr dreißig. · SHA256 38a6adf9c7d91fbf2938dbf137ddab1c48ce53fcca54af3c8d393f12c2823f2e
+a07b-notiz.mp3 · Heute um zehn Uhr. Haus A, Raum zwei. · SHA256 3d2e20ef13ee90316563836bd50cc87088dee785187e7c650fe4a900feefb924

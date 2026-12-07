@@ -1,0 +1,270 @@
+[
+  {
+    "datei": "h1-01.mp3",
+    "fragen": [
+      1
+    ],
+    "sprecher": [
+      "apptor F2"
+    ],
+    "dauer_sek": 12.792,
+    "sha256": "8aafe6c205932297451dceceebe2847bcae833d3d9b639ba9c5c6733e2c2a7d6",
+    "rollen": [
+      "w"
+    ],
+    "text_sha256": "f77f2b5e1d655a5b3bcd0de9e20fbf48cd6c2b713e076a76d18b738cabeabdea"
+  },
+  {
+    "datei": "h1-02.mp3",
+    "fragen": [
+      2
+    ],
+    "sprecher": [
+      "Thorsten CC0 (neu)"
+    ],
+    "dauer_sek": 11.08,
+    "sha256": "bd7dc4cc4771b36c9d975a7678fe1bee37684305e96ec46f105e565e81989c5e",
+    "rollen": [
+      "m"
+    ],
+    "text_sha256": "ca9c280b2ef796ffcddceb7986fdc0979fa413845cd138dd35ff0c15b6cabfb7"
+  },
+  {
+    "datei": "h1-03.mp3",
+    "fragen": [
+      3
+    ],
+    "sprecher": [
+      "apptor F2"
+    ],
+    "dauer_sek": 13.056,
+    "sha256": "aaab8e623b5f8c4a6769f509e79b82bbf191fae71bef5e94f3699f3c36f8f48d",
+    "rollen": [
+      "w"
+    ],
+    "text_sha256": "6e44f0dfc1571ed14f3b22cae4d4e435051636702cf68f3138b905ee5473921c"
+  },
+  {
+    "datei": "h1-04.mp3",
+    "fragen": [
+      4
+    ],
+    "sprecher": [
+      "Thorsten CC0 (neu)"
+    ],
+    "dauer_sek": 13.78,
+    "sha256": "a7f255baa6267a0d17901c1ce49a2adaf6a9027057fb8565f0819cf09243b419",
+    "rollen": [
+      "m"
+    ],
+    "text_sha256": "4f3e3bdd38f9858b66adc565ee903cc03c326a965cbac888285ed330175bd805"
+  },
+  {
+    "datei": "h2-01.mp3",
+    "fragen": [
+      5
+    ],
+    "sprecher": [
+      "Thorsten CC0 (neu)"
+    ],
+    "dauer_sek": 12.51,
+    "sha256": "4886d4b942966d93aaf9523be3c7aaa8ef5eb14f0818814d6b879dbaeca9bd58",
+    "rollen": [
+      "m"
+    ],
+    "text_sha256": "681290c58fad74bd3743ec0474c08514679dc8bc9384f2c7bbf1c86fb4f24693"
+  },
+  {
+    "datei": "h2-02.mp3",
+    "fragen": [
+      6
+    ],
+    "sprecher": [
+      "apptor F2"
+    ],
+    "dauer_sek": 13.824,
+    "sha256": "3c92530b0f09569b134bf2535b55d1b3baa5a10e02c1283164783bb2b5690a93",
+    "rollen": [
+      "w"
+    ],
+    "text_sha256": "f3778fac455b6428dd881f6e7e2cfac55ce1b4107e3bec119ab447c4e973db68"
+  },
+  {
+    "datei": "h2-03.mp3",
+    "fragen": [
+      7
+    ],
+    "sprecher": [
+      "Thorsten CC0 (neu)"
+    ],
+    "dauer_sek": 13.61,
+    "sha256": "62f1f7fe9ba33837884955f6cce68bbfdf5cbe4a921f73a1cc3cba85ecd0b68f",
+    "rollen": [
+      "m"
+    ],
+    "text_sha256": "a700facc5d31a494792299970ef5808b117e54ea709ca90b84545be17149240e"
+  },
+  {
+    "datei": "h2-04.mp3",
+    "fragen": [
+      8
+    ],
+    "sprecher": [
+      "apptor F2"
+    ],
+    "dauer_sek": 14.52,
+    "sha256": "ddb8a2cb42d3dbace6dfd395e3d11525014301f6fa1008a82c16d7586a0a5536",
+    "rollen": [
+      "w"
+    ],
+    "text_sha256": "7be0ed86ab047e7181efe3b06cac6a08191424893fd65b0b785a74d0cb430735"
+  },
+  {
+    "datei": "h2-05.mp3",
+    "fragen": [
+      9
+    ],
+    "sprecher": [
+      "Thorsten CC0 (neu)"
+    ],
+    "dauer_sek": 11.8,
+    "sha256": "f096aaf544fecbefc89cf3f62d645168e0d82c719edc3867e44b68e9b75a9262",
+    "rollen": [
+      "m"
+    ],
+    "text_sha256": "04148b8e4c72b676f38a44cccd33f7273e200e67888cac1f58afdcfbd1ae6c97"
+  },
+  {
+    "datei": "h3-01.mp3",
+    "fragen": [
+      10,
+      11
+    ],
+    "sprecher": [
+      "Thorsten CC0 (neu)",
+      "apptor F2",
+      "Thorsten CC0 (neu)",
+      "apptor F2"
+    ],
+    "dauer_sek": 30.288,
+    "sha256": "9e8d4422f205033f5145647bc0986db9c062967d2937edbe08d117e1ca2aa144",
+    "rollen": [
+      "m",
+      "w",
+      "m",
+      "w"
+    ],
+    "text_sha256": "56581ab2f4b8819b6b4f9ab4a84fde68f21894c8c67d121a97bd266da186589e"
+  },
+  {
+    "datei": "h3-02.mp3",
+    "fragen": [
+      12,
+      13
+    ],
+    "sprecher": [
+      "apptor F2",
+      "Thorsten CC0 (neu)",
+      "apptor F2",
+      "Thorsten CC0 (neu)"
+    ],
+    "dauer_sek": 25.128,
+    "sha256": "488c6531d4cda0ae4767171167485396a67d3c1db01141fe5f18e07105f75e9c",
+    "rollen": [
+      "w",
+      "m",
+      "w",
+      "m"
+    ],
+    "text_sha256": "21a36c6e82214b910c4208c1b5e054947ca3b8e9f4acf6d9de08f0b266f5e69f"
+  },
+  {
+    "datei": "h3-03.mp3",
+    "fragen": [
+      14,
+      15
+    ],
+    "sprecher": [
+      "Thorsten CC0 (neu)",
+      "apptor F2",
+      "Thorsten CC0 (neu)",
+      "apptor F2"
+    ],
+    "dauer_sek": 27.792,
+    "sha256": "0218f01225fd9f454a8dd72d7154d25c7751333a3e99a57b38ddc1c1bba1427f",
+    "rollen": [
+      "m",
+      "w",
+      "m",
+      "w"
+    ],
+    "text_sha256": "bbd3a26de0baa8d8a0a28524df0bbb612ab1d3508ee98c1b9f00e32d71ad8667"
+  },
+  {
+    "datei": "h3-04.mp3",
+    "fragen": [
+      16,
+      17
+    ],
+    "sprecher": [
+      "apptor F2",
+      "Thorsten CC0 (neu)",
+      "apptor F2",
+      "Thorsten CC0 (neu)"
+    ],
+    "dauer_sek": 29.088,
+    "sha256": "79b847a043de0c8c2be43c881594a9ed2540954ab0371ac8f786b97025b39094",
+    "rollen": [
+      "w",
+      "m",
+      "w",
+      "m"
+    ],
+    "text_sha256": "edd20a3974d681be1f0d7f926dee8ce93be58e5cb6d48c310c6683c270d25402"
+  },
+  {
+    "datei": "h4-01.mp3",
+    "fragen": [
+      18
+    ],
+    "sprecher": [
+      "apptor F2"
+    ],
+    "dauer_sek": 14.448,
+    "sha256": "4d1033ddb200166ff66cc04bee0bf9cee05fd51a3489ccbe807d521885428cb1",
+    "rollen": [
+      "w"
+    ],
+    "text_sha256": "773dfdcd2f2f232826cee660e8d43010c12d7470eded516f67807cc6bf2e60d4"
+  },
+  {
+    "datei": "h4-02.mp3",
+    "fragen": [
+      19
+    ],
+    "sprecher": [
+      "Thorsten CC0 (neu)"
+    ],
+    "dauer_sek": 12.23,
+    "sha256": "a9158cd526a26ec53103f7d2e8a06dd77f75122bbf7ba17900d6201e798e5c31",
+    "rollen": [
+      "m"
+    ],
+    "text_sha256": "be3b4fef2cf0a897fa50856ce59edc5f068b08aa32a720819a903a4421993207"
+  },
+  {
+    "datei": "h4-03.mp3",
+    "fragen": [
+      20
+    ],
+    "sprecher": [
+      "apptor F2"
+    ],
+    "dauer_sek": 13.224,
+    "sha256": "985df3933bf892007862bb3db1f2c5a6cb7124712f64f140036aaf9bf2446308",
+    "rollen": [
+      "w"
+    ],
+    "text_sha256": "29ec7071b6b709ad47a253815e00353e02157506bca9b4ea7c53c2006a9c1831"
+  }
+]

@@ -36,3 +36,33 @@ test("exam pages disclose independent practice and are linked from the homepage"
  assert.match(exam,/keine offizielle/);
  assert.match(course,/href="\.\.\/mein-sd-hub\/#akademie"/);
 });
+
+test("standard German learning routes offer fixed MP3, not the retired listening generators",()=>{
+ const course=load("deutsch/index.html"), js=load("deutsch/lernen.js"), exam=load("deutsch/b1-pruefung.html");
+ assert(!course.includes('src="b1-musterpruefungen.js'));
+ assert(!js.includes("tb('lTHq'") && !js.includes("tb('lTDik'"));
+ assert.match(js,/startChat\(p.level, p.unit, false\)/);
+ for (const p of ["alpha","a1"]) {
+   assert.match(js,new RegExp("vollkurs/"+p+"-weg[.]html")); assert.ok(load("deutsch/vollkurs/"+p+"-weg.html").includes("Lernweg"));
+ }
+ const m=[...exam.matchAll(/href="pruefungssaetze\/([a-z]+-[12])\/"/g)].map(x=>x[1]);
+ assert.equal(m.length,6); assert.equal(new Set(m).size,6);
+ const expect={dtz:{n:16,reps:[1,1,1,1]},telc:{n:11,reps:[1,2,2]},goethe:{n:8,reps:[2,1,1,2]}};
+ const {createHash}=require("node:crypto");
+ for (const s of m){
+   const p="deutsch/pruefungssaetze/"+s+"/";
+   const manifest=JSON.parse(load(p+"Audio-Nachweise.json"));
+   const format=s.split("-")[0], expected=expect[format];
+   assert.equal(manifest.length,expected.n,s);
+   const html=load(p+"index.html"); assert.match(html,/b1-pruefung[.]html#/);
+   for(const audio of manifest){
+     const f=audio.datei.startsWith("audio/")?audio.datei:"audio/"+audio.datei;
+     const fs=require("node:fs"), path=require("node:path");
+     const bytes=fs.readFileSync(path.resolve(__dirname,"..",p+f));
+     assert.equal(createHash("sha256").update(bytes).digest("hex"),audio.sha256,f);
+     const part=Number(f.match(/\/h([1-4])-/)[1])-1;
+     assert.equal(audio.wiedergaben??1,expected.reps[part],s+" "+f);
+     assert(!JSON.stringify(audio).includes("Kerstin"));
+   }
+ }
+});

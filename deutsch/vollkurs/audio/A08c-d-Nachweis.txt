@@ -1,0 +1,11 @@
+# Öffnungszeiten und digitales Übungsformular · Feste Hördateien
+Synthetische Wiedergabe (keine menschliche Aufnahme), Piper 1.3.0, Thorsten CC0 (neu).
+Quelle: https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0/tree/9beb8542b91ec176ad58adbf9f6085f96b6caa17
+Modell-SHA256: 3fb6d89734bba7b995e398955722a1aae8ccd237bf64ed67f5256f79300fb62f
+
+a08c-frage-1.mp3 · Am Montag öffnet das Lerncafé um zehn Uhr. · SHA256 4ffa4c0c7e0c731439ca4c48ebbe5ebddfd657476ac49f093eb836d55642df39
+a08c-frage-2.mp3 · Am Mittwoch haben wir ab acht Uhr geöffnet. · SHA256 11f85d5ad95958e4d7154819c2a049fc6248b61566458ff96f40adcf7762e1c8
+a08c-frage-3.mp3 · Am Freitag ist um fünfzehn Uhr Schluss. · SHA256 0e16f51cb584eb00bbe23d1d0f7467167b85e2a9baefd0cdeb138c2b8d0b076f
+a08c-frage-4.mp3 · Heute ist das Lerncafé geschlossen. · SHA256 fb9bc8d781bf02438368cf7cf4764106092f84094996337f7453483a0eee6668
+a08c-modell.mp3 · Geöffnet von neun bis zwölf Uhr. Um neun Uhr öffnen wir. Um zwölf Uhr schließen wir. · SHA256 884805dfe14bbab12810e2c22c74565dc638e8b40bd22957516d93380fa749cc
+a08d-schritte.mp3 · Lies die Übungskarte. Tippe den Übungsnamen und die Raumnummer. Wähle den Tag. Prüfe die Eingabe. Leere danach die Felder. · SHA256 e5eeb0e22df0b4055eac996fd4ef2c3a039f9df34e380eb2f1b8d64d6dd9ea67

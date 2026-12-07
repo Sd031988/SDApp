@@ -1,0 +1,18 @@
+# A06.1–2 Namen und Anschrift · Feste Hördateien
+Synthetische Wiedergabe (keine menschliche Aufnahme), Piper 1.3.0, Thorsten CC0 (neu).
+Quelle: https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0/tree/9beb8542b91ec176ad58adbf9f6085f96b6caa17
+Modell-SHA256: 3fb6d89734bba7b995e398955722a1aae8ccd237bf64ed67f5256f79300fb62f
+
+a06a-vorstellung.mp3 · Mein Vorname ist Mina. Mein Nachname ist Beispiel. · SHA256 84812beb857283efa6e62aadc90ef9ca4190b080aea3cc5438821b1189f78595
+a06a-frage-1.mp3 · Mein Vorname ist Mina. · SHA256 e13038e8d55a65fd52f373396e9f322cdfe1256d852bc13c990b5741aaebe611
+a06a-frage-2.mp3 · Der Nachname ist Beispiel. · SHA256 e5ccc30dafcb7a76153820e0d952f6b58a1d7e483b8e6899deea38ec99f8f30e
+a06a-frage-3.mp3 · Ich heiße Sara Muster. · SHA256 441126dfaf3c22c5b527bba6a16b18f7249178019492fe7725d0ed3439f8173a
+a06a-frage-4.mp3 · M wie Montag, I wie Insel, N wie Nase, A wie Abend. · SHA256 cbad9a2df81ee0a7faf8ba474757b15676ec46636e2c70e5f070368d9833b9b5
+a06a-diktat.mp3 · Der Vorname ist Nina. Der Nachname ist Muster. · SHA256 057bb47a495369f93be37cbf61ed6fb1ecc77df4fdd904d5ba05503323273983
+a06a-nachfrage.mp3 · Können Sie den Namen bitte wiederholen? · SHA256 688b4815612e98c4693bddec0fb1209be208cb9b04317c37aa51f075d993ca22
+a06b-modell.mp3 · Mina Beispiel. Beispielweg zwölf. Null, eins, zwei, drei, vier, Musterstadt. · SHA256 96b7011601623d10ec1e207f7f4fb5dfde01fa3b61285d7fd12dda8e8e4692b8
+a06b-frage-1.mp3 · Die Hausnummer ist zwölf. · SHA256 b712d7498ac5c2ca2e612c5cb0cfcd0b4966872f9f95208e294386f1569eed51
+a06b-frage-2.mp3 · Die Postleitzahl ist null, eins, zwei, drei, vier. · SHA256 e974bb26f7b913a61326fa72bb78810582243a49d651dc82f32a2dd8f34af2a5
+a06b-frage-3.mp3 · Der Ortsname ist Musterstadt. · SHA256 9565c0ce8b81245349f682949fdcfb50184d767dd8b92608c392ca0c9884b2a2
+a06b-frage-4.mp3 · Die Straße heißt Beispielweg. · SHA256 c71b0cf893e4cf96d59d5d1962549624a5c242f72669d831b8ddbb07c65de786
+a06b-nachfrage.mp3 · Können Sie die Postleitzahl bitte wiederholen? · SHA256 57560d07212380e14aa3ba2fd8b11d80b550a6205fa80b2e5a2c1b574f236d4a

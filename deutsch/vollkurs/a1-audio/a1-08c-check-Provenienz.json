@@ -1,0 +1,97 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-08c-schalter.mp3",
+      "sha256": "d76170fa84544d07af4befbc63fd7dbd200e09ccd952d87cb65e2eb8bd7824d2",
+      "roles_and_text": [
+        [
+          "F2",
+          "Fahrgast",
+          "Guten Tag, ich hätte gern eine Fahrkarte nach Lindenau."
+        ],
+        [
+          "M2",
+          "Schalter",
+          "Nur hin oder hin und zurück?"
+        ],
+        [
+          "F2",
+          "Fahrgast",
+          "Hin und zurück, bitte. Für eine Person. Was kostet das?"
+        ],
+        [
+          "M2",
+          "Schalter",
+          "Acht Euro sechzig. Der nächste Zug fährt um zehn Uhr fünfzehn."
+        ],
+        [
+          "F2",
+          "Fahrgast",
+          "Von welchem Gleis fährt er?"
+        ],
+        [
+          "M2",
+          "Schalter",
+          "Heute von Gleis drei, nicht von Gleis eins."
+        ],
+        [
+          "F2",
+          "Fahrgast",
+          "Danke. Um zehn Uhr fünfzehn von Gleis drei."
+        ]
+      ],
+      "sekunden": 23.709
+    },
+    {
+      "file": "a1-08k-westbad.mp3",
+      "sha256": "fe65865cdb877ad19e19201b5be7d1f7e0d99aefc8272b964ac00ed588f2d4c0",
+      "roles_and_text": [
+        [
+          "M2",
+          "Fahrgast",
+          "Guten Tag, zwei Fahrkarten zum Westbad, bitte."
+        ],
+        [
+          "F2",
+          "Schalter",
+          "Möchten Sie auch zurückfahren?"
+        ],
+        [
+          "M2",
+          "Fahrgast",
+          "Nein, nur hin."
+        ],
+        [
+          "F2",
+          "Schalter",
+          "Zwei Tickets, nur hin. Das macht sieben Euro zwanzig zusammen."
+        ],
+        [
+          "M2",
+          "Fahrgast",
+          "Danke, ich zahle mit Karte."
+        ]
+      ],
+      "sekunden": 14.262
+    },
+    {
+      "file": "a1-08k-rathaus.mp3",
+      "sha256": "eb2a57b246919ff76a642575d632b2a80f815b61051828ea5485c8da2b2479d5",
+      "roles_and_text": [
+        [
+          "F2",
+          "Ansage",
+          "Achtung an der Haltestelle Rathaus. Bus acht zum Sportplatz fährt heute von Steig vier. Er fährt nicht von Steig zwei. Die Abfahrt bleibt um elf Uhr zwanzig."
+        ]
+      ],
+      "sekunden": 11.521
+    }
+  ]
+}

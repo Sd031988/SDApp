@@ -1,0 +1,85 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-09a-schicht.mp3",
+      "sha256": "8a81edca24b1c68abd2a87821e63e52f434ea3e7836b365cca5636178b379876",
+      "roles_and_text": [
+        [
+          "F2",
+          "Fatma",
+          "Hallo Tim, arbeitest du am Freitag im Lager?"
+        ],
+        [
+          "M2",
+          "Tim",
+          "Nein. Am Freitag arbeite ich von acht bis zwölf in der Cafeteria. Ich bringe das Essen an die Theke."
+        ],
+        [
+          "F2",
+          "Fatma",
+          "Ich bin am Freitag im Lager. Ich nehme dort die Pakete an. Am Samstag bin ich frei."
+        ],
+        [
+          "M2",
+          "Tim",
+          "Und wann fängst du am Freitag an?"
+        ],
+        [
+          "F2",
+          "Fatma",
+          "Um neun Uhr. Ich arbeite bis dreizehn Uhr."
+        ],
+        [
+          "M2",
+          "Tim",
+          "Gut. In der Pause sehen wir uns."
+        ]
+      ],
+      "sekunden": 25.084
+    },
+    {
+      "file": "a1-09b-verkauf.mp3",
+      "sha256": "f943ca32eb03c13edd379a78b0bc407886ba61f506ab8684e170c04959756a12",
+      "roles_and_text": [
+        [
+          "M2",
+          "Herr Yilmaz",
+          "Guten Tag. Ich rufe wegen Ihrer Anzeige an. Suchen Sie noch jemanden für die Cafeteria?"
+        ],
+        [
+          "F2",
+          "Frau Hahn",
+          "Ja. Wir suchen Hilfe für den Verkauf. Sie geben Getränke aus und helfen an der Kasse."
+        ],
+        [
+          "M2",
+          "Herr Yilmaz",
+          "Wann ist der erste Arbeitstag?"
+        ],
+        [
+          "F2",
+          "Frau Hahn",
+          "Am achten März. Die Arbeit beginnt um neun Uhr."
+        ],
+        [
+          "M2",
+          "Herr Yilmaz",
+          "Arbeitet man auch am Samstag?"
+        ],
+        [
+          "F2",
+          "Frau Hahn",
+          "Nein, für diese Stelle arbeiten Sie von Montag bis Freitag."
+        ]
+      ],
+      "sekunden": 24.571
+    }
+  ]
+}

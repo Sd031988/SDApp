@@ -1,0 +1,12 @@
+# A01 · Feste Hördateien
+Synthetische Wiedergabe (keine menschliche Aufnahme), Piper 1.3.0, Thorsten CC0 (neu).
+Quelle: https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0/tree/9beb8542b91ec176ad58adbf9f6085f96b6caa17
+Modell-SHA256: 3fb6d89734bba7b995e398955722a1aae8ccd237bf64ed67f5256f79300fb62f
+
+a01-abend.mp3 · Abend. · SHA256 0d340d86188829eadbbcbf3baff1848b3908938323970ce28fe74ce109c1671f
+a01-oma.mp3 · Oma. · SHA256 885349d9de0265609e3f27577672d261ae1449d71ea36998e842ba26355267dc
+a01-uhr.mp3 · Uhr. · SHA256 6f88b23d77df9c7774d5bdb5a7763fbbcabac65a00aaf361164c688992e20614
+a01-ufer.mp3 · Ufer. · SHA256 e2c237ccca20d3de99d98fe1cd3b64f0e5bab6e8ce50173acac485c05af648e0
+a01-an.mp3 · an. · SHA256 1e3342ab6e764ef4a4d2fadb221e9fb17496120716eab431d2e3e1705b8e1642
+a01-ofen.mp3 · Ofen. · SHA256 16c34d4e839e2b272c6af1aa79efad81507917fe13b0db073117ffd74c26d99d
+a01-anleitung.mp3 · Drücke auf Play. Höre das Wort. Sprich es nach. Welchen Laut hörst du zuerst? · SHA256 0551e4d37818e81311248fe9f79ddf3ff6f6a05ec23d04a6e25b6fdbd9bba9f6

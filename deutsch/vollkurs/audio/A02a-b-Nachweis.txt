@@ -1,0 +1,24 @@
+# A02.1–2 · Feste Hördateien
+Synthetische Wiedergabe (keine menschliche Aufnahme), Piper 1.3.0, Thorsten CC0 (neu).
+Quelle: https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0/tree/9beb8542b91ec176ad58adbf9f6085f96b6caa17
+Modell-SHA256: 3fb6d89734bba7b995e398955722a1aae8ccd237bf64ed67f5256f79300fb62f
+
+a02a-anleitung.mp3 · Drücke auf Play. Höre die Wörter. Sprich den Anfang langsam. Zeige dann auf den passenden Buchstaben. · SHA256 228406f733588b05a276db0ec0f1356beccc14c8795a628fbd9bcc3b552ed21a
+a02a-m-beispiele.mp3 · Mama. Mund. · SHA256 4ad753c6eee9e32dd87ecd0266a2f56407630ca1e0c2d3b8a8ad36a85ae97237
+a02a-l-beispiele.mp3 · Lama. Limo. · SHA256 16ef62a00f365f17a26d75289ffb5930cdb70ce0cb4bdd4583ed2b98d21e4c02
+a02a-frage-1.mp3 · Lampe. · SHA256 884a296d29e55f560ffc3717e80e8dfd9b944c1e3a1bcf6491064eb920b168e7
+a02a-frage-2.mp3 · Miete. · SHA256 bd202b3d24f5889a03c81a0818eed17dae247d286f2e0d53ae7e2002a2912876
+a02a-frage-3.mp3 · Laden. · SHA256 aa57966c1bd7dcdadbd1ef1e5e28d997dd04364fc132e9c8072e350e9e087420
+a02a-frage-4.mp3 · Mund. · SHA256 b65741c0470db77f3da97b91c8612a1b567d359504774a9e3cb7d794423077cc
+a02a-frage-5.mp3 · Antwort. · SHA256 b4921288d19153bf8f4adb36135ed55590ed6c9a00dc1bb6aae502afb670341b
+a02b-verbinden.mp3 · Zeige zuerst auf den ersten Buchstaben. Sprich seinen Laut. Geh ohne Pause zum zweiten Laut. Sprich dann beide zusammen. · SHA256 539b62563ae808aed66ef15269c0b0d002aeb0d9c5347bc27d631d1f980ca682
+a02b-mama.mp3 · Mama. · SHA256 8236edaedae848dbafbcf81bb1419735f14cac424245c820e7105c36048fb497
+a02b-lama.mp3 · Lama. · SHA256 0f73c0fa97f8f6a8ed094c0a5dc23d7071eff87be5fd1d891579a9cbbfc7d15b
+a02b-limo.mp3 · Limo. · SHA256 8580d961ebba9eed1278d3093dde7ddc16915e808d36a90002533e3a0a8eb031
+a02b-lila.mp3 · lila. · SHA256 bcca1413a8214d80d237cb74ac8765f75716cb137eba1a26f904b1d4bed665e2
+a02b-oma.mp3 · Oma. · SHA256 2c64784cba3526047e22296e1e6587dc0e6e4ddf6d012d4eaa19c5ffb6543e12
+a02b-frage-1.mp3 · Mama. · SHA256 49b9faf14c23e572467e3ab37101b923b81c7404d32acec2ad40d566f86e1997
+a02b-frage-2.mp3 · Limo. · SHA256 f6060121205b65605cb7887d68d54f662c760fccb7a344f5837dcd6ab3ca11fc
+a02b-frage-3.mp3 · Lama. · SHA256 b4a08f0f73597de3bafd268d35dcd99e9ac0cd9d65cca09d845c525d6bb265ff
+a02b-frage-4.mp3 · lila. · SHA256 a5a68017129135232909c620cf9a8924710241a96e12143507fa33a0d76ef120
+a02b-bestellen.mp3 · Limo, bitte. · SHA256 fd54a67c03f11fa65365bb4851b995dc3e9b4f6e3da179bc4b30522ef68154e9

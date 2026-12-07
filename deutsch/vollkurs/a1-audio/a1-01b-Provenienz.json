@@ -1,0 +1,105 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-01b-empfang.mp3",
+      "sha256": "c442ed0333b8df1eb6575de624cf21d150fab260c6c22696dc9c8dcafd5a1d9d",
+      "roles_and_text": [
+        [
+          "F2",
+          "Frau Roth",
+          "Guten Tag. Wie ist Ihr Nachname?"
+        ],
+        [
+          "M2",
+          "Jonas",
+          "Klee. Ich buchstabiere: Kah. Ell. E. E."
+        ],
+        [
+          "F2",
+          "Frau Roth",
+          "Ist das zweimal E?"
+        ],
+        [
+          "M2",
+          "Jonas",
+          "Ja, am Ende stehen zwei E."
+        ],
+        [
+          "F2",
+          "Frau Roth",
+          "Danke. Wie ist Ihre Raumnummer?"
+        ],
+        [
+          "M2",
+          "Jonas",
+          "Null sechs."
+        ],
+        [
+          "F2",
+          "Frau Roth",
+          "Habe ich das richtig: Raum null sechs?"
+        ],
+        [
+          "M2",
+          "Jonas",
+          "Ja, genau."
+        ]
+      ],
+      "sekunden": 19.715
+    },
+    {
+      "file": "a1-01b-rueckfrage.mp3",
+      "sha256": "449c5294d1ed7b4618d3ce0c38efd9507f4dd01084f4dfc067a595721eb5872b",
+      "roles_and_text": [
+        [
+          "M2",
+          "Herr Wolf",
+          "Guten Morgen. Ich habe Ihren Vornamen nicht verstanden. Können Sie ihn bitte buchstabieren?"
+        ],
+        [
+          "F2",
+          "Lea",
+          "Lea. Ell. E. A."
+        ],
+        [
+          "M2",
+          "Herr Wolf",
+          "Danke, Lea. Wie lautet Ihre Kursnummer?"
+        ],
+        [
+          "F2",
+          "Lea",
+          "Null vier zwei sechs."
+        ],
+        [
+          "M2",
+          "Herr Wolf",
+          "Entschuldigung, können Sie die Nummer bitte wiederholen?"
+        ],
+        [
+          "F2",
+          "Lea",
+          "Null vier. Zwei sechs."
+        ],
+        [
+          "M2",
+          "Herr Wolf",
+          "Null vier zwei sechs. Stimmt das?"
+        ],
+        [
+          "F2",
+          "Lea",
+          "Ja, das stimmt."
+        ]
+      ],
+      "sekunden": 22.993
+    }
+  ]
+}

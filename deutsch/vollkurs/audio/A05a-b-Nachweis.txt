@@ -1,0 +1,41 @@
+# A05.1–2 Zahlentraining · Feste Hördateien
+Synthetische Wiedergabe (keine menschliche Aufnahme), Piper 1.3.0, Thorsten CC0 (neu).
+Quelle: https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0/tree/9beb8542b91ec176ad58adbf9f6085f96b6caa17
+Modell-SHA256: 3fb6d89734bba7b995e398955722a1aae8ccd237bf64ed67f5256f79300fb62f
+
+a05a-anleitung.mp3 · Drücke auf Play. Höre die Zahl. Sprich sie nach und zeige auf die Ziffer. Danach deckst du das Zahlwort ab und sprichst allein. · SHA256 f79a45c097deeabda66fb040ea8ce2ded36353d7194ed6be750b79a90e80019b
+a05a-zahl-0.mp3 · null. · SHA256 cb93d04699aaef1fdcad880487cf257dfc82b9eaccb3e18a36f1ed43576bcd7a
+a05a-zahl-1.mp3 · eins. · SHA256 632f884aa287cf9726ccb12a1ac79b9200a55b6780eb68cac11b363d7d12ffec
+a05a-zahl-2.mp3 · zwei. · SHA256 493ffd876c9f4e886cc3d30c85c0b1c6c8c0e5143e25b355f28e51f10f56e157
+a05a-zahl-3.mp3 · drei. · SHA256 096d4c344f0c7dc5bd20e280fbb0693f18997b2603e2a6422d25aef6bee47440
+a05a-zahl-4.mp3 · vier. · SHA256 2550de83af959efc32be1e0b1a4347d12abd49fe32909d7e67de34bece0934cb
+a05a-zahl-5.mp3 · fünf. · SHA256 03b508b8bfdb73c35e4aa26376465db4a5f2728d0e1b2977bfa395d5fe559633
+a05a-zahl-6.mp3 · sechs. · SHA256 bd9fad53d49f6704672be78a836d33869801117a35f920b668db92496f1bccc7
+a05a-zahl-7.mp3 · sieben. · SHA256 8ffb2c06c8b94443d776589998b60ab5458d10a24836c354f69a7a9be3f34bfc
+a05a-zahl-8.mp3 · acht. · SHA256 cbb54b3b60d4f8e7dff6cc97ea668a705a20d0ef757759fe89d92806a1876ba9
+a05a-zahl-9.mp3 · neun. · SHA256 699dcc3159634257143c993dd6d36a9e9ef721ecee870928b37da84d43f2cb23
+a05a-zahl-10.mp3 · zehn. · SHA256 dfb84476ab0e3a6fc1987d30b90ac3e83c8444dfbea777d0c97fa805af23decd
+a05a-frage-1.mp3 · zwei. · SHA256 25424ac6bcbfec240faafb2b29fe13a4a5e50130f9081b602f60495c2a1b1dc8
+a05a-frage-2.mp3 · sieben. · SHA256 364abd9eb675f91d2a6f439f5c59942d8e126200953650985567a93c89563a9f
+a05a-frage-3.mp3 · sechs. · SHA256 46aad646f9e767c1d4692faff2a7c037772750733e5c134f278a829e7c728599
+a05a-frage-4.mp3 · Raum neun. · SHA256 f93043faf9728ed4e72034dd30fac72425501f33d3dd9f2620ed6ba94fc0c0cb
+a05a-frage-5.mp3 · Nummer zehn. · SHA256 bbe48307ddf52b907fd8c1ed410996d6ef3c71fc5a38e267fd1ba18695e64faa
+a05b-anleitung.mp3 · Höre die Zahl, zeige darauf und sprich sie nach. Wiederhole die Zahlen, die du leicht verwechselst. · SHA256 8de865aea573d6b90bb2abdac10ca361ab9266e24974683fe443516aeca8486d
+a05b-zahl-11.mp3 · elf. · SHA256 9cb6e4d6f29af7470bb81c8aa972bc45c6f6d856c7f0228076701938b9c2f789
+a05b-zahl-12.mp3 · zwölf. · SHA256 3e1a2427ac5f90bcf199fe3425d065f6ebd2ec69e93cbefdb2fa59c7794cd184
+a05b-zahl-13.mp3 · dreizehn. · SHA256 9efa82ec3ac749e67c7d991ac2f6ee03940a5406348ab2b54ab3e276b1830330
+a05b-zahl-14.mp3 · vierzehn. · SHA256 a691188db0bda685e440c50dcba7fbb803b67c4df506240416c1475dafc00787
+a05b-zahl-15.mp3 · fünfzehn. · SHA256 015a32ddf452b3a8d00d21b8dfa415fcd958c5826c5db1580882b310d5bc94c7
+a05b-zahl-16.mp3 · sechzehn. · SHA256 814205739e4874b260b84d9b4d6508f1d35ab2418daa6b01cae42d0b7821bee2
+a05b-zahl-17.mp3 · siebzehn. · SHA256 f477d0da9a2686c5ef6a88b010a91bdca1270a1d8ff62c26a025c447a633235d
+a05b-zahl-18.mp3 · achtzehn. · SHA256 a5ec508907e7ffe43066c8747e160ce196bfcf3fd89286725293f4e86d2ee4ba
+a05b-zahl-19.mp3 · neunzehn. · SHA256 b976301615082be8548996f5d19457a5a813a0c975528df7288b8a64a6a3fbdc
+a05b-zahl-20.mp3 · zwanzig. · SHA256 f30f25869e5c5f807cf857770423233927e75a406aed41e74183719040d64cb5
+a05b-frage-1.mp3 · elf. · SHA256 87c9f69e90b2f3353268d34d58bfec10995e0c4c44c0ed4be6e94b5b1eed0b15
+a05b-frage-2.mp3 · zwölf. · SHA256 46a75ab3e95810e6ee85dc7b7004f64205fa84ded7828aafca781a431f3420a7
+a05b-frage-3.mp3 · vierzehn. · SHA256 63f280c17c34e483cd72e6e5223e4cd87a322662680bb3bc086b6e41fbf4abbf
+a05b-frage-4.mp3 · siebzehn. · SHA256 de8c49ff1ebc90447c1c1dad4dc832006a67cd93ee320f5bad7cd1a3283b1e70
+a05b-frage-5.mp3 · zwanzig. · SHA256 58c9dd27a3cce7a6508345370a6c7b5cd6c22b9add85748090208405028453ca
+a05b-frage-6.mp3 · vier, null, sieben, zwei. · SHA256 07f8047b07c4d7181dfd47432db2dea05e93f640acb552bf8fc53995222fe197
+a05b-ansage.mp3 · Nummer siebzehn, bitte zu Schalter zwei. · SHA256 73e75abc6a47d8ad8ab4a8c303d1b4e3a506786df58cc8c70e6195b47fb84937
+a05b-diktat.mp3 · Acht, eins, null, fünf. · SHA256 c653e8a46801b1f37df1cea7c188b6d099557800ecd4012ebd290d8373b6fdab

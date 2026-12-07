@@ -1,0 +1,4 @@
+[data-uebungsformular] input {box-sizing:border-box}
+[data-uebungsformular] input[aria-invalid="true"] {outline:2px solid #9c2828;outline-offset:1px}
+[data-uebungsformular][data-ready] + .papierformular {display:none}
+@media print {[data-uebungsformular][data-ready] + .papierformular {display:block}}
