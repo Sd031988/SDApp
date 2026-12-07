@@ -1,0 +1,77 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-13c-termin.mp3",
+      "sha256": "eea61e97f42f2028fce1840d7b0d3a6680f94391d858791cdc68ea87d464ff84",
+      "roles_and_text": [
+        [
+          "F2",
+          "Lehrerin",
+          "Guten Tag, hier ist Frau Berger. Unser Gespräch ist am Donnerstag um vierzehn Uhr, in Raum drei. Passt das für Sie?"
+        ],
+        [
+          "M2",
+          "Vater",
+          "Leider nicht. Ich muss bis fünfzehn Uhr arbeiten. Haben Sie am Freitag Zeit?"
+        ],
+        [
+          "F2",
+          "Lehrerin",
+          "Ja. Geht es am Freitag um sechzehn Uhr? Wir bleiben in Raum drei."
+        ],
+        [
+          "M2",
+          "Vater",
+          "Ja, danke. Freitag um sechzehn Uhr in Raum drei."
+        ]
+      ],
+      "sekunden": 22.704
+    },
+    {
+      "file": "a1-13k-raum.mp3",
+      "sha256": "094e11befa5702830b76cd8075b617ba371e6a999874fe9fd5e594d892f4c1bd",
+      "roles_and_text": [
+        [
+          "M2",
+          "Schulsekretariat",
+          "Guten Tag. Für das Gespräch am Mittwoch kommen Sie bitte um siebzehn Uhr in Raum vier. Geben Sie uns bis Montag Bescheid. Vielen Dank."
+        ]
+      ],
+      "sekunden": 8.069
+    },
+    {
+      "file": "a1-13k-kita.mp3",
+      "sha256": "bc0045d1fcfc60fb67e0f43e4b529005c3c5a21e7001e36fed3d83667932ff24",
+      "roles_and_text": [
+        [
+          "F2",
+          "Erzieherin",
+          "Guten Tag, hier ist Frau Jost von der Kita. Passt Dienstag um acht Uhr für unser Gespräch?"
+        ],
+        [
+          "M2",
+          "Herr Wolf",
+          "Guten Tag, hier ist Herr Wolf. Meine Frau arbeitet am Dienstag. Geht es auch am Donnerstag?"
+        ],
+        [
+          "F2",
+          "Erzieherin",
+          "Ja, am Donnerstag um neun Uhr. Bitte warten Sie vor dem Gruppenraum."
+        ],
+        [
+          "M2",
+          "Herr Wolf",
+          "Danke, dann komme ich am Donnerstag um neun Uhr."
+        ]
+      ],
+      "sekunden": 20.803
+    }
+  ]
+}

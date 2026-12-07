@@ -1,0 +1,97 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-07c-name.mp3",
+      "sha256": "e454a07ad34a276947ef7c60e4d05b72d3003f02061cc816cecc103250ce49f8",
+      "roles_and_text": [
+        [
+          "M2",
+          "Empfang",
+          "Auf welchen Namen ist der Termin?"
+        ],
+        [
+          "F2",
+          "Frau Mann",
+          "Mira Mann."
+        ],
+        [
+          "M2",
+          "Empfang",
+          "Können Sie den Nachnamen bitte buchstabieren?"
+        ],
+        [
+          "F2",
+          "Frau Mann",
+          "Ja. M wie Montag, A wie Apfel, N wie Nacht, N wie Nacht. Mein Termin ist um neun Uhr zwanzig. Wo ist der Eingang?"
+        ],
+        [
+          "M2",
+          "Empfang",
+          "Nehmen Sie bitte den Eingang im Hof. Melden Sie sich zuerst am Empfang."
+        ],
+        [
+          "F2",
+          "Frau Mann",
+          "Eingang im Hof, dann zum Empfang. Vielen Dank."
+        ]
+      ],
+      "sekunden": 23.833
+    },
+    {
+      "file": "a1-07k-anruf.mp3",
+      "sha256": "1119990a9cf23492bfe2a85bbe78eaaf810770e28ec48e8ccce4183a9688e858",
+      "roles_and_text": [
+        [
+          "F2",
+          "Empfang",
+          "Guten Tag, Praxis am Park."
+        ],
+        [
+          "M2",
+          "Herr Neri",
+          "Guten Tag, hier ist Luka Neri. Ich möchte einen Termin."
+        ],
+        [
+          "F2",
+          "Empfang",
+          "Wie schreibt man Ihren Nachnamen?"
+        ],
+        [
+          "M2",
+          "Herr Neri",
+          "N wie Nacht, E wie Elefant, R wie Rose, I wie Insel."
+        ],
+        [
+          "F2",
+          "Empfang",
+          "Danke. Können Sie Dienstag um acht Uhr fünfzig kommen?"
+        ],
+        [
+          "M2",
+          "Herr Neri",
+          "Ja, das passt. Dienstag um acht Uhr fünfzig."
+        ]
+      ],
+      "sekunden": 20.691
+    },
+    {
+      "file": "a1-07k-eingang.mp3",
+      "sha256": "a5d8211b6905d7e9de8c16345d5832985a99f07c9d5fabbe5c4308e6ae5c7352",
+      "roles_and_text": [
+        [
+          "F2",
+          "Praxis",
+          "Guten Tag, hier ist die Übungspraxis am Platz. Ihr Termin am Mittwoch um vierzehn Uhr bleibt. Bitte benutzen Sie den Eingang neben dem Aufzug. Melden Sie sich dort am Empfang."
+        ]
+      ],
+      "sekunden": 12.27
+    }
+  ]
+}

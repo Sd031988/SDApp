@@ -1,0 +1,60 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-11a-wetter.mp3",
+      "sha256": "7d2e9775b71476b02d784629fa7a4e1be50226641376197436c64d4b1f40aa9e",
+      "roles_and_text": [
+        [
+          "F2",
+          "Übungsradio",
+          "Das Übungswetter für Samstag. Am Morgen ist es kühl, etwa acht Grad. Am Vormittag bleibt es trocken. Am Nachmittag regnet es. Dann sind es zwölf Grad. Am Abend hört der Regen auf, aber es ist windig."
+        ]
+      ],
+      "sekunden": 15.562
+    },
+    {
+      "file": "a1-11b-jacke.mp3",
+      "sha256": "5e4174570a9293fe4a6f9a52124c0575c367d9e4065b3d6eb881a136970292c7",
+      "roles_and_text": [
+        [
+          "M2",
+          "Kunde",
+          "Guten Tag, ich suche eine Regenjacke in Größe vierzig."
+        ],
+        [
+          "F2",
+          "Verkäuferin",
+          "Diese hier ist blau und in Größe vierzig da."
+        ],
+        [
+          "M2",
+          "Kunde",
+          "Gibt es sie auch in Schwarz?"
+        ],
+        [
+          "F2",
+          "Verkäuferin",
+          "Schwarz haben wir nur in Größe achtunddreißig."
+        ],
+        [
+          "M2",
+          "Kunde",
+          "Dann nehme ich zum Anprobieren die blaue. Wo ist die Umkleide?"
+        ],
+        [
+          "F2",
+          "Verkäuferin",
+          "Hinten links."
+        ]
+      ],
+      "sekunden": 17.579
+    }
+  ]
+}

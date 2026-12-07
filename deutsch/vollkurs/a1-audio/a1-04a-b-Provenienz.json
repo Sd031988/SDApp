@@ -1,0 +1,80 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-04a-liste.mp3",
+      "sha256": "1995ae2c69cf292797f72f7e5e07b52b266f1923f42019781962a72c85759b7f",
+      "roles_and_text": [
+        [
+          "F2",
+          "Mina",
+          "Kannst du heute einkaufen? Wir brauchen ein Kilo Äpfel und zwei Flaschen Wasser."
+        ],
+        [
+          "M2",
+          "Leo",
+          "Ein Kilo Äpfel und zwei Flaschen Wasser. Brauchen wir auch Reis?"
+        ],
+        [
+          "F2",
+          "Mina",
+          "Nein, Reis haben wir noch. Aber bitte eine Packung Nudeln."
+        ],
+        [
+          "M2",
+          "Leo",
+          "Gut. Ich schreibe die Nudeln auf die Liste."
+        ]
+      ],
+      "sekunden": 17.331
+    },
+    {
+      "file": "a1-04b-theke.mp3",
+      "sha256": "08bcf19791ce134c24e0194c08d8ca2ac1625a19854f16480023c50414cc6325",
+      "roles_and_text": [
+        [
+          "M2",
+          "Verkäufer",
+          "Guten Tag! Was darf es sein?"
+        ],
+        [
+          "F2",
+          "Kundin",
+          "Ich möchte ein halbes Kilo Tomaten, bitte. Wie viel kostet das?"
+        ],
+        [
+          "M2",
+          "Verkäufer",
+          "Ein Kilo kostet vier Euro. Ein halbes Kilo kostet zwei Euro."
+        ],
+        [
+          "F2",
+          "Kundin",
+          "Dann nehme ich noch eine Gurke."
+        ],
+        [
+          "M2",
+          "Verkäufer",
+          "Eine Gurke kostet einen Euro zwanzig. Zusammen sind das drei Euro zwanzig."
+        ],
+        [
+          "F2",
+          "Kundin",
+          "Danke. Kann ich mit Karte zahlen?"
+        ],
+        [
+          "M2",
+          "Verkäufer",
+          "Ja, gern."
+        ]
+      ],
+      "sekunden": 23.383
+    }
+  ]
+}

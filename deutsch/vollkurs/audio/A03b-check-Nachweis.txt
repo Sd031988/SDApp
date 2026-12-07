@@ -1,0 +1,24 @@
+# A03.2 und A03-Check · Feste Hördateien
+Synthetische Wiedergabe (keine menschliche Aufnahme), Piper 1.3.0, Thorsten CC0 (neu).
+Quelle: https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0/tree/9beb8542b91ec176ad58adbf9f6085f96b6caa17
+Modell-SHA256: 3fb6d89734bba7b995e398955722a1aae8ccd237bf64ed67f5256f79300fb62f
+
+a03b-anleitung.mp3 · Höre die Wörter. Sprich den ersten Laut und dann das ganze Wort. Zeige auf den passenden Buchstaben. · SHA256 fbda27577017253800c8fb1ea74fea84c2aef64d49f09146fbe1f2ee4a480adc
+a03b-h-beispiele.mp3 · Hut. Halle. · SHA256 4a300aa73f2af658594fa566f8e46ac216e721aaa73e4ee12aae4b28cd3525ff
+a03b-b-beispiele.mp3 · Bus. Brot. · SHA256 a45425bb4397020b6d7fd34fed2d9dc8f3436662d39284dec76f9f99ab7c466a
+a03b-h-vergleich.mp3 · Hut. Uhr. · SHA256 e99e7f1d054ace4e113bb81eb85969629f2e32b695519ccb0fc77bf242c36614
+a03b-frage-1.mp3 · Hand. · SHA256 cd6496f076d7404ae66b1321202b025f60524e3805e36f82fb0cea4c9f1ddf4c
+a03b-frage-2.mp3 · Bank. · SHA256 3008650bd7c607d04fd342f78abca2a736f8c7938ad7b9b2b93886ed30d32402
+a03b-frage-3.mp3 · Hilfe. · SHA256 5b0f93a317c6ba67cd74129a6eb4757e6e842bbca740cc5042d197288b506188
+a03b-frage-4.mp3 · Bahn. · SHA256 85ba47a34bf32f0dd74ae9cee3d5993b09c0c06b481bbefda8533a68a8b59adb
+a03b-frage-5.mp3 · Radio. · SHA256 c8b1934d7ac1490523bec17cb5a97aee3f939c01e658a6e1dce7e8da754ae081
+a03b-schilder.mp3 · Bus. Halle zwei. · SHA256 bb457e76a559c154d23e1dba0daeee4e07192d6574c4df2889144734c39dd868
+a03b-busansage.mp3 · Der Bus wartet vor Halle zwei. · SHA256 56a173f93af31fcd693a57a25848b49bc86fc3551c9346e563caf04bd2a9ed1c
+a03x-anleitung.mp3 · Höre jedes Wort. Welchen Laut hörst du am Anfang? Wähle den ersten Buchstaben. · SHA256 e4d60c5bec80dbe6bba0351f8d2d5121202b397744351b70ad1fc7044a8c131a
+a03x-frage-1.mp3 · Haus. · SHA256 0d4da57dba4bcfce6ac2956fb487cdcb7696a9f7d4e22a58d16cb9178d09cf6f
+a03x-frage-2.mp3 · Birne. · SHA256 c6666e496030880dfe6e087220b34ea7b2af79d1d7796bf614a61bdfb9d0c196
+a03x-frage-3.mp3 · Ring. · SHA256 01b910bc9be2af6e989b619977d278f1fb45f1d555f22347fa0b7e0dfac175bf
+a03x-frage-4.mp3 · Tomate. · SHA256 d83e57f5088c9a630e032f73d70b7ca593ae04eed25faed43fa84bbe7d63b65e
+a03x-frage-5.mp3 · Heft. · SHA256 cccc413e4e3a4bc8e3ced297c8bb5e9f90145dab4f0a925f6b7a8a3fc866b748
+a03x-frage-6.mp3 · Buch. · SHA256 148f0dbe729a8d067b7013fdc55c20910e0b10e54ab8c3d92d9b149327f04ae3
+a03x-schilder.mp3 · Bus: Tor zwei. Tee: Halle eins. · SHA256 19e4829bbabd5daab74e2a21b97b6c70ae4ae395cb8bbe984d1132cde83da472

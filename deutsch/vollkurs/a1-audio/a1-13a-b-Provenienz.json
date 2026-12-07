@@ -1,0 +1,80 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-13a-werkraum.mp3",
+      "sha256": "773a5e128278cb72b7adc2ff98bbbe3a86478e75f9119c22ca85dcf9244bb3cb",
+      "roles_and_text": [
+        [
+          "F2",
+          "Lehrerin",
+          "Guten Tag, hier ist Frau Fink. Ich rufe wegen des Bastelnachmittags an."
+        ],
+        [
+          "M2",
+          "Herr Yilmaz",
+          "Guten Tag. Findet er am Donnerstag statt?"
+        ],
+        [
+          "F2",
+          "Lehrerin",
+          "Ja, am Donnerstag um sechzehn Uhr, im Werkraum."
+        ],
+        [
+          "M2",
+          "Herr Yilmaz",
+          "Was sollen wir mitbringen?"
+        ],
+        [
+          "F2",
+          "Lehrerin",
+          "Bitte eine leere Schachtel. Papier haben wir schon hier."
+        ],
+        [
+          "M2",
+          "Herr Yilmaz",
+          "Danke. Donnerstag um sechzehn Uhr im Werkraum, mit einer leeren Schachtel."
+        ]
+      ],
+      "sekunden": 22.769
+    },
+    {
+      "file": "a1-13b-kita.mp3",
+      "sha256": "8a589a4df7b8c5a95d8612ff90656546ca520e1374ef14614fb4b13fc0191600",
+      "roles_and_text": [
+        [
+          "M2",
+          "Kita-Team",
+          "Guten Tag, hier ist Tom aus der Kita. Am Mittwoch endet der Spielnachmittag früher."
+        ],
+        [
+          "F2",
+          "Frau Bader",
+          "Wann soll ich mein Kind abholen?"
+        ],
+        [
+          "M2",
+          "Kita-Team",
+          "Bitte um halb vier statt um vier. Wir sind in der Gruppe im Erdgeschoss, weil der Hof heute nass ist."
+        ],
+        [
+          "F2",
+          "Frau Bader",
+          "Habe ich das richtig verstanden? Mittwoch um halb vier in der Gruppe im Erdgeschoss?"
+        ],
+        [
+          "M2",
+          "Kita-Team",
+          "Ja, genau."
+        ]
+      ],
+      "sekunden": 20.609
+    }
+  ]
+}

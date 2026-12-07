@@ -1,0 +1,82 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-09c-tausch.mp3",
+      "sha256": "8cf18bbceda43c75cb9f7914efa91eef4c7538adb831426b8371d5ee7b9c75bc",
+      "roles_and_text": [
+        [
+          "F2",
+          "Nina",
+          "Hallo Karim, können wir am Donnerstag die Schichten tauschen? Ich kann nicht um sieben anfangen. Am Morgen habe ich einen Termin."
+        ],
+        [
+          "M2",
+          "Karim",
+          "Ich arbeite am Donnerstag von zwölf bis sechzehn Uhr. Kannst du diese Schicht übernehmen?"
+        ],
+        [
+          "F2",
+          "Nina",
+          "Ja. Dann arbeite ich von zwölf bis sechzehn. Kannst du meine Schicht von sieben bis elf übernehmen?"
+        ],
+        [
+          "M2",
+          "Karim",
+          "Ja, das geht. Ich schreibe der Teamleitung jetzt eine Nachricht."
+        ],
+        [
+          "F2",
+          "Nina",
+          "Danke. Wir warten auf die Bestätigung."
+        ]
+      ],
+      "sekunden": 27.967
+    },
+    {
+      "file": "a1-09k-buero.mp3",
+      "sha256": "57ca6338e6e92e210d72700103f8706af2a6e9eaac6ed57750adccfb59320b2b",
+      "roles_and_text": [
+        [
+          "M2",
+          "Milan",
+          "Hallo Rosa, ich arbeite am Montag von acht bis zwölf. Ich kann aber erst um zehn kommen."
+        ],
+        [
+          "F2",
+          "Rosa",
+          "Ich kann von acht bis zehn im Büro bleiben. Ab zehn bist du dran, bis zwölf, wie geplant."
+        ],
+        [
+          "M2",
+          "Milan",
+          "Danke. Sagst du dem Team Bescheid?"
+        ],
+        [
+          "F2",
+          "Rosa",
+          "Ja. Ich schreibe jetzt: Rosa von acht bis zehn, Milan von zehn bis zwölf."
+        ]
+      ],
+      "sekunden": 20.989
+    },
+    {
+      "file": "a1-09k-cafeteria.mp3",
+      "sha256": "c39d69a8b8c19b40aa2b9799f91cc53c713573caa627aac0b507e10a13da644e",
+      "roles_and_text": [
+        [
+          "F2",
+          "Teamleitung",
+          "Guten Morgen, hier ist Lina. Heute braucht die Cafeteria Hilfe. Bitte räumt ab elf Uhr die Tische ab. Die Pause bleibt um halb eins."
+        ]
+      ],
+      "sekunden": 9.96
+    }
+  ]
+}

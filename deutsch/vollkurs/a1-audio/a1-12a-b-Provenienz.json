@@ -1,0 +1,80 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-12a-tasche.mp3",
+      "sha256": "cc1d08f8525bbe007111ade8387c2ade298140e33c8a7e55a69901bb26f6ce3d",
+      "roles_and_text": [
+        [
+          "F2",
+          "Kundin",
+          "Guten Tag, ich brauche Hilfe. Der Reißverschluss an meiner Tasche geht nicht zu."
+        ],
+        [
+          "M2",
+          "Service",
+          "Können Sie mir die Tasche bitte zeigen?"
+        ],
+        [
+          "F2",
+          "Kundin",
+          "Ja, hier ist sie. Können Sie sich den Reißverschluss ansehen?"
+        ],
+        [
+          "M2",
+          "Service",
+          "Ja. Legen Sie die Tasche bitte hier auf den Tisch. Haben Sie den Beleg dabei?"
+        ],
+        [
+          "F2",
+          "Kundin",
+          "Ja, hier ist der Beleg."
+        ],
+        [
+          "M2",
+          "Service",
+          "Danke. Bitte warten Sie kurz hier am Schalter."
+        ]
+      ],
+      "sekunden": 22.851
+    },
+    {
+      "file": "a1-12b-lampe.mp3",
+      "sha256": "e8d355e2d10e3c713efcd2faec85e03adaeea1b84a4751e6ed0d0142b18997a9",
+      "roles_and_text": [
+        [
+          "M2",
+          "Kunde",
+          "Guten Tag, ich habe am Freitag eine Schreibtischlampe gekauft. Die Lampe geht nicht an."
+        ],
+        [
+          "F2",
+          "Service",
+          "Haben Sie schon bei uns angerufen?"
+        ],
+        [
+          "M2",
+          "Kunde",
+          "Ja. Gestern habe ich schon angerufen. Heute habe ich die Lampe und den Beleg mitgebracht."
+        ],
+        [
+          "F2",
+          "Service",
+          "Danke. Ich notiere das Problem. Können Sie am Donnerstag um elf Uhr wiederkommen?"
+        ],
+        [
+          "M2",
+          "Kunde",
+          "Ja, Donnerstag um elf passt. Danke."
+        ]
+      ],
+      "sekunden": 23.078
+    }
+  ]
+}

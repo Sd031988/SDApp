@@ -1,0 +1,122 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-01c-sprache.mp3",
+      "sha256": "e3b680cfb7744d4f6e368c72377e7b13667424834399c756f2ab353a6eae9f4f",
+      "roles_and_text": [
+        [
+          "M2",
+          "Adam",
+          "Hallo, ich bin Adam. Ich komme aus Kanada. Und du?"
+        ],
+        [
+          "F2",
+          "Sara",
+          "Hallo! Ich heiße Sara. Ich komme aus der Schweiz."
+        ],
+        [
+          "M2",
+          "Adam",
+          "Wohnst du jetzt hier in Bonn?"
+        ],
+        [
+          "F2",
+          "Sara",
+          "Ja, ich wohne in Bonn. Welche Sprachen sprichst du?"
+        ],
+        [
+          "M2",
+          "Adam",
+          "Ich spreche Englisch und Französisch. Ich lerne Deutsch."
+        ],
+        [
+          "F2",
+          "Sara",
+          "Ich spreche Französisch und ein bisschen Deutsch."
+        ]
+      ],
+      "sekunden": 21.562
+    },
+    {
+      "file": "a1-01k-anmeldung.mp3",
+      "sha256": "b1bf4f956333316f626f77ce276d5385481c9bb7db14c184436ec32393c22511",
+      "roles_and_text": [
+        [
+          "F2",
+          "Frau Lenz",
+          "Guten Tag. Sind Sie neu im Deutschkurs?"
+        ],
+        [
+          "M2",
+          "David",
+          "Ja. Ich heiße David Brook."
+        ],
+        [
+          "F2",
+          "Frau Lenz",
+          "Können Sie den Nachnamen bitte buchstabieren?"
+        ],
+        [
+          "M2",
+          "David",
+          "B. R. O. O. K."
+        ],
+        [
+          "F2",
+          "Frau Lenz",
+          "Vielen Dank. Wie ist Ihre Kursnummer?"
+        ],
+        [
+          "M2",
+          "David",
+          "Null neun eins drei."
+        ],
+        [
+          "F2",
+          "Frau Lenz",
+          "Null neun eins drei. Stimmt das?"
+        ],
+        [
+          "M2",
+          "David",
+          "Ja, genau."
+        ]
+      ],
+      "sekunden": 20.315
+    },
+    {
+      "file": "a1-01k-treff.mp3",
+      "sha256": "f8d22822a325c1754dd67df8dd5c6625d1ba53810862bb3bcf7983b8db05a731",
+      "roles_and_text": [
+        [
+          "M2",
+          "Leon",
+          "Hallo, ich bin Leon. Woher kommst du?"
+        ],
+        [
+          "F2",
+          "Elena",
+          "Hallo! Ich bin Elena. Ich komme aus Spanien, aber ich wohne jetzt in Bremen."
+        ],
+        [
+          "M2",
+          "Leon",
+          "Welche Sprachen sprichst du?"
+        ],
+        [
+          "F2",
+          "Elena",
+          "Ich spreche Spanisch und Englisch. Deutsch lerne ich noch."
+        ]
+      ],
+      "sekunden": 15.964
+    }
+  ]
+}

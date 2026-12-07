@@ -1,0 +1,122 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-04c-cafe.mp3",
+      "sha256": "228855149fe369773b84d88d95cb22eee2dbaec03afabacc0d544d833d29a512",
+      "roles_and_text": [
+        [
+          "F2",
+          "Gast",
+          "Guten Tag. Haben Sie noch Apfelkuchen?"
+        ],
+        [
+          "M2",
+          "Service",
+          "Nein, leider nicht. Wir haben heute keinen Apfelkuchen mehr, aber Käsekuchen ist noch da."
+        ],
+        [
+          "F2",
+          "Gast",
+          "Dann nehme ich ein Stück Käsekuchen und einen Tee, bitte."
+        ],
+        [
+          "M2",
+          "Service",
+          "Mit Milch im Tee?"
+        ],
+        [
+          "F2",
+          "Gast",
+          "Nein danke, ohne Milch."
+        ],
+        [
+          "M2",
+          "Service",
+          "Gern. Möchten Sie zusammen oder getrennt zahlen?"
+        ],
+        [
+          "F2",
+          "Gast",
+          "Getrennt, bitte. Ich zahle nur meinen Tee und den Kuchen."
+        ]
+      ],
+      "sekunden": 24.285
+    },
+    {
+      "file": "a1-04k-obst.mp3",
+      "sha256": "dffefb58238054760b0b722773762d50efa307739af60db10e74d7480a0b7da3",
+      "roles_and_text": [
+        [
+          "M2",
+          "Kunde",
+          "Guten Tag. Ich hätte gern eine Schale Erdbeeren."
+        ],
+        [
+          "F2",
+          "Marktstand",
+          "Wir haben leider keine Erdbeeren mehr. Aber wir haben noch Himbeeren."
+        ],
+        [
+          "M2",
+          "Kunde",
+          "Dann nehme ich eine Schale Himbeeren. Was kostet sie?"
+        ],
+        [
+          "F2",
+          "Marktstand",
+          "Zwei Euro fünfzig."
+        ],
+        [
+          "M2",
+          "Kunde",
+          "Gut. Dazu nehme ich zwei Birnen."
+        ],
+        [
+          "F2",
+          "Marktstand",
+          "Die Birnen kosten zusammen einen Euro. Das macht insgesamt drei Euro fünfzig."
+        ]
+      ],
+      "sekunden": 22.129
+    },
+    {
+      "file": "a1-04k-bezahlen.mp3",
+      "sha256": "601c7af34d9ab0d799b8c607d421b21551778b8c983d852a9537386245791dde",
+      "roles_and_text": [
+        [
+          "F2",
+          "Gast",
+          "Wir möchten zahlen. Was macht der Kaffee und das Brötchen zusammen?"
+        ],
+        [
+          "M2",
+          "Service",
+          "Der Kaffee kostet zwei Euro zehn. Das Brötchen kostet einen Euro vierzig. Zusammen sind es drei Euro fünfzig."
+        ],
+        [
+          "F2",
+          "Gast",
+          "Kann ich bar zahlen?"
+        ],
+        [
+          "M2",
+          "Service",
+          "Ja, gern. Möchten Sie den Beleg?"
+        ],
+        [
+          "F2",
+          "Gast",
+          "Ja, bitte."
+        ]
+      ],
+      "sekunden": 17.933
+    }
+  ]
+}

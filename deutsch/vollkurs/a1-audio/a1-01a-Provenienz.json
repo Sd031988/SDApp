@@ -1,0 +1,85 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-01a-sie.mp3",
+      "sha256": "7e8d4c5ac61526c6bdae11722c2144223fb6c2fcca053795b0dfe3539faaa017",
+      "roles_and_text": [
+        [
+          "F2",
+          "Frau Keller",
+          "Guten Morgen. Ich heiße Anna Keller. Wie heißen Sie?"
+        ],
+        [
+          "M2",
+          "Omar",
+          "Guten Morgen. Ich heiße Omar Saleh."
+        ],
+        [
+          "F2",
+          "Frau Keller",
+          "Wohnen Sie hier in Mainz?"
+        ],
+        [
+          "M2",
+          "Omar",
+          "Nein. Ich wohne in Wiesbaden. Und Sie?"
+        ],
+        [
+          "F2",
+          "Frau Keller",
+          "Ich wohne in Mainz. Sprechen Sie Arabisch?"
+        ],
+        [
+          "M2",
+          "Omar",
+          "Ja. Ich spreche Arabisch und ein bisschen Deutsch."
+        ]
+      ],
+      "sekunden": 19.486
+    },
+    {
+      "file": "a1-01a-du.mp3",
+      "sha256": "db8f31c2f5a9a13154161f51e51373f89dcb4b1cf69e84f5086e7c8e60af89a3",
+      "roles_and_text": [
+        [
+          "M2",
+          "Luis",
+          "Hallo, ich bin Luis. Wie heißt du?"
+        ],
+        [
+          "F2",
+          "Mira",
+          "Hi, ich heiße Mira."
+        ],
+        [
+          "M2",
+          "Luis",
+          "Wohnst du in Mainz?"
+        ],
+        [
+          "F2",
+          "Mira",
+          "Ja, ich wohne in Mainz. Wo wohnst du?"
+        ],
+        [
+          "M2",
+          "Luis",
+          "Ich wohne in Budenheim. Bis morgen!"
+        ],
+        [
+          "F2",
+          "Mira",
+          "Bis morgen!"
+        ]
+      ],
+      "sekunden": 13.959
+    }
+  ]
+}

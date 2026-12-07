@@ -1,0 +1,124 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-02a-a.mp3",
+      "sha256": "bdbca0d9ae9ad7b31c704eeb3e390eef6f4a6696aca49adb1ca1443c46eda1d7",
+      "roles_and_text": [
+        [
+          "F2",
+          "Mitarbeiterin",
+          "Welche Nummer haben Sie?"
+        ],
+        [
+          "M2",
+          "Kunde",
+          "Sechsunddreißig."
+        ],
+        [
+          "F2",
+          "Mitarbeiterin",
+          "Danke. Im Moment ist Nummer dreiundsechzig dran."
+        ],
+        [
+          "M2",
+          "Kunde",
+          "Entschuldigung. Dreiundsechzig, nicht sechsunddreißig?"
+        ],
+        [
+          "F2",
+          "Mitarbeiterin",
+          "Genau. Heute gibt es zwei Schalter. Ihre Nummer gehört zu Schalter zwei."
+        ]
+      ],
+      "sekunden": 16.711
+    },
+    {
+      "file": "a1-02a-b.mp3",
+      "sha256": "a7c2c275fddad334c3e0324a047fe595bbfbcb0ef7ce92c873fdc3b0b51f91ad",
+      "roles_and_text": [
+        [
+          "M2",
+          "Mitarbeiter",
+          "Die Nummer für die Abholung ist null acht fünf zwei."
+        ],
+        [
+          "F2",
+          "Kundin",
+          "Ich habe null acht zwei fünf notiert."
+        ],
+        [
+          "M2",
+          "Mitarbeiter",
+          "Fast. Nach null acht kommt fünf, dann zwei."
+        ],
+        [
+          "F2",
+          "Kundin",
+          "Null acht fünf zwei. Danke!"
+        ]
+      ],
+      "sekunden": 12.228
+    },
+    {
+      "file": "a1-02b-a.mp3",
+      "sha256": "72ad175c45021f224076a444f7eca8925ad30d8c2698f0de1383731e91aff3db",
+      "roles_and_text": [
+        [
+          "M2",
+          "Ben",
+          "Der Kurs beginnt am Dienstag um halb neun morgens."
+        ],
+        [
+          "F2",
+          "Aylin",
+          "Halb neun. Ist das acht Uhr dreißig?"
+        ],
+        [
+          "M2",
+          "Ben",
+          "Ja, genau. Der Kurs geht bis zehn Uhr."
+        ],
+        [
+          "F2",
+          "Aylin",
+          "Gut. Dann komme ich am Dienstag um acht Uhr zwanzig."
+        ]
+      ],
+      "sekunden": 13.716
+    },
+    {
+      "file": "a1-02b-b.mp3",
+      "sha256": "6d321b2ce1a2fa39a35b9b0c82e56ad1fa24acb80c68e8c6f4a3658dc438378d",
+      "roles_and_text": [
+        [
+          "F2",
+          "Mitarbeiterin",
+          "Wir haben am Donnerstag von vierzehn Uhr bis sechzehn Uhr geöffnet."
+        ],
+        [
+          "M2",
+          "Kunde",
+          "Kann ich um Viertel nach drei kommen?"
+        ],
+        [
+          "F2",
+          "Mitarbeiterin",
+          "Nachmittags um fünfzehn Uhr fünfzehn? Ja, das geht."
+        ],
+        [
+          "M2",
+          "Kunde",
+          "Danke. Dann komme ich um fünfzehn Uhr fünfzehn."
+        ]
+      ],
+      "sekunden": 13.935
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-03c-abend.mp3",
+      "sha256": "28cc07d659963af1896926144df402cb788d8bae4b899c86f417e93562723bab",
+      "roles_and_text": [
+        [
+          "M2",
+          "Leif",
+          "Hallo, Tessa. Kannst du heute Abend den Müll rausbringen?"
+        ],
+        [
+          "F2",
+          "Tessa",
+          "Ja, das kann ich. Kannst du bitte den Tisch decken?"
+        ],
+        [
+          "M2",
+          "Leif",
+          "Klar. Um sieben Uhr?"
+        ],
+        [
+          "F2",
+          "Tessa",
+          "Bitte schon um halb sieben. Unser Besuch kommt um sieben."
+        ],
+        [
+          "M2",
+          "Leif",
+          "Alles klar. Ich decke den Tisch um halb sieben."
+        ]
+      ],
+      "sekunden": 16.859
+    },
+    {
+      "file": "a1-03k-familie.mp3",
+      "sha256": "c3865f03ccc45650298a0ccf4921108e9969a6e0159ce2efc23ff14a1c40e278",
+      "roles_and_text": [
+        [
+          "F2",
+          "Rina",
+          "Hallo, Paul. Das ist mein Bruder Dani. Er wohnt seit Montag hier."
+        ],
+        [
+          "M2",
+          "Paul",
+          "Hallo, Dani! Rina, wohnt deine Schwester auch hier?"
+        ],
+        [
+          "F2",
+          "Rina",
+          "Nein. Meine Schwester Mara wohnt allein. Dani und ich wohnen zusammen."
+        ],
+        [
+          "M2",
+          "Paul",
+          "Danke. Jetzt weiß ich, wer hier wohnt."
+        ]
+      ],
+      "sekunden": 17.939
+    },
+    {
+      "file": "a1-03k-bitte.mp3",
+      "sha256": "60e1d89518053adcd68a7441b8308f173184e2411f75edf529cd9ed7fbcc413d",
+      "roles_and_text": [
+        [
+          "F2",
+          "Nora",
+          "Hallo, Yusuf. Kannst du morgen den Brief holen?"
+        ],
+        [
+          "M2",
+          "Yusuf",
+          "Morgen geht leider nicht. Ich kann ihn heute um fünf holen."
+        ],
+        [
+          "F2",
+          "Nora",
+          "Gut. Dann bring bitte auch die Tasche mit. Die Tasche liegt neben der Tür."
+        ],
+        [
+          "M2",
+          "Yusuf",
+          "Mache ich. Brief und Tasche, heute um fünf."
+        ]
+      ],
+      "sekunden": 16.047
+    }
+  ]
+}

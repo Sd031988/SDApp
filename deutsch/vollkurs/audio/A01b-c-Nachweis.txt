@@ -1,0 +1,20 @@
+# A01 · Feste Hördateien
+Synthetische Wiedergabe (keine menschliche Aufnahme), Piper 1.3.0, Thorsten CC0 (neu).
+Quelle: https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0/tree/9beb8542b91ec176ad58adbf9f6085f96b6caa17
+Modell-SHA256: 3fb6d89734bba7b995e398955722a1aae8ccd237bf64ed67f5256f79300fb62f
+
+a01b-esel.mp3 · Esel. · SHA256 31a76ab974817c5c687e2b28ee2a55c80001d7e511b752814292a6fff363769e
+a01b-ente.mp3 · Ente. · SHA256 bce7e7f9df4a98e9a915a17b5db6e002dca7ca545a20c5aef9cd3490e9c46f8b
+a01b-igel.mp3 · Igel. · SHA256 8f03ba4e598abd8dedf219d34e4ea823901e41ceb84da90b51836934a97c1bab
+a01b-insel.mp3 · Insel. · SHA256 7ff06f42373c386579b065ea2a511ebd0b920d5af9a304061d65d7f7bfcd8dfc
+a01b-anleitung.mp3 · Drücke auf Play. Höre die Wörter. Sprich nur den ersten Laut. Dann sprich das ganze Wort. · SHA256 ff7c5baefe6ce89670ef08d73b18684ca8e41591480c903710b1dcd7aa4fef72
+a01b-frage-1.mp3 · Ecke. · SHA256 a35085d9e23f72518a13ea459a41fab50f87e32fc126836e724613f811177958
+a01b-frage-2.mp3 · Imbiss. · SHA256 c052e75136e1442b148028c455ef508ef6fdc32d1e7d5d23041648fa6da1c2db
+a01b-frage-3.mp3 · Ofen. · SHA256 1df7f417901fb5c3ebcaace1229f9ac2299125da114af932793e09c6ac11bf63
+a01b-frage-4.mp3 · Ufer. · SHA256 e6eb7f38a9e2e70e9625522070615aad3cb574f25f2a28437a17a6b18c555204
+a01c-anleitung.mp3 · Höre jedes Wort. Welchen Laut hörst du zuerst? Wähle einen Buchstaben. · SHA256 2ac3c8d7dc8c26d76a6d0f51c3dd5c0168e57bd3c6688966197a8ce2c3520a82
+a01c-frage-1.mp3 · Inhalt. · SHA256 e4391f76d293ee7ab461b2f86a13528d051ebf4583becf0094a174edd538e05a
+a01c-frage-2.mp3 · Abfahrt. · SHA256 29186dd35222132b7fee4c32ec2a3cb4c71a830302f2db6352aafc5daafb84d3
+a01c-frage-3.mp3 · Eltern. · SHA256 4a445d5faa32d54c780de5a88e7ce02f5b077780e1590cc47c41fd7275b1e322
+a01c-frage-4.mp3 · Urlaub. · SHA256 5c3d13cd679829918f252fbd9e6b35269e1afb74cca0b824b01fd65418bb5a6f
+a01c-frage-5.mp3 · Oper. · SHA256 6351aa87bc63c3f1d0c11fa48ce6c03788e50e3d286fd047470884eb1d60ff50

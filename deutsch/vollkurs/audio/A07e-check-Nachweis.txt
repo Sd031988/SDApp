@@ -1,0 +1,24 @@
+# Buchstabengruppen und A07-Lerncheck · Feste Hördateien
+Synthetische Wiedergabe (keine menschliche Aufnahme), Piper 1.3.0, Thorsten CC0 (neu).
+Quelle: https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0/tree/9beb8542b91ec176ad58adbf9f6085f96b6caa17
+Modell-SHA256: 3fb6d89734bba7b995e398955722a1aae8ccd237bf64ed67f5256f79300fb62f
+
+a07e-ie.mp3 · Miete. Brief. · SHA256 eaa1e6d19dffc4b74ba81d57743b0064b2bb7cdfafddf00981b76d2a34be3e03
+a07e-ng.mp3 · Ring. Eingang. · SHA256 b5a2f3afd603df5e88c47c022e829a202de2a92ef0380d7a58dab028a4a4f353
+a07e-st.mp3 · Straße. Stift. · SHA256 2d7dd2f3b70f7bc0fa4109cc57d94f425ae658a2f6d5837d9417bfbe77e3b8cf
+a07e-sp.mp3 · Sport. Spiel. · SHA256 5c50415df4698a1e123cac008af3c0df1e918f1a999d5a5fbe19e126864bdc81
+a07e-vergleich.mp3 · Stift. Post. Spiel. Wespe. · SHA256 974ee75dfdef5dce8590bd42a2560440e32d1108046a8e8b7ece101a66aa32bd
+a07e-frage-1.mp3 · sieben. · SHA256 b917457db1ec1e0658a793644706133b02a36bec55db145c2d2cec8d7ad76c32
+a07e-frage-2.mp3 · Ring. · SHA256 7fb5c7b9730b5dc68d813a729e27f37e9e40f43c66ccf25f548d6f92edecca48
+a07e-frage-3.mp3 · Stift. · SHA256 6306edeb043cbb6064028d05a17e8254a7f384343ccbbabdfd8fd3448259d357
+a07e-frage-4.mp3 · Sport. · SHA256 d744adc0e10438d244b06356bbab23cab2eea2a4594ed93a15ee7f65629e329f
+a07e-frage-5.mp3 · Brief. · SHA256 7e001355a7fe31e57a8305a356301587d23ab5f61eb5d00ed00ce57ebad967b4
+a07e-frage-6.mp3 · lang. · SHA256 c095f5b6f9b52a17611037a8c8149ff19c88adc18cebc66652c09be9ad6a926d
+a07k-frage-1.mp3 · Schlüssel. · SHA256 2dd1032268b412b13919d8d96aeef31bdeb710b432a2c2ccf1e9c0c2dc6c0bc9
+a07k-frage-2.mp3 · Tuch. · SHA256 e61b0cfa32e8541d60f8f6c716017db5bf9757fcfe1211d8854e1dbf533ec73c
+a07k-frage-3.mp3 · Seil. · SHA256 b4f1e3c4a2d1ac6ff2c491c0eca1fe5b3c9cfb49bff352f44cd9fe074b836ae6
+a07k-frage-4.mp3 · Maus. · SHA256 e65494014aec7bcc7ee793750379a90530e654cdc8b0095d8ce1a18a8ce765a2
+a07k-frage-5.mp3 · neu. · SHA256 ec6266180c5d2e35dee7124bf3ef0cd6831d7a657942b55b541aad18789b77e8
+a07k-frage-6.mp3 · grün. · SHA256 7e98e9fee05e0d017c96eaa8b35952c243dbc9cab7f560f51c078e5ed8d6a63f
+a07k-frage-7.mp3 · Wiese. · SHA256 d8bb02bc48412ef69d4772d794c9e77c22667191d4ef5d02b39f9d02f715ed37
+a07k-frage-8.mp3 · eng. · SHA256 869ffd54d38b75567107a7327ebe20cdbb876fc6d4fa761f4dc049b75470d403

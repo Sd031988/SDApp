@@ -1,0 +1,85 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-15a-bibliothek.mp3",
+      "sha256": "d57d7a29b2030af6fd10633b8ad0a448081bdb1d8e1dfb763924206a7c21f4d1",
+      "roles_and_text": [
+        [
+          "F2",
+          "Bibliothek",
+          "Guten Tag, Stadtteilbibliothek am Brunnen."
+        ],
+        [
+          "M2",
+          "Anrufer",
+          "Guten Tag. Haben Sie am Freitag geöffnet?"
+        ],
+        [
+          "F2",
+          "Bibliothek",
+          "Nein, am Freitag ist hier Feiertag. Die Bibliothek bleibt geschlossen. Am Samstag öffnen wir um zehn Uhr."
+        ],
+        [
+          "M2",
+          "Anrufer",
+          "Und wie lange ist am Samstag offen?"
+        ],
+        [
+          "F2",
+          "Bibliothek",
+          "Bis vierzehn Uhr, also bis zwei Uhr nachmittags."
+        ],
+        [
+          "M2",
+          "Anrufer",
+          "Danke, dann komme ich am Samstag um elf Uhr."
+        ]
+      ],
+      "sekunden": 23.531
+    },
+    {
+      "file": "a1-15b-hoffest.mp3",
+      "sha256": "d19628b458160dc0392afdf521e063dcc17b07ba2b80d0c42c67e0dcd9dfa7a8",
+      "roles_and_text": [
+        [
+          "M2",
+          "Nachbar",
+          "Hallo, Anja. Am Sonntag ist unser Hoffest. Kommst du?"
+        ],
+        [
+          "F2",
+          "Anja",
+          "Ja, gern. Wann fängt es an?"
+        ],
+        [
+          "M2",
+          "Nachbar",
+          "Um fünfzehn Uhr. Wenn es regnet, feiern wir im Gemeinschaftsraum."
+        ],
+        [
+          "F2",
+          "Anja",
+          "Okay. Soll ich etwas mitbringen?"
+        ],
+        [
+          "M2",
+          "Nachbar",
+          "Wenn du möchtest, bring einen kleinen Kuchen mit. Du kannst aber auch ohne Kuchen kommen."
+        ],
+        [
+          "F2",
+          "Anja",
+          "Gut, ich bringe einen Kuchen mit. Bis Sonntag!"
+        ]
+      ],
+      "sekunden": 23.075
+    }
+  ]
+}

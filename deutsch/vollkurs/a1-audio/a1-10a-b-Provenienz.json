@@ -1,0 +1,85 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-10a-park.mp3",
+      "sha256": "0ddd1b0092f06b8a604270ea17bbf288af044acac1bd67b522aa8fea1256daeb",
+      "roles_and_text": [
+        [
+          "M2",
+          "Malik",
+          "Was machst du gern am Wochenende, Tessa?"
+        ],
+        [
+          "F2",
+          "Tessa",
+          "Ich lese gern und höre Musik. Ich schwimme auch gern. Und du?"
+        ],
+        [
+          "M2",
+          "Malik",
+          "Ich fahre gern Rad. Am Sonntag möchte ich zum Park fahren. Fährst du mit?"
+        ],
+        [
+          "F2",
+          "Tessa",
+          "Ich fahre nicht so gern Rad. Ich gehe lieber zu Fuß."
+        ],
+        [
+          "M2",
+          "Malik",
+          "Okay. Dann gehen wir am Sonntag zusammen in den Park."
+        ],
+        [
+          "F2",
+          "Tessa",
+          "Gern!"
+        ]
+      ],
+      "sekunden": 21.235
+    },
+    {
+      "file": "a1-10b-karten.mp3",
+      "sha256": "1028d0323912c324f44deafef1876209df24a82d9bb01b9ec2e9665d6cae7c8d",
+      "roles_and_text": [
+        [
+          "F2",
+          "Nelli",
+          "Hallo Ben, wir spielen am Freitag Karten. Hast du Lust mitzukommen?"
+        ],
+        [
+          "M2",
+          "Ben",
+          "Ja, gern. Um wie viel Uhr?"
+        ],
+        [
+          "F2",
+          "Nelli",
+          "Um sechs Uhr abends, im Jugendhaus."
+        ],
+        [
+          "M2",
+          "Ben",
+          "Um sechs kann ich leider nicht. Ich muss bis sechs arbeiten. Geht auch halb sieben?"
+        ],
+        [
+          "F2",
+          "Nelli",
+          "Ja, halb sieben passt. Wir treffen uns vor dem Eingang."
+        ],
+        [
+          "M2",
+          "Ben",
+          "Prima, dann bis Freitag um halb sieben!"
+        ]
+      ],
+      "sekunden": 22.167
+    }
+  ]
+}

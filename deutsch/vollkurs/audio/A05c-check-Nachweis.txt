@@ -1,0 +1,26 @@
+# A05.3–4 und Lerncheck · Feste Hördateien
+Synthetische Wiedergabe (keine menschliche Aufnahme), Piper 1.3.0, Thorsten CC0 (neu).
+Quelle: https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0/tree/9beb8542b91ec176ad58adbf9f6085f96b6caa17
+Modell-SHA256: 3fb6d89734bba7b995e398955722a1aae8ccd237bf64ed67f5256f79300fb62f
+
+a05c-uhren.mp3 · Acht Uhr morgens. Halb neun morgens. · SHA256 f80f266a89a774842023afe8e2f93f9b1bb014e6d43abb3ab68450e039674e58
+a05c-frage-1.mp3 · Der Kurs beginnt morgens um acht Uhr. · SHA256 dcf7f9c6f464fee7120caa00c70e48632f3c36157bbc929c422c18ead5dca257
+a05c-frage-2.mp3 · Der Kurs beginnt morgens um halb zehn. · SHA256 c30aa28c67483f07c39889f2465a3a507816bc60d4cd46ce4527b16ccdbaac3a
+a05c-frage-3.mp3 · Die Abholung ist um fünfzehn Uhr. · SHA256 f3042e19ff915e7f0d474842ee8aab11ce329cce7cde8b069183db80246756f6
+a05c-frage-4.mp3 · Die Pause ist um zwölf Uhr dreißig. · SHA256 8bc22451cf7c95982a374abb7817b154fc536487e85526065336c8a80da9e407
+a05c-frage-5.mp3 · Morgens um halb sieben. · SHA256 f3601e974cf5015645a91b2588bf9d240983370c7ac176a2a35ed1ffc468d875
+a05c-notiz.mp3 · Die Abholung ist am Nachmittag um vier Uhr. · SHA256 ac686a8d6b2cb1077b3b4ceb5e792ed49c91cefca2e9c645f4c3a867b60a7e06
+a05d-preise.mp3 · Zwei Euro und fünfzig Cent. Zwei Euro und fünf Cent. · SHA256 0c450e7d1718cd718399552ce94c1714b0bd2cc25ae2b797ae376d6f28cdec22
+a05d-frage-1.mp3 · Der Tee kostet zwei Euro fünfzig. · SHA256 af2c7c7902eb164a45d9894b79b54ba0ee70e717d40f01e371f5301bc76154ca
+a05d-frage-2.mp3 · Das Brot kostet drei Euro. · SHA256 0699ffa4785f8579d79ff593c1b5c3f92d6877432aaa8fd75b15efe323b6389b
+a05d-frage-3.mp3 · Das Wasser kostet einen Euro zwanzig. · SHA256 35d7a122d05d6f2825b89b29bf5ef3a4860d5232fec0b4740cea8236424e8ed7
+a05d-frage-4.mp3 · Das Paket kostet zwei Euro und fünf Cent. · SHA256 9f83c36029a6cb22d29bcc30daee7b25d097697530b36ae89788c9ba9eb63d41
+a05d-notiz.mp3 · Das kostet drei Euro und zehn Cent. · SHA256 7806a5cfbeb7efa8c48dfff1a8a41a8eadda59ab176380aea3943460254a0df3
+a05x-anleitung.mp3 · Höre jede Ansage. Zeige auf die passende Zahl, die Uhrzeit oder den Preis. Höre noch einmal, wenn du unsicher bist. · SHA256 bd068954dd4f963f8b9ca83634e29d36e489bcd398a9ca84d549b394d1a9de71
+a05x-frage-1.mp3 · Nummer neunzehn. · SHA256 0d52bbf1f17e4ffba756ea8286f26fdd4bc07dfa5fa676bb76f6753c0d5b46e9
+a05x-frage-2.mp3 · Drei, null, acht, eins. · SHA256 6bf62d956cbfb5e1c64cad749c2596737870cc7633d02ad26d277232e59e38e3
+a05x-frage-3.mp3 · Der Termin ist morgens um halb neun. · SHA256 939a49728e337f845062568a5da000bb5169c7756284bbbdc5383db26630bf75
+a05x-frage-4.mp3 · Die Abholung ist um vierzehn Uhr. · SHA256 399fe5ddd5cf86041fba17e34dd605f0de16c809dfe33eaeaef6fda3cc8208ee
+a05x-frage-5.mp3 · Das kostet einen Euro und fünf Cent. · SHA256 907224569829dfbfc3938e5da843128fb8a7fa39009fe46243eba38f9cc0b57d
+a05x-frage-6.mp3 · Das kostet vier Euro zwanzig. · SHA256 79f76b1e9bb68bd39376812d429202b447ad1a3e47205ee5d05ae7df828d83b2
+a05x-notiz.mp3 · Die Beratung ist um zehn Uhr. Die Mappe kostet zwei Euro und zwanzig Cent. · SHA256 e22ff3cf80961fba95c62d86d1f0df6976d79ca5e36b7540e4c1ba7fdac9515a

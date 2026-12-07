@@ -1,0 +1,90 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-08a-bibliothek.mp3",
+      "sha256": "61d907c59431f7e7a748e08227f02fdadba4a554e76c5ed248559d5f23085727",
+      "roles_and_text": [
+        [
+          "F2",
+          "Passantin",
+          "Entschuldigung, wie komme ich zur Bibliothek?"
+        ],
+        [
+          "M2",
+          "Anwohner",
+          "Gehen Sie zuerst geradeaus bis zur Kreuzung."
+        ],
+        [
+          "F2",
+          "Passantin",
+          "Und dann links oder rechts?"
+        ],
+        [
+          "M2",
+          "Anwohner",
+          "Dann links. Gehen Sie bis zur Bäckerei. Die Bibliothek ist direkt neben der Bäckerei."
+        ],
+        [
+          "F2",
+          "Passantin",
+          "Also geradeaus, an der Kreuzung links und dann neben die Bäckerei. Richtig?"
+        ],
+        [
+          "M2",
+          "Anwohner",
+          "Fast. An der Kreuzung links. Die Bibliothek ist neben der Bäckerei, gleich danach."
+        ]
+      ],
+      "sekunden": 24.561
+    },
+    {
+      "file": "a1-08b-nordpark.mp3",
+      "sha256": "ba609b15a5014162a9813274718cce8b9ba086c83f9a993260b4a2c2c7783e81",
+      "roles_and_text": [
+        [
+          "M2",
+          "Fahrgast",
+          "Entschuldigung, welcher Bus fährt zum Nordpark?"
+        ],
+        [
+          "F2",
+          "Auskunft",
+          "Bus vier. Er fährt um neun Uhr zwanzig von Steig zwei ab."
+        ],
+        [
+          "M2",
+          "Fahrgast",
+          "Muss ich umsteigen?"
+        ],
+        [
+          "F2",
+          "Auskunft",
+          "Nein, Bus vier fährt direkt. Sie kommen um neun Uhr vierzig an."
+        ],
+        [
+          "M2",
+          "Fahrgast",
+          "Gibt es auch einen späteren Bus?"
+        ],
+        [
+          "F2",
+          "Auskunft",
+          "Ja, um neun Uhr fünfzig. Der kommt erst um zehn Uhr zehn an."
+        ],
+        [
+          "M2",
+          "Fahrgast",
+          "Ich muss vor zehn Uhr am Nordpark sein. Dann nehme ich den Bus um neun Uhr zwanzig."
+        ]
+      ],
+      "sekunden": 25.871
+    }
+  ]
+}

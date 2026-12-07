@@ -1,0 +1,112 @@
+{
+  "quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "lizenz": "Apache-2.0 (TTS/G2P); MIT (Vocos); Modellkarte nennt Qwen3-TTS Base als Quelle synthetischer Trainingssprache und CC0 Common Voice für Trainingsschrift. Keine menschliche Aufnahme.",
+  "model_sha256": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "audio": [
+    {
+      "file": "a1-05c-termin.mp3",
+      "sha256": "583a34a084db3ece80bf3f5f6270b0c8bc654b37aaa36964f7e79f8eb5eb607b",
+      "roles_and_text": [
+        [
+          "F2",
+          "Mira",
+          "Guten Tag, hier ist Mira Koch. Wann kann ich die Wohnung besichtigen?"
+        ],
+        [
+          "M2",
+          "Herr Lang",
+          "Am Dienstag um halb fünf. Passt das für Sie?"
+        ],
+        [
+          "F2",
+          "Mira",
+          "Ja. Treffen wir uns vor dem Eingang?"
+        ],
+        [
+          "M2",
+          "Herr Lang",
+          "Bitte warten Sie vor der Bäckerei neben dem Haus. Ich hole Sie dort ab."
+        ],
+        [
+          "F2",
+          "Mira",
+          "Danke. Gibt es einen Aufzug? Und was kostet der Parkplatz?"
+        ],
+        [
+          "M2",
+          "Herr Lang",
+          "Ja, es gibt einen Aufzug. Der Parkplatz kostet fünfzig Euro im Monat extra."
+        ],
+        [
+          "F2",
+          "Mira",
+          "Alles klar. Dienstag um halb fünf vor der Bäckerei. Vielen Dank!"
+        ]
+      ],
+      "sekunden": 30.767
+    },
+    {
+      "file": "a1-05k-tor.mp3",
+      "sha256": "1769d54fd75b7dec7dc3d406819ce34b20e41aef5523530efe70440ef70703ca",
+      "roles_and_text": [
+        [
+          "M2",
+          "Samir",
+          "Guten Tag. Kann ich am Donnerstag die Wohnung besichtigen?"
+        ],
+        [
+          "F2",
+          "Frau Roth",
+          "Donnerstag geht leider nicht. Können Sie am Freitag um Viertel nach drei?"
+        ],
+        [
+          "M2",
+          "Samir",
+          "Ja, gern. Wo treffen wir uns?"
+        ],
+        [
+          "F2",
+          "Frau Roth",
+          "Am Gartentor hinter dem Haus. Bitte nicht am Haupteingang."
+        ],
+        [
+          "M2",
+          "Samir",
+          "Danke. Bis Freitag!"
+        ]
+      ],
+      "sekunden": 17.411
+    },
+    {
+      "file": "a1-05k-kosten.mp3",
+      "sha256": "5fbb7ebe1be31ff960c47f9226f5a79cbab956de46c6dfc616182316d9cc3c61",
+      "roles_and_text": [
+        [
+          "F2",
+          "Nora",
+          "Guten Tag. In der Anzeige steht siebenhundertvierzig Euro Warmmiete. Ist der Stellplatz im Preis?"
+        ],
+        [
+          "M2",
+          "Herr Werner",
+          "Nein, der Stellplatz kostet fünfunddreißig Euro im Monat extra."
+        ],
+        [
+          "F2",
+          "Nora",
+          "Und gibt es im Haus einen Aufzug?"
+        ],
+        [
+          "M2",
+          "Herr Werner",
+          "Nein, es gibt keinen Aufzug. Die Wohnung ist im ersten Stock."
+        ]
+      ],
+      "sekunden": 18.336
+    }
+  ]
+}
