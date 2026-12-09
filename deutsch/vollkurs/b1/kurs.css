@@ -87,3 +87,5 @@ h1,h2,legend,summary { overflow-wrap: anywhere; }
 #a2-formular fieldset { min-width: 0; }
 
 .themenwahl{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.3rem 1rem}.themenwahl a{display:block;padding:.45rem 0}.themenwahl li{border-bottom:1px solid var(--linie)}.weg small{color:#344740}
+
+@media print{details:not([open]){display:none}}

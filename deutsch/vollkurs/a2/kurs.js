@@ -19,11 +19,8 @@ for (const form of document.querySelectorAll('.lerncheck')) {
     ergebnis.textContent = '';
   });
 }
-for (const b of document.querySelectorAll('.druck')) b.addEventListener('click', () => {
-  const papier = [...document.querySelectorAll('details')].filter(el => !el.open);
-  papier.forEach(el => { el.open = true; });
-  try { window.print(); } finally { papier.forEach(el => { el.open = false; }); }
-});
+// Nur vorher geöffnete Zusatztexte werden mitgedruckt.
+for (const b of document.querySelectorAll('.druck')) b.addEventListener('click', () => window.print());
 document.addEventListener('play', e => {
   if (e.target.tagName !== 'AUDIO') return;
   for (const a of document.querySelectorAll('audio')) if (a !== e.target) a.pause();
