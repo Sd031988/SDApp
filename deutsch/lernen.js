@@ -511,8 +511,8 @@
       '<small>Nach B1: Musterprüfungen (Goethe, telc, DTZ) und Prüfungstraining für alle Prüfungsteile.</small><small class="l-lvn">Eigener Bereich · ändert dein Niveau nicht</small></span></button>' +
       '</div>';
   }
-  const mp3Weg = level => level === 'alpha' ? 'vollkurs/alpha-weg.html' : level === 'A1' ? 'vollkurs/a1-weg.html' : '';
-  const mp3Einstieg = () => '<nav class="l-card l-release-nav" aria-label="Kurse und Prüfungen mit MP3"><b>Lernen mit festen Hördateien</b><div class="l-grid"><a class="l-btn" href="vollkurs/alpha-weg.html">Alphabetisierung</a><a class="l-btn" href="vollkurs/a1-weg.html">Deutsch A1</a><a class="l-btn" href="b1-pruefung.html">B1-Übungsprüfungen</a></div></nav>';
+  const mp3Weg = level => level === 'alpha' ? 'vollkurs/alpha-weg.html' : level === 'A1' ? 'vollkurs/a1-weg.html' : level === 'A2' ? 'vollkurs/a2/START.html' : '';
+  const mp3Einstieg = () => '<nav class="l-card l-release-nav" aria-label="Kurse und Prüfungen mit MP3"><b>Lernen mit festen Hördateien</b><div class="l-grid"><a class="l-btn" href="vollkurs/alpha-weg.html">Alphabetisierung</a><a class="l-btn" href="vollkurs/a1-weg.html">Deutsch A1</a><a class="l-btn" href="vollkurs/a2/START.html">Deutsch A2</a><a class="l-btn" href="b1-pruefung.html">B1-Übungsprüfungen</a></div></nav>';
   // Eigener Bereich für die B1-Prüfung (Musterprüfungen und Training), getrennt von den Lernniveaus
   function showB1Pruefung() {
     stopAll(); L.view = 'b1pruef'; topbar();
