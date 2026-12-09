@@ -1,0 +1,246 @@
+[
+  {
+    "id": "a2-01a",
+    "titel": "Öffnungszeiten verstehen und einen Termin vereinbaren"
+  },
+  {
+    "id": "a2-01b",
+    "titel": "Ein Übungsformular richtig ausfüllen"
+  },
+  {
+    "id": "a2-01c",
+    "titel": "Eine Nachricht zu Unterlagen lesen und höflich nachfragen"
+  },
+  {
+    "id": "a2-01-check",
+    "titel": "Änderungen verstehen und selbst reagieren"
+  },
+  {
+    "id": "a2-02a",
+    "titel": "Wohnungsanzeigen vergleichen"
+  },
+  {
+    "id": "a2-02b",
+    "titel": "Am Telefon eine Besichtigung vereinbaren"
+  },
+  {
+    "id": "a2-02c",
+    "titel": "Auf eine geänderte Besichtigung antworten"
+  },
+  {
+    "id": "a2-02-check",
+    "titel": "Eine Anzeige auswählen und eine Besichtigung klären"
+  },
+  {
+    "id": "a2-03a",
+    "titel": "Stellenanzeigen lesen und vergleichen"
+  },
+  {
+    "id": "a2-03b",
+    "titel": "Eine Stelle am Telefon erfragen"
+  },
+  {
+    "id": "a2-03c",
+    "titel": "Eine kurze Bewerbungsnachricht schreiben"
+  },
+  {
+    "id": "a2-03-check",
+    "titel": "Eine Bewerbung vorbereiten und auf eine Rückfrage reagieren"
+  },
+  {
+    "id": "a2-04a",
+    "titel": "In der Arztpraxis einen Termin vereinbaren"
+  },
+  {
+    "id": "a2-04b",
+    "titel": "In der Apotheke nach einer Abholung und Erklärung fragen"
+  },
+  {
+    "id": "a2-04c",
+    "titel": "Einen Praxistermin verschieben und schriftlich bestätigen"
+  },
+  {
+    "id": "a2-04-check",
+    "titel": "Praxishinweise und Abholinformationen im Alltag verstehen"
+  },
+  {
+    "id": "a2-05a",
+    "titel": "Einen Elternbrief verstehen und Rückmeldung geben"
+  },
+  {
+    "id": "a2-05b",
+    "titel": "Eine Elternsprechstunde vereinbaren"
+  },
+  {
+    "id": "a2-05c",
+    "titel": "Eine Änderung bei der Kita-Abholung ankündigen"
+  },
+  {
+    "id": "a2-05-check",
+    "titel": "Mitteilungen aus Schule und Kita in eine Antwort umsetzen"
+  },
+  {
+    "id": "a2-06a",
+    "titel": "Einen Fahrplan lesen und eine Verbindung auswählen"
+  },
+  {
+    "id": "a2-06b",
+    "titel": "Eine Durchsage über Gleiswechsel und Verspätung verstehen"
+  },
+  {
+    "id": "a2-06c",
+    "titel": "Unterwegs eine neue Abholung vereinbaren"
+  },
+  {
+    "id": "a2-06-check",
+    "titel": "Bei einer Reiseänderung selbstständig reagieren"
+  },
+  {
+    "id": "a2-07a",
+    "titel": "Aus einem Freizeitprogramm etwas Passendes auswählen"
+  },
+  {
+    "id": "a2-07b",
+    "titel": "Auf eine Einladung freundlich antworten"
+  },
+  {
+    "id": "a2-07c",
+    "titel": "Bei einem kleinen Fest Beiträge absprechen"
+  },
+  {
+    "id": "a2-07-check",
+    "titel": "Ein Freizeitangebot wählen und verlässlich Rückmeldung geben"
+  },
+  {
+    "id": "a2-08a",
+    "titel": "Preisschilder vergleichen und nach einem passenden Produkt fragen"
+  },
+  {
+    "id": "a2-08b",
+    "titel": "Ein konkretes Problem im Laden beschreiben"
+  },
+  {
+    "id": "a2-08c",
+    "titel": "Eine kurze Nachricht zu einer falschen Lieferung schreiben"
+  },
+  {
+    "id": "a2-08-check",
+    "titel": "Einen Einkauf klären und sachlich reklamieren"
+  },
+  {
+    "id": "a2-09a",
+    "titel": "Ein geeignetes Sportangebot aus einem Kursplan wählen"
+  },
+  {
+    "id": "a2-09b",
+    "titel": "Eine Probestunde organisieren"
+  },
+  {
+    "id": "a2-09c",
+    "titel": "Eine Trainingsänderung verstehen und gemeinsam umplanen"
+  },
+  {
+    "id": "a2-09-check",
+    "titel": "Sportangebote und Änderungen selbstständig klären"
+  },
+  {
+    "id": "a2-10a",
+    "titel": "WLAN und mobile Daten im Alltag unterscheiden"
+  },
+  {
+    "id": "a2-10b",
+    "titel": "Eine Internetstörung konkret schildern"
+  },
+  {
+    "id": "a2-10c",
+    "titel": "Auf eine schriftliche Supportantwort reagieren"
+  },
+  {
+    "id": "a2-10-check",
+    "titel": "Eine digitale Störung einordnen und sinnvoll melden"
+  },
+  {
+    "id": "a2-11a",
+    "titel": "Gutschrift und Abbuchung im Kontoauszug unterscheiden"
+  },
+  {
+    "id": "a2-11b",
+    "titel": "Eine Rechnung lesen: Datum, Frist, Nummer und Betrag"
+  },
+  {
+    "id": "a2-11c",
+    "titel": "Eine Abweichung höflich nachfragen"
+  },
+  {
+    "id": "a2-11-check",
+    "titel": "Eine Rechnung und einen fiktiven Auszug nachvollziehbar klären"
+  },
+  {
+    "id": "a2-12a",
+    "titel": "Lebensstationen in die richtige Reihenfolge bringen"
+  },
+  {
+    "id": "a2-12b",
+    "titel": "Vor und seit beim Erzählen unterscheiden"
+  },
+  {
+    "id": "a2-12c",
+    "titel": "Zwei Lebenswege vergleichen und nach einem Erlebnis fragen"
+  },
+  {
+    "id": "a2-12-check",
+    "titel": "Eine kurze Lebensgeschichte verstehen und weiterfragen"
+  },
+  {
+    "id": "a2-13a",
+    "titel": "Beim ersten Treffen Kontakt aufnehmen"
+  },
+  {
+    "id": "a2-13b",
+    "titel": "Über Interessen sprechen und offen nachfragen"
+  },
+  {
+    "id": "a2-13c",
+    "titel": "Ein zweites Treffen vereinbaren oder freundlich ablehnen"
+  },
+  {
+    "id": "a2-13-check",
+    "titel": "Ein Kennenlerngespräch führen und ein Treffen abmachen"
+  },
+  {
+    "id": "a2-14a",
+    "titel": "Eine Speisekarte lesen und nach Beilage oder Zutat fragen"
+  },
+  {
+    "id": "a2-14b",
+    "titel": "Für zwei Personen bestellen"
+  },
+  {
+    "id": "a2-14c",
+    "titel": "Eine Bestellung klären und getrennt zahlen"
+  },
+  {
+    "id": "a2-14-check",
+    "titel": "Lerncheck: Bestellen und eine Rechnung klären"
+  },
+  {
+    "id": "a2-15a",
+    "titel": "Ein Wochenendprogramm vergleichen"
+  },
+  {
+    "id": "a2-15b",
+    "titel": "Auf eine Planänderung reagieren"
+  },
+  {
+    "id": "a2-15c",
+    "titel": "Ein Wochenende kurz nacherzählen"
+  },
+  {
+    "id": "a2-15-check",
+    "titel": "Lerncheck: Wochenende planen und davon erzählen"
+  },
+  {
+    "id": "a2-abschluss",
+    "titel": "A2-Abschlusscheck: Im Alltag selbstständig handeln"
+  }
+]
