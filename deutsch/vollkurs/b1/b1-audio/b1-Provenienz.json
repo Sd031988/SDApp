@@ -1,0 +1,3148 @@
+{
+  "Quelle": "https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef",
+  "Lizenz": "Apache-2.0 (Stimmgewichte/Code); MIT (Vocos)",
+  "synthetisch": true,
+  "modelle": {
+    "apptor-tiny-tts-de.onnx": "594d7536b0138957167bd2a6c9e1ca0301f726e981cab14296799444abdb5e46",
+    "apptor-g2p-de.onnx": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
+    "apptor-vocos-de.int8.onnx": "417f2413163d666b23a89dd73b1829a34ac316fb524a02cc6a4120660a40e6eb"
+  },
+  "dateien": [
+    {
+      "datei": "b1-01a-auswahl.mp3",
+      "sha256": "97f083a65a40d6f6b2424afd795fa740dec681a47ec23e1e2f8d2ebd9331419d",
+      "rollen": {
+        "Malika": "F2",
+        "Nico": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Malika",
+          "Ich habe zwei Stellen gefunden. Beim Stadtteilservice würde ich Besucher empfangen und Anfragen sortieren. Im Versandbüro würde ich vor allem Bestellungen prüfen und gelegentlich telefonieren."
+        ],
+        [
+          "M2",
+          "Nico",
+          "Du hast doch im Café schon mit vielen Leuten gesprochen. Passt der Empfang deshalb nicht besser?"
+        ],
+        [
+          "F2",
+          "Malika",
+          "Von den Aufgaben her schon. Der Empfang braucht aber dienstags und donnerstags jemanden bis achtzehn Uhr. Donnerstag betreue ich ab sechzehn Uhr ein Kind."
+        ],
+        [
+          "M2",
+          "Nico",
+          "Und im Versandbüro?"
+        ],
+        [
+          "F2",
+          "Malika",
+          "Da fängt man dreimal in der Woche um sieben Uhr an. Das ist früh, aber ich könnte hinfahren. In der Anzeige steht allerdings: Erfahrung mit Tabellen erwünscht."
+        ],
+        [
+          "M2",
+          "Nico",
+          "Erwünscht heißt nicht unbedingt erforderlich. Du hast für den Verein doch die Bestellliste gepflegt."
+        ],
+        [
+          "F2",
+          "Malika",
+          "Stimmt. Ich kann erklären, wie ich Bestellungen sortiert und doppelte Einträge bemerkt habe. Ich will aber vorher fragen, wie oft das Telefon wirklich klingelt."
+        ],
+        [
+          "M2",
+          "Nico",
+          "Gute Frage. Beim Empfang könntest du auch klären, ob der Donnerstag fest ist. Dann vergleichst du nicht nur die Titel, sondern die tatsächlichen Bedingungen."
+        ],
+        [
+          "F2",
+          "Malika",
+          "Ich frage zuerst im Versandbüro nach. Wenn die Arbeit dort nicht passt, rufe ich beim Stadtteilservice an."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-01b-vorgespraech.mp3",
+      "sha256": "23b106f64e98e10e02434194595ff2abaaf9d4ee57dcdb0d776eeb293e9ee134",
+      "rollen": {
+        "Rami": "M2",
+        "Frau König": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Rami",
+          "Guten Tag, ich rufe wegen der Stelle im Veranstaltungsbüro an. Ich habe Ihre Anzeige gelesen, und die Aufgaben beim Empfang interessieren mich."
+        ],
+        [
+          "F2",
+          "Frau König",
+          "Gut, dass Sie anrufen. Manchmal kommen mehrere Gruppen gleichzeitig. Können Sie mir kurz sagen, wie Sie in so einer Situation vorgehen würden?"
+        ],
+        [
+          "M2",
+          "Rami",
+          "Im Museum habe ich bei einem Aktionstag Gäste empfangen. Ich habe zuerst kurz erklärt, wo man warten kann, und dann die angemeldeten Gruppen anhand einer Liste aufgerufen."
+        ],
+        [
+          "F2",
+          "Frau König",
+          "Das passt gut. Zur Zeit: Die meisten Schichten enden um sechzehn Uhr. Einmal im Monat brauchen wir Unterstützung bis achtzehn Uhr, üblicherweise donnerstags."
+        ],
+        [
+          "M2",
+          "Rami",
+          "Donnerstags kann ich ab siebzehn Uhr nicht. Wenn ich eine Woche vorher Bescheid weiß, könnte ich jedoch an einem anderen Wochentag länger bleiben."
+        ],
+        [
+          "F2",
+          "Frau König",
+          "Ich kann noch nicht versprechen, dass wir die späte Schicht verschieben können. Lassen Sie uns das beim Gespräch klären. Passt Dienstag um zehn?"
+        ],
+        [
+          "M2",
+          "Rami",
+          "Dienstag um zehn passt. Soll ich eine Arbeitsprobe mitbringen?"
+        ],
+        [
+          "F2",
+          "Frau König",
+          "Ein Lebenslauf reicht erst mal. Melden Sie sich bitte vorne an der Information."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-01c-beispiel.mp3",
+      "sha256": "a050bf187ade7e261f09fee20e08a1acc3a9d02a86cb2591e0be21a0733df7c6",
+      "rollen": {
+        "Nora": "F2",
+        "Ben": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Nora",
+          "Für meine Bewerbung als Lagerassistenz habe ich geschrieben: Ich bin zuverlässig und kann gut im Team arbeiten."
+        ],
+        [
+          "M2",
+          "Ben",
+          "Das klingt freundlich, aber ich weiß danach nicht, was du tatsächlich gemacht hast. Fällt dir eine Situation mit Bestellungen ein?"
+        ],
+        [
+          "F2",
+          "Nora",
+          "Beim Vereinsfest fehlten auf der Packliste mehrere Größen. Ich habe bei der Ausgabe nachgefragt und die Liste mit zwei Helfern abgeglichen."
+        ],
+        [
+          "M2",
+          "Ben",
+          "Was kam dabei heraus?"
+        ],
+        [
+          "F2",
+          "Nora",
+          "Wir konnten noch vor der Abholung sagen, welche Kartons fertig waren und bei welchen etwas fehlte."
+        ],
+        [
+          "M2",
+          "Ben",
+          "Dann schreib das. Du musst nicht behaupten, dass alle Kartons am Ende vollständig waren."
+        ],
+        [
+          "F2",
+          "Nora",
+          "Für eine Stelle am Empfang würde ich ein anderes Beispiel nehmen: Als der Raum wechselte, habe ich den Wartenden die neue Tür gezeigt."
+        ],
+        [
+          "M2",
+          "Ben",
+          "Gut. Beim Lager geht es im ersten Beispiel ums Prüfen. Am Empfang zeigt das zweite, dass du Informationen verständlich weitergibst."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-01k-anzeige.mp3",
+      "sha256": "023ccb29646733a53e5a270a53215c1e82daf02c72da13f5b55187312d0fabba",
+      "rollen": {
+        "Bandansage": "F2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Bandansage",
+          "Hier ist das Quartiersbüro Lerchenweg. Wir suchen bis Ende August Unterstützung am Empfang. An zwei Vormittagen in der Woche ordnen Sie Termine zu und leiten Fragen an die zuständige Person weiter."
+        ],
+        [
+          "F2",
+          "Bandansage",
+          "Mittwoch ist fest eingeplant. Den zweiten Vormittag können wir gemeinsam auswählen. Verwaltungserfahrung ist nicht nötig. Bitte schicken Sie bis Montag eine kurze Nachricht mit einem Beispiel dafür, wie Sie Besucherinnen und Besuchern weitergeholfen haben."
+        ],
+        [
+          "F2",
+          "Bandansage",
+          "Originale von Zeugnissen brauchen wir für die erste Anfrage nicht. Wer zum Gespräch eingeladen wird, erhält am Mittwoch einen Rückruf."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-01k-rueckfrage.mp3",
+      "sha256": "45d06b16846e8242a86f1e5ef90da593a20085c246a8c7d8c0e7e4678db0870b",
+      "rollen": {
+        "David": "M2",
+        "Frau Yilmaz": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "David",
+          "Für Mittwochvormittag habe ich Zeit, aber dienstags kann ich erst ab zwölf. Muss der zweite Vormittag Dienstag sein?"
+        ],
+        [
+          "F2",
+          "Frau Yilmaz",
+          "Nein. Möglich wäre Freitag von neun bis zwölf. Ob der Freitag dauerhaft frei bleibt, entscheidet das Team nächste Woche."
+        ],
+        [
+          "M2",
+          "David",
+          "Freitag passt grundsätzlich. Beim Schulfest habe ich Besucher zur Ausgabe geschickt, nachdem der Eingang kurzfristig verlegt wurde. Reicht das als Beispiel?"
+        ],
+        [
+          "F2",
+          "Frau Yilmaz",
+          "Ja. Beschreiben Sie in Ihrer Nachricht kurz, woran die Gäste den neuen Eingang erkennen konnten. Dann sieht das Team, wie Sie vorgegangen sind."
+        ],
+        [
+          "M2",
+          "David",
+          "Also Bewerbung bis Montag, Mittwoch ist fest, Freitag ist möglich, aber noch nicht bestätigt."
+        ],
+        [
+          "F2",
+          "Frau Yilmaz",
+          "Genau. Ein möglicher Rückruf am Mittwoch ist noch keine Zusage für die Stelle."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-02a-werkstatt.mp3",
+      "sha256": "d9dbb97d16a4c6e4f94cb9269f869374f21137d5b0f0cf205292b2ffefaec045",
+      "rollen": {
+        "Selin": "F2",
+        "Malte": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Selin",
+          "Die Einführung in der Stadtteilwerkstatt fängt um sechs an. Muss ich eine Viertelstunde früher da sein? Das steht auf dem Aushang."
+        ],
+        [
+          "M2",
+          "Malte",
+          "Es wird empfohlen, etwas früher zu kommen. Wenn du pünktlich um sechs da bist, kannst du teilnehmen. Später geht es nicht, weil wir dann schon im Werkraum sind."
+        ],
+        [
+          "F2",
+          "Selin",
+          "Gut. Ich wollte danach direkt die Geräte ausleihen. Brauche ich dafür schon den Werkstattpass?"
+        ],
+        [
+          "M2",
+          "Malte",
+          "Für die Einführung nicht. Bevor du Geräte selbstständig ausleihst, muss aber eine betreuende Person deine Teilnahme im Pass bestätigen."
+        ],
+        [
+          "F2",
+          "Selin",
+          "Und das Material für mein erstes Projekt? Soll ich das gleich mitbringen?"
+        ],
+        [
+          "M2",
+          "Malte",
+          "Bringen darfst du es. Für den ersten Abend reicht aber eine Skizze. Ob dein Material an der Maschine geeignet ist, klärst du mit der Betreuung."
+        ],
+        [
+          "F2",
+          "Selin",
+          "Also komme ich um sechs zur Einführung und nehme nur die Skizze mit. Den Pass lasse ich danach abzeichnen, bevor ich etwas ausleihe."
+        ],
+        [
+          "M2",
+          "Malte",
+          "Genau. Falls du später kommst, schreib uns bitte. Dann suchen wir einen anderen Termin; verspätet in die Einführung einzusteigen geht nicht."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-02b-tausch.mp3",
+      "sha256": "a9eff29056bb9353dc42ddb959740b4761796473ffd9190cadea6b4f10e4bb38",
+      "rollen": {
+        "Tarek": "M2",
+        "Vera": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Tarek",
+          "Hallo Vera, ich wollte fragen, ob wir unseren Dienst im Infopunkt tauschen können. Ich stehe für Samstag von zehn bis eins im Plan. Bei mir hat sich ein privater Termin verschoben."
+        ],
+        [
+          "F2",
+          "Vera",
+          "Samstag könnte ich ab elf. Ich habe dafür am Sonntag von zehn bis eins Dienst. Den könntest du übernehmen, oder?"
+        ],
+        [
+          "M2",
+          "Tarek",
+          "Ja, Sonntag passt. Aber dann wäre Samstag zwischen zehn und elf niemand am Infopunkt."
+        ],
+        [
+          "F2",
+          "Vera",
+          "Stimmt. Vielleicht kann Lena die erste Stunde übernehmen. Sie ist sowieso im Haus, aber wir sollten sie fragen und nicht einfach eintragen."
+        ],
+        [
+          "M2",
+          "Tarek",
+          "Ich frage Lena nur für diese Stunde. Wenn sie zusagt, schreiben wir Jana den ganzen Vorschlag. Erst wenn Jana den Plan aktualisiert, gilt die Änderung."
+        ],
+        [
+          "F2",
+          "Vera",
+          "Gut. Sag mir bitte bis morgen Mittag Bescheid. Wenn Lena nicht kann und niemand anderes einspringt, bleibt der alte Plan."
+        ],
+        [
+          "M2",
+          "Tarek",
+          "Alles klar. Für Sonntag halte ich mir die Zeit frei, aber bis zur Bestätigung gehe ich vom bisherigen Plan aus."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-02c-schluessel.mp3",
+      "sha256": "a4f2b6b9076d9efa0ff1457a9610b99d1403d317dd482a39dc17de2fc8eac0a2",
+      "rollen": {
+        "Ivo": "M2",
+        "Aylin": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Ivo",
+          "Laut dem Aushang soll ich den Schlüssel heute nach dem Treffen in den grauen Kasten werfen. Auf dem Zettel daneben steht aber etwas von einer persönlichen Übergabe."
+        ],
+        [
+          "F2",
+          "Aylin",
+          "Die Übergabe gilt seit Montag. Der Kasten klemmt. Heute kannst du den Schlüssel bis zwanzig Uhr an der Information abgeben."
+        ],
+        [
+          "M2",
+          "Ivo",
+          "Unser Treffen endet erst um halb neun. Die Gruppe vor uns hat den Schlüssel wohl gestern einfach bei sich behalten."
+        ],
+        [
+          "F2",
+          "Aylin",
+          "Ich weiß nicht, was gestern vereinbart war. Für heute kann die Abendaufsicht den Schlüssel übernehmen. Ich frage, ob sie am Haupteingang oder im Hof ist."
+        ],
+        [
+          "M2",
+          "Ivo",
+          "Dann warte ich mit meiner Nachricht an die Gruppe, bis du den Ort bestätigt hast. Soll ich der Aufsicht auch etwas sagen?"
+        ],
+        [
+          "F2",
+          "Aylin",
+          "Ja, sag bitte, dass ihr in Raum vier wart. Lass dir die Abgabe auf dem Rückgabezettel kurz bestätigen."
+        ],
+        [
+          "M2",
+          "Ivo",
+          "Gut. Die Aufsicht übernimmt den Schlüssel nach halb neun, den Ort fragst du noch nach. In den Kasten werfe ich ihn nicht."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-02k-buehne.mp3",
+      "sha256": "e09b0fc956645e01c6e02e191c041a0cd0b95b181fb3d8c447e3234871768e4f",
+      "rollen": {
+        "Ansage": "M2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Ansage",
+          "Eine kurze Änderung für alle Helferinnen und Helfer beim Sommerabend. Die Einweisung für den Bühnenaufbau findet nicht im Saal statt, sondern im Mehrzweckraum neben dem Hof. Beginn bleibt um siebzehn Uhr."
+        ],
+        [
+          "M2",
+          "Ansage",
+          "Wenn Sie beim Aufbau helfen, müssen Sie bei Beginn der Einweisung dabei sein. Für den Getränkestand gilt das nicht. Wer zum ersten Mal im Haus ist, sollte zehn Minuten früher kommen. Wenden Sie sich bei Fragen zur Einteilung bitte an den Infotisch."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-02k-anruf.mp3",
+      "sha256": "2036b62efc7394706164f24b2e0b96574a69b541087a33388599820578890bcd",
+      "rollen": {
+        "Dana": "F2",
+        "Emre": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Dana",
+          "Ich sollte beim Bühnenaufbau helfen, komme aber erst um Viertel nach fünf. Kann ich dann noch einsteigen?"
+        ],
+        [
+          "M2",
+          "Emre",
+          "Für die Bühne nein, die Einweisung ist Voraussetzung. Am Getränkestand brauchen wir vielleicht ab halb sechs Hilfe. Ob dort noch jemand fehlt, erfahre ich in einer halben Stunde."
+        ],
+        [
+          "F2",
+          "Dana",
+          "Ich könnte ab halb sechs dort sein. Wo soll ich mich melden, falls es klappt?"
+        ],
+        [
+          "M2",
+          "Emre",
+          "Am Infotisch. Warte erst auf meine Nachricht. Wenn der Getränkestand schon besetzt ist, ändert sich dein Auftrag nicht automatisch."
+        ],
+        [
+          "F2",
+          "Dana",
+          "Verstanden. Ich komme nicht nachträglich auf die Bühne. Du meldest dich, sobald klar ist, ob der Stand Unterstützung braucht."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-03a-druckauftrag.mp3",
+      "sha256": "22a6eb513393b1fcc9ae36324d8c2f4b84d66d44802eb8d3d52237a4820ac04a",
+      "rollen": {
+        "Mina": "F2",
+        "Nils": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Mina",
+          "Guten Tag, es geht um den Druckauftrag für unser Lesefest. In der Bestätigung stehen vierzig gefaltete Programme. Im Paket waren vierzig ungefaltete Blätter."
+        ],
+        [
+          "M2",
+          "Nils",
+          "Haben Sie die Auftragsnummer? Dann kann ich prüfen, welche Fassung wir hier vorliegen haben."
+        ],
+        [
+          "F2",
+          "Mina",
+          "Ja, die Nummer steht oben auf der Bestätigung. Wir brauchen die Hefte morgen um halb zehn. Eine neue Postsendung wäre zu spät."
+        ],
+        [
+          "M2",
+          "Nils",
+          "Wir können die vierzig Blätter bis morgen um elf Uhr falten. Heute schaffen wir nur zwanzig, die Sie ab siebzehn Uhr abholen könnten."
+        ],
+        [
+          "F2",
+          "Mina",
+          "Zwanzig würden für den Anfang reichen, wenn ich die restlichen erst in der Mittagspause hole. Können Sie mir sagen, ob ich die Blätter dafür heute mitbringen muss?"
+        ],
+        [
+          "M2",
+          "Nils",
+          "Ja, bringen Sie das Paket bitte bis fünfzehn Uhr vorbei. Ich schicke Ihnen gleich schriftlich, welche Menge heute und welche morgen bereitliegt."
+        ],
+        [
+          "F2",
+          "Mina",
+          "Danke. Ich bringe das Paket bis drei und warte auf Ihre Nachricht, bevor ich die Abholung für das Fest fest einplane."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-03b-proberaum.mp3",
+      "sha256": "8d29b930ed00758393aff6e873e44afa20a7a552dafee150a65b7be31f63fe5a",
+      "rollen": {
+        "Karim": "M2",
+        "Leonie": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Karim",
+          "Leonie, gestern war euer Chor nach achtzehn Uhr noch im Proberaum. Wir hatten um achtzehn Uhr angefangen, den Flur mit unseren Instrumenten vollzustellen. Das war für beide Gruppen unangenehm."
+        ],
+        [
+          "F2",
+          "Leonie",
+          "Das stimmt. Ich dachte, wir dürften bis Viertel nach sechs bleiben. Im alten Plan war zwischen unseren Proben ein Puffer."
+        ],
+        [
+          "M2",
+          "Karim",
+          "Der neue Plan beginnt für uns um sechs. Ich brauche nicht den ganzen Raum sofort, aber ich muss die Instrumente gleich abstellen können."
+        ],
+        [
+          "F2",
+          "Leonie",
+          "Dann könnten wir um fünf vor sechs aufhören und im Raum zusammenpacken. Falls wir einmal länger brauchen, sage ich dir spätestens um halb sechs Bescheid."
+        ],
+        [
+          "M2",
+          "Karim",
+          "Das hilft. Wenn es wegen eines Auftritts eng wird, könnten wir als Ausnahme einen Nebenraum zum Auspacken nutzen. Den müssen wir aber zuerst reservieren."
+        ],
+        [
+          "F2",
+          "Leonie",
+          "Also regulär fünf vor sechs Schluss. Bei einer Ausnahme informieren wir uns vorher und klären den Nebenraum. Probieren wir das zwei Wochen aus?"
+        ],
+        [
+          "M2",
+          "Karim",
+          "Ja. Danach schauen wir kurz, ob der Wechsel funktioniert. Für gestern müssen wir keinen Schuldigen suchen."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-03c-fahrdienst.mp3",
+      "sha256": "630c33306ec08f708a882291fbd736168aaac910d718942e4e46ec1daf3846c8",
+      "rollen": {
+        "Hanna": "F2",
+        "Farid": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Hanna",
+          "Hier ist das Besuchsteam vom Stadtteilhaus. Sie hatten gemeldet, dass der Kleinbus am Dienstag am falschen Eingang gehalten hat. In unserer Nachricht stand tatsächlich der Haupteingang. Es tut mir leid, dass Sie dort umsonst gewartet haben."
+        ],
+        [
+          "M2",
+          "Farid",
+          "Danke. Ich kann nicht schnell zum Hintereingang wechseln. Für mich ist wichtig, dass ich nicht wieder zwischen zwei Stellen suchen muss."
+        ],
+        [
+          "F2",
+          "Hanna",
+          "Beim nächsten Termin am Freitag können wir Sie um Viertel vor zehn am Haupteingang abholen. Wenn der Fahrer dort nicht halten kann, ruft er Sie vorher an und wartet am vereinbarten Ersatztreffpunkt."
+        ],
+        [
+          "M2",
+          "Farid",
+          "Ein Anruf ist gut. Ich habe allerdings vormittags nicht immer Empfang. Können Sie mir den Ersatztreffpunkt schon am Donnerstag aufschreiben?"
+        ],
+        [
+          "F2",
+          "Hanna",
+          "Das kann ich zusagen. Ich frage den Fahrer, ob die überdachte Bank vor dem Eingang geeignet ist. Bis Donnerstag um sechzehn Uhr schicke ich Ihnen die Bestätigung."
+        ],
+        [
+          "M2",
+          "Farid",
+          "Dann plane ich Freitag am Haupteingang ein. Die Bank nehme ich erst als Ersatz, wenn Sie sie bestätigen."
+        ],
+        [
+          "F2",
+          "Hanna",
+          "So machen wir es. Ich nehme auch auf, dass Sie nicht zwischen zwei Eingängen hin und her laufen sollen."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-03k-meldung.mp3",
+      "sha256": "10d04b3f48a30e94d11d4dba8d4a001a155b4a4d7eb263b914cacabd0f0bc3a6",
+      "rollen": {
+        "Elias": "M2",
+        "Alina": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Elias",
+          "Guten Tag, hier ist Elias vom Spieleabend. Für Samstag sollten wir ein Set mit zwölf Spielkarten und sechs Figuren abholen. Die Kartenzahl stimmt, aber es sind nur vier Figuren da."
+        ],
+        [
+          "F2",
+          "Alina",
+          "Brauchen Sie die fehlenden Figuren schon zum Beginn? Heute haben wir keine passenden mehr hier."
+        ],
+        [
+          "M2",
+          "Elias",
+          "Zum Beginn reichen vier für eine Gruppe. Ab neunzehn Uhr kommen aber zwei weitere Personen. Wir können das Spiel für die zweite Runde ändern, wenn wir vorher wissen, was verfügbar ist."
+        ],
+        [
+          "F2",
+          "Alina",
+          "Ich frage im Nachbarhaus nach. Bis sechzehn Uhr weiß ich, ob wir zwei passende Figuren leihen können. Eine Abholung wäre dann frühestens um achtzehn Uhr möglich."
+        ],
+        [
+          "M2",
+          "Elias",
+          "Gut. Wenn das nicht klappt, melden Sie sich bitte trotzdem. Dann drucke ich die Anleitung für das andere Spiel."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-03k-rueckruf.mp3",
+      "sha256": "6093619e0a955aad3f122ec8f96b6bc2c62e9b56c17315f94c5dd185bac6ebd4",
+      "rollen": {
+        "Nachricht von Alina": "F2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Nachricht von Alina",
+          "Hallo Elias, kurzes Update. Das Nachbarhaus hat zwei Figuren, aber sie sind kleiner als die aus unserem Set. Beide dürfen Sie ab achtzehn Uhr am Empfang abholen. Ich kann nicht prüfen, ob sie für Ihre zweite Runde passen. Wenn Sie lieber wechseln, kann ich Ihnen die Anleitung für das andere Spiel schon jetzt schicken. Antworten Sie bitte kurz bis siebzehn Uhr, damit ich weiß, was ich bereitlegen soll."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-04a-lerntreff.mp3",
+      "sha256": "a4d5eb865a43bf2795d86f7018083fb4feeeba97339b3551f6988776c4f2e6c3",
+      "rollen": {
+        "Rosa": "F2",
+        "Dennis": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Rosa",
+          "Beim Lerntreff haben elf Personen auf unsere Frage nach der besten Uhrzeit geantwortet. Sieben haben Samstagvormittag angekreuzt, vier Mittwochabend."
+        ],
+        [
+          "M2",
+          "Dennis",
+          "Dann ist Samstag wohl die bessere Wahl. Aber hatten alle, die sonst kommen, die Möglichkeit zu antworten?"
+        ],
+        [
+          "F2",
+          "Rosa",
+          "Die Liste lag nur beim letzten Treffen aus. Die Personen, die an dem Abend fehlten, haben wir noch nicht gefragt."
+        ],
+        [
+          "M2",
+          "Dennis",
+          "Dann würde ich nicht sagen, dass die ganze Gruppe Samstag vorzieht. Für Samstag spricht trotzdem, dass der Raum frei ist und wir nicht um acht schließen müssen."
+        ],
+        [
+          "F2",
+          "Rosa",
+          "Mittwoch hätte auch einen Vorteil: Einige kommen direkt nach der Arbeit vorbei. Am Samstag betreuen zwei Teilnehmende oft ihre Kinder."
+        ],
+        [
+          "M2",
+          "Dennis",
+          "Wie wäre es, wenn wir für vier Wochen zwei Samstage testen und eine Nachricht an alle schicken, die zuletzt nicht da waren?"
+        ],
+        [
+          "F2",
+          "Rosa",
+          "Damit bin ich einverstanden. Danach vergleichen wir, wer die Termine nutzen konnte, und entscheiden erst dann über den Dauertermin."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-04b-zeiten.mp3",
+      "sha256": "398a08f1c2d45b2f676d514fe774c8e40c2a99c031182a6ef1763cef924c01af",
+      "rollen": {
+        "Jan": "M2",
+        "Melek": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Jan",
+          "Ich schlage vor, dass die kleine Bibliothek freitags eine Stunde länger öffnet. Wer erst um fünf von der Arbeit kommt, könnte dann noch Bücher abholen."
+        ],
+        [
+          "F2",
+          "Melek",
+          "Das verstehe ich. Wir haben aber für die Öffnung nach sechs normalerweise nur eine Person. Allein möchten wir Abholung und Beratung nicht gleichzeitig anbieten."
+        ],
+        [
+          "M2",
+          "Jan",
+          "Müsste denn der ganze Service länger laufen? Vielleicht reicht es, wenn man zwischen sechs und sieben nur vorbestellte Bücher abholt."
+        ],
+        [
+          "F2",
+          "Melek",
+          "Das könnte gehen, wenn diese Abholungen bis Freitagmittag vorbereitet sind. Wer eine längere Beratung braucht, müsste vorher kommen."
+        ],
+        [
+          "M2",
+          "Jan",
+          "Damit würden wir nicht alle Probleme lösen. Dafür könnten Leute ihre Bestellung auch dann abholen, wenn sie den ganzen Tag arbeiten."
+        ],
+        [
+          "F2",
+          "Melek",
+          "Gut, aber zuerst nur an zwei Freitagen. Wir notieren, wie viele Abholungen es gibt und ob uns am Abend Aufgaben liegen bleiben."
+        ],
+        [
+          "M2",
+          "Jan",
+          "Einverstanden. Bei wenig Nutzung suchen wir eine andere Lösung, etwa ein zusätzliches Abholfenster am Samstag."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-04c-garten.mp3",
+      "sha256": "423832d305cf4864f814ea2bf012bbd4d7e275db5baec8b40ce930f221eb4db4",
+      "rollen": {
+        "Alma": "F2",
+        "Nuri": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Alma",
+          "Für den Gemeinschaftsgarten wünsche ich mir am Sonntag zwei Stunden, in denen Gäste einfach vorbeikommen können. Viele wissen bisher gar nicht, dass man mitmachen darf."
+        ],
+        [
+          "M2",
+          "Nuri",
+          "Ich bin für mehr Besucher, aber zwei Stunden Betreuung sind für mich schwer. Ich könnte bis halb zwölf bleiben. Danach bin ich schon verabredet."
+        ],
+        [
+          "F2",
+          "Alma",
+          "Wenn wir um elf anfangen, kannst du die erste halbe Stunde übernehmen. Ich bleibe bis zwölf. Für die Zeit danach haben wir niemanden."
+        ],
+        [
+          "M2",
+          "Nuri",
+          "Dann lieber erst eine Stunde ausprobieren. Was machen wir mit Leuten, die erst nach zwölf können?"
+        ],
+        [
+          "F2",
+          "Alma",
+          "Wir können ihre Fragen auf einer Karte sammeln. Außerdem schauen wir, ob im nächsten Monat ein späterer Termin möglich ist. Den würde ich heute noch nicht ankündigen."
+        ],
+        [
+          "M2",
+          "Nuri",
+          "Gut. Wir testen Sonntag von elf bis zwölf. Du fragst den Gartenverein, ob das Tor in der Stunde offen bleiben kann. Danach halten wir fest, wie viele Menschen gekommen sind und ob die Betreuung ausgereicht hat."
+        ],
+        [
+          "F2",
+          "Alma",
+          "Ja, sobald das Tor geklärt ist, schreibe ich die Uhrzeit auf den Aushang. Danach melden wir gemeinsam zurück, was funktioniert hat."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-04k-sport.mp3",
+      "sha256": "2f640a17519064473cc7c4acfc1a3d8a98b91bae5c36aded8eda78444857ee81",
+      "rollen": {
+        "Sofia": "F2",
+        "Anton": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Sofia",
+          "Wir brauchen eine Lösung für die kleine Sporthalle. Samstags würden viele Jugendliche gern länger spielen, aber die Gruppe für ruhige Bewegung braucht die Halle ab vierzehn Uhr."
+        ],
+        [
+          "M2",
+          "Anton",
+          "Dann könnte die Jugendgruppe vielleicht schon um elf statt um zwölf beginnen. Dafür brauchen wir aber eine Person mit Schlüssel, die vor elf aufschließen kann."
+        ],
+        [
+          "F2",
+          "Sofia",
+          "Das können wir an zwei Samstagen testen, sobald jemand die Schlüsselübergabe bestätigt. Vor vierzehn Uhr sollen die Bälle weggeräumt sein. Die zweite Gruppe startet zur gewohnten Zeit."
+        ],
+        [
+          "M2",
+          "Anton",
+          "Wenn elf Uhr für viele zu früh ist, prüfen wir einen Zusatztermin am Freitag, statt den Samstag umzubauen."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-04k-nachricht.mp3",
+      "sha256": "3d8c643592d2dfdafb06ce753feb12e5f5bd26d0b5a64ee91faea35dd777f941",
+      "rollen": {
+        "Sofia": "F2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Sofia",
+          "Hier die Rückmeldung zum Test. Am ersten Samstag kam jemand mit Schlüssel; am zweiten erst um halb zwölf. Beide Male war die Halle zu Beginn der zweiten Gruppe frei. Beim ersten Termin waren acht Jugendliche schon um elf da. Beim zweiten waren es nur drei, weil einige vorher nicht sicher wussten, ob aufgeschlossen wird. Wir wissen noch nicht, ob die Uhrzeit ein Problem ist. Für das nächste Mal würde ich zuerst einen verlässlichen Schlüsselplan vorschlagen."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-05a-nachbarschaft.mp3",
+      "sha256": "5cb2eb91830d0ce4d459160b0f2ff0ca790ab22460ed70d9e0ec142938ecb7f6",
+      "rollen": {
+        "Ilyas": "M2",
+        "Marit": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Ilyas",
+          "Ich bin gerade in die Lindenstraße gezogen. Auf dem Zettel im Eingang steht, dass man Änderungen im Hauschat erfährt. Ich möchte aber meine private Nummer nicht gleich in die Gruppe geben."
+        ],
+        [
+          "F2",
+          "Marit",
+          "Das ist kein Problem. Die Zeiten für gemeinsame Aktionen stehen auch an der Pinnwand. Im Chat erinnern viele nur noch mal daran und verteilen kleine Aufgaben."
+        ],
+        [
+          "M2",
+          "Ilyas",
+          "Ich habe einen Aushang zur Hofaktion gesehen. Ich könnte samstags ab elf beim Aufräumen helfen, aber morgens um neun schaffe ich es nicht."
+        ],
+        [
+          "F2",
+          "Marit",
+          "Der Aufbau beginnt um neun. Beim Aufräumen ab elf wäre deine Hilfe genauso nützlich. Am besten melden wir dich dafür bei Britta an, damit sie Werkzeug einplanen kann."
+        ],
+        [
+          "M2",
+          "Ilyas",
+          "Kann ich Britta im Hof kurz ansprechen, ohne mich im Chat anzumelden?"
+        ],
+        [
+          "F2",
+          "Marit",
+          "Ja. Sie ist am Donnerstag um sechs am Gartentor. Falls du nicht kommst, kannst du bis Freitag eine Notiz in den Briefkasten vom Hausverein werfen."
+        ],
+        [
+          "M2",
+          "Ilyas",
+          "Dann spreche ich sie Donnerstag an. Vielleicht sage ich auch, dass auf dem Aushang die Anmeldung ohne Chat noch fehlt."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-05b-einstieg.mp3",
+      "sha256": "b61d0a33b33dbd4b37d0f70349f19893c275dbcaa1996aaabe04a8f207b09cd9",
+      "rollen": {
+        "Derya": "F2",
+        "Timo": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Derya",
+          "Ich würde gern im Nachbarschaftshaus mithelfen. Ich arbeite aber in wechselnden Schichten und weiß erst eine Woche vorher, wann ich Zeit habe."
+        ],
+        [
+          "M2",
+          "Timo",
+          "Beim Mittagstisch brauchen wir dieselbe Person donnerstags für vier Termine. Beim Büchertausch suchen wir dagegen Hilfe für einzelne Samstage."
+        ],
+        [
+          "F2",
+          "Derya",
+          "Der Büchertausch klingt gut. Muss ich dort sofort Fragen zu allen Büchern beantworten?"
+        ],
+        [
+          "M2",
+          "Timo",
+          "Nein. Beim ersten Mal kannst du am Sortiertisch beginnen. Eine erfahrene Person zeigt dir die Kennzeichnungen. Wenn du später am Empfang helfen möchtest, kannst du das getrennt ausprobieren."
+        ],
+        [
+          "F2",
+          "Derya",
+          "Ich kann übernächsten Samstag von zehn bis zwölf. Ob ich danach wiederkomme, möchte ich nach dem ersten Einsatz entscheiden."
+        ],
+        [
+          "M2",
+          "Timo",
+          "Das ist in Ordnung. Ich prüfe bis Dienstag, ob der Tisch in diesem Zeitfenster noch Hilfe braucht. Erst wenn ich dir Bescheid sage, steht der Termin."
+        ],
+        [
+          "F2",
+          "Derya",
+          "Dann halte ich die zwei Stunden vorläufig frei. Falls der Tisch besetzt ist, frag mich bitte, bevor du mich für eine andere Aufgabe einteilst."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-05c-gespraech.mp3",
+      "sha256": "92235043113f3f062b9a7185af7d3d723ad672f0e171bdfc8d5cfef1acf96d5b",
+      "rollen": {
+        "Nea": "F2",
+        "Hakan": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Nea",
+          "Ich würde zum Nachbarschaftsgespräch kommen. Beim letzten Mal lief im selben Raum aber Musik und ich konnte nicht verstehen, worüber gesprochen wurde."
+        ],
+        [
+          "M2",
+          "Hakan",
+          "Danke für den Hinweis. Wir könnten die Gesprächsrunde in den kleinen Raum legen. Dort gibt es Platz für zwölf Personen. Im großen Saal wäre mehr Platz, aber das Café bleibt dort geöffnet."
+        ],
+        [
+          "F2",
+          "Nea",
+          "Der kleine Raum klingt besser. Wenn mehr als zwölf kommen, wäre für mich eine zweite kurze Runde sinnvoller als ein Wechsel zurück in den Saal."
+        ],
+        [
+          "M2",
+          "Hakan",
+          "Das können wir prüfen. Termin und Zugang stehen auf dem Aushang. Wer nicht kommen kann, kann vorher eine Frage auf Papier abgeben."
+        ],
+        [
+          "F2",
+          "Nea",
+          "Und erfahren die Leute später, was besprochen wurde? Ein Ergebniszettel wäre hilfreich. Namen brauche ich dabei nicht."
+        ],
+        [
+          "M2",
+          "Hakan",
+          "Ja, wir hängen die Entscheidungen und offenen Fragen danach aus. Ob es eine zweite Runde gibt, klären wir mit der Betreuung bis Donnerstag."
+        ],
+        [
+          "F2",
+          "Nea",
+          "Dann sage ich meiner Nachbarin, dass der ruhige Raum geplant ist. Die zweite Runde erwähne ich erst, wenn sie bestätigt ist."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-05k-einladung.mp3",
+      "sha256": "5f0741e29317829003efb4129fc81875ff28ae3109981a3d9599f6ce887a64e3",
+      "rollen": {
+        "Ansage": "M2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Ansage",
+          "Am Samstag findet im Haus am Bach ein offener Treff zum Teilen und Reparieren statt. Wer nur zuschauen möchte, ist ebenfalls willkommen. Von zehn bis zwölf gibt es einen ruhigen Beratungstisch im Erdgeschoss. Hier sprechen wir einzeln über Dinge, die vielleicht noch repariert werden können. An der Werkbank ab zehn Uhr ist es lauter. Wer später kommt, kann um halb eins eine kurze Einführung besuchen. Für Fragen oder Hinweise zur Teilnahme erreichen Sie uns telefonisch oder persönlich am Empfang."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-05k-rueckfrage.mp3",
+      "sha256": "001f6abd4d1e6cae6ba7adbb07c4c8da4b88b10e11b6ec2c5bfeeef4f554c6c5",
+      "rollen": {
+        "Eleni": "F2",
+        "Paul": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Eleni",
+          "Meine Schwester möchte erst zuschauen und kommt um Viertel nach zwölf. Kann sie noch an den ruhigen Tisch?"
+        ],
+        [
+          "M2",
+          "Paul",
+          "Der Beratungstisch endet um zwölf. Nach der Einführung um halb eins könnte eine Person ihr die wichtigsten Punkte schriftlich geben. Ob jemand dafür frei ist, muss ich erst klären."
+        ],
+        [
+          "F2",
+          "Eleni",
+          "Dann melden wir uns um Viertel nach zwölf am Empfang. Können Sie uns vorher sagen, ob die schriftlichen Hinweise möglich sind?"
+        ],
+        [
+          "M2",
+          "Paul",
+          "Ja, ich melde mich bis Freitag um fünfzehn Uhr. Die Einführung kann sie unabhängig davon besuchen. Sie muss kein Gerät mitbringen."
+        ],
+        [
+          "F2",
+          "Eleni",
+          "Danke. Ich sage ihr, dass Zuschauen möglich ist, aber noch nicht, dass die schriftlichen Hinweise fest eingeplant sind."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-06b-versuch.mp3",
+      "sha256": "0f1928412805fd263cede9c7ee2e4b5a4097f07c706e1d09dc337ca917a6864b",
+      "rollen": {
+        "Mira": "F2",
+        "Samir": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Mira",
+          "Für unser Treffen haben wir letzte Woche fünfundzwanzig Becher gebraucht. Heute waren es nur fünfzehn. Ich würde gern sagen, dass die Erinnerung an eigene Tassen geholfen hat."
+        ],
+        [
+          "M2",
+          "Samir",
+          "Möglich. Letzte Woche waren aber auch zwanzig Gäste da, heute nur zehn. Die Zahl der Becher allein sagt noch nicht, ob wir pro Person weniger verbraucht haben."
+        ],
+        [
+          "F2",
+          "Mira",
+          "Stimmt. Außerdem haben wir letzte Woche die Ersatzbecher nicht getrennt gezählt. Heute lag eine neue Packung am Tisch und wir haben die übrigen gezählt."
+        ],
+        [
+          "M2",
+          "Samir",
+          "Wir könnten nächste Woche dieselbe Zählweise verwenden und auch die Gästezahl notieren. Der Hinweis auf eigene Tassen kann bleiben, aber wir stellen zusätzlich Leihbecher bereit."
+        ],
+        [
+          "F2",
+          "Mira",
+          "Das ist mir wichtig. Wer keine Tasse dabeihat, soll trotzdem einen Tee bekommen. Können wir die Leihbecher nach dem Treffen gleich einsammeln?"
+        ],
+        [
+          "M2",
+          "Samir",
+          "Ja, ich stelle eine Rückgabebox hin. Wenn wir nach drei Treffen vergleichbare Zahlen haben, können wir besprechen, ob der Vorschlag etwas gebracht hat."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-06a-wertstoff.mp3",
+      "sha256": "ccd08db0077cd2dab119975b4a3423208b741abe48612bd657927d4ef27417f2",
+      "rollen": {
+        "Ruben": "M2",
+        "Hana": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Ruben",
+          "Am Sammelplatz neben der Schule stehen seit gestern keine Container mehr. Mein Nachbar meinte, dass jetzt alle Wertstoffe nur noch zum Werkhof dürfen."
+        ],
+        [
+          "F2",
+          "Hana",
+          "Auf dem neuen Aushang steht etwas anderes. Nur die Container für Glas ziehen bis Monatsende auf den Parkplatz an der Sporthalle um. Der Papiercontainer an der Bushaltestelle bleibt."
+        ],
+        [
+          "M2",
+          "Ruben",
+          "Und die Kiste zum Tauschen für brauchbare Sachen? Ich habe noch ein sauberes Regalbrett, das jemand gebrauchen könnte."
+        ],
+        [
+          "F2",
+          "Hana",
+          "Die Kiste ist ein getrenntes Angebot im Werkhof, samstags von zehn bis zwölf. Der Platz an der Sporthalle ist dafür nicht gedacht. Ob das Brett in die Kiste passt, klärst du am besten mit dem Team."
+        ],
+        [
+          "M2",
+          "Ruben",
+          "Dann bringe ich das Glas zur Sporthalle. Mit dem Brett warte ich, bis ich weiß, ob es bei der Tauschaktion angenommen wird."
+        ],
+        [
+          "F2",
+          "Hana",
+          "Genau. Und sag dem Nachbarn vielleicht, dass der neue Platz für Glas vorläufig ist. Ob es danach wieder zur Schule zurückgeht, erfahren wir erst Ende des Monats."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-06c-wege.mp3",
+      "sha256": "4a0775f43ac2ab63334928e5fa6a0a238a0e083a2139507821605dfee9959902",
+      "rollen": {
+        "Lara": "F2",
+        "Mo": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Lara",
+          "Am Freitag müssen wir zwei Kisten Bücher zum Lesefest bringen. Für die Fahrt danach zum Büro möchte ich diesmal den Bus nehmen."
+        ],
+        [
+          "M2",
+          "Mo",
+          "Der Bus fährt direkt bis zum Büro. Zum Fest gibt es aber momentan keine Haltestelle in der Nähe. Das letzte Stück sind zwölf Minuten zu Fuß. Mit den Kisten wäre das für mich zu viel."
+        ],
+        [
+          "F2",
+          "Lara",
+          "Dann könnten wir die Kisten am Donnerstag gemeinsam mit dem Lastenrad abgeben. Ist das Rad bis siebzehn Uhr zurück?"
+        ],
+        [
+          "M2",
+          "Mo",
+          "Das weiß ich noch nicht. Die Werkstatt kann uns erst am Donnerstag um vierzehn Uhr sagen, ob es verfügbar ist. Den Raum am Festplatz können wir bis achtzehn Uhr nutzen."
+        ],
+        [
+          "F2",
+          "Lara",
+          "Dann fragen wir um zwei nach dem Rad. Falls es ausfällt, bündeln wir die Bücher mit den Tischen in einer Autofahrt. Für unseren eigenen Weg brauchen wir das Auto nicht."
+        ],
+        [
+          "M2",
+          "Mo",
+          "Gut. Wir notieren nachher die tatsächlichen Fahrten, die Zeit und ob der Transport zum angekündigten Termin geklappt hat. Erst danach entscheiden wir, was wir beim nächsten Fest wieder so machen."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-06k-ausgabe.mp3",
+      "sha256": "a8fe3cd552fddddc2350863bb1889a5a64e2c9e96120618aeb1587c5abb2fe78",
+      "rollen": {
+        "Enno": "M2",
+        "Luz": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Enno",
+          "Für das Nachbarschaftsessen gibt es Geschirr aus dem Gemeindehaus. Achtzig Teller sind bestätigt. Wir rechnen aber mit ungefähr hundert Gästen. Wer einen eigenen Teller mitbringen möchte, darf das tun; es ist keine Voraussetzung."
+        ],
+        [
+          "F2",
+          "Luz",
+          "Die Rückgabe soll am Eingang stattfinden. Die Spülküche ist nur bis siebzehn Uhr besetzt. Wenn wir schon vor halb fünf eine volle Kiste sammeln, kann das Küchenteam noch einen Teil übernehmen. Für das übrige Geschirr müssen wir einen späteren Spüldienst vereinbaren."
+        ],
+        [
+          "M2",
+          "Enno",
+          "Dann kündigen wir eine Rückgabestelle an. Ob wir mit achtzig Tellern auskommen, wissen wir erst, wenn wir die Gästezahl und die tatsächlichen Rückgaben sehen."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-06k-bericht.mp3",
+      "sha256": "925234c07dfc32be6fafa54a7c73f5483adfa12bfbbe814d2405c935735b9429",
+      "rollen": {
+        "Luz": "F2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Luz",
+          "Ein kurzer Bericht zum Essen: Es kamen neunzig Gäste. Vierzehn brachten einen eigenen Teller mit. Wir haben zwei volle Kisten schon um sechzehn Uhr zwanzig zurückbekommen. Sieben Leih-Teller kamen aber erst nach siebzehn Uhr zurück. Ein Teammitglied musste länger bleiben und hat sie am nächsten Morgen gespült. Beim nächsten Mal sollten wir die Rückgabezeit deutlicher sagen und den späteren Dienst vorher klären. Dass wir weniger gekauft haben, können wir sagen. Ob der gesamte Aufwand geringer war, haben wir noch nicht gemessen."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-07a-anfrage.mp3",
+      "sha256": "4daf05f0448bbfe4a161c0297a10a24c4e9c3c1d15fb37935481a227fb3d9691",
+      "rollen": {
+        "Lili": "F2",
+        "Noman": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Lili",
+          "Ich möchte wegen des Einführungskurses schreiben. Bei meiner Nachricht steht als Betreff nur: Eine Frage. Reicht das?"
+        ],
+        [
+          "M2",
+          "Noman",
+          "Die Kursnummer und der Grund helfen dem Büro beim Zuordnen. Schreib zum Beispiel: Kurs K sieben, Nachfrage zum Wechsel der Anfangszeit."
+        ],
+        [
+          "F2",
+          "Lili",
+          "Der bisherige Termin ist am Dienstag um achtzehn Uhr. Kann ich einfach schreiben, dass ich ab jetzt am Donnerstag komme?"
+        ],
+        [
+          "M2",
+          "Noman",
+          "Donnerstag wurde nur als Möglichkeit genannt. Frag, ob dort noch ein Platz frei ist. Wenn nicht, willst du den Dienstag vorläufig behalten, oder?"
+        ],
+        [
+          "F2",
+          "Lili",
+          "Ja. Die Antwort brauche ich möglichst bis Montagmittag, damit ich meine Schicht planen kann. Muss ich erklären, warum ich am Dienstag später arbeite?"
+        ],
+        [
+          "M2",
+          "Noman",
+          "Ein kurzer Hinweis auf die Arbeit reicht. Sag vor allem, welchen Termin du behalten willst, falls der Wechsel nicht klappt."
+        ],
+        [
+          "F2",
+          "Lili",
+          "Gut. Dann schreibe ich: Könnten Sie mir bitte bis Montag um zwölf sagen, ob ein Wechsel möglich ist? Bis zur Bestätigung gehe ich vom bisherigen Termin aus."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-07b-zwei-nachrichten.mp3",
+      "sha256": "0aa004521df4f697d294369a6dc81d9c274b900dd27437e42bd7c7e815dd8741",
+      "rollen": {
+        "Yun": "M2",
+        "Tabea": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Yun",
+          "Ich möchte meiner Kollegin Sara und dem Kursbüro schreiben, dass unsere Gruppe am Montag nicht in Raum drei üben kann. Kann ich dieselbe Nachricht schicken?"
+        ],
+        [
+          "F2",
+          "Tabea",
+          "Die Grundinformation bleibt gleich. Sara muss aber wissen, ob sie ihre Gruppe umbestellen soll. Das Büro soll prüfen, ob Raum fünf für dieselbe Zeit frei ist."
+        ],
+        [
+          "M2",
+          "Yun",
+          "Sara und ich duzen uns; das Büro kenne ich nicht. In der Nachricht an Sara kann ich sagen, dass sie erst warten soll. An das Büro frage ich nach der Reservierung."
+        ],
+        [
+          "F2",
+          "Tabea",
+          "Genau. Sag Sara nicht, dass ihr schon in Raum fünf seid. Das war bisher nur der Vorschlag der Hausaufsicht."
+        ],
+        [
+          "M2",
+          "Yun",
+          "Dem Büro schreibe ich die Uhrzeit und bitte um Bestätigung bis Freitagmittag. Sara sage ich, dass ich ihr nach der Antwort Bescheid gebe."
+        ],
+        [
+          "F2",
+          "Tabea",
+          "Gut. An Sara reichen ein kurzer Einstieg und die praktische Folge. Im Büro hilft ein genauer Betreff und am Ende dein Name und die Gruppe."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-07c-nachreichen.mp3",
+      "sha256": "debe9081d33566840d2e68c116e00fce3213a7662ac44c14d0c9e6671298fab1",
+      "rollen": {
+        "Rina": "F2",
+        "Andrej": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Rina",
+          "Das Vereinsbüro hat meine Anfrage zum Raum bestätigt, aber sagt, dass die Skizze fehlt. Ich hatte die Datei im Text erwähnt. Wahrscheinlich habe ich vergessen, sie wirklich anzuhängen."
+        ],
+        [
+          "M2",
+          "Andrej",
+          "Dann antworte auf dieselbe E-Mail. So sieht das Team die Anfrage und die Vorgangsnummer gleich mit."
+        ],
+        [
+          "F2",
+          "Rina",
+          "Soll ich noch einmal die ganze Anmeldung und beide älteren Skizzen schicken?"
+        ],
+        [
+          "M2",
+          "Andrej",
+          "Das Büro will nur die aktuelle Skizze. Nenn Datum und Dateiname im Text. Dann kann niemand versehentlich den alten Entwurf öffnen."
+        ],
+        [
+          "F2",
+          "Rina",
+          "Der Plan ist bis Mittwoch nötig. Ich soll dann wissen, ob die Tische so stehen dürfen, aber die Prüfung dauert vielleicht länger."
+        ],
+        [
+          "M2",
+          "Andrej",
+          "Bitte getrennt um Bestätigung, dass sich die Datei öffnen lässt, und frage, bis wann die Prüfung ungefähr möglich ist."
+        ],
+        [
+          "F2",
+          "Rina",
+          "Gut. Ich schreibe nicht, dass die Tischordnung genehmigt ist. Ich schicke nur die aktuelle Datei und frage nach den nächsten Schritten."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-07k-hinweis.mp3",
+      "sha256": "1651ed9d4c54eb03a24b49fa98fa9df46820e928cf77f84f3cce3794ad915573",
+      "rollen": {
+        "Hinweis vom Kulturhaus": "M2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Hinweis vom Kulturhaus",
+          "Wer am Standtag einen kleinen Infotisch betreuen möchte, kann bis Donnerstag um zwölf Uhr antworten. Bitte nennen Sie Ihre Gruppe, Ihre bevorzugte Uhrzeit und ob Sie selbst einen Tisch mitbringen. Vor Ort haben wir zwei Klapptische zur Verfügung. Einer davon ist schon reserviert. Ein Tisch ist erst nach unserer Bestätigung fest eingeplant."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-07k-nachricht.mp3",
+      "sha256": "4c10319ebcf5f401262d76e3bddd4e2dced2d44bb7658a499855ebe777083e61",
+      "rollen": {
+        "Nachricht von Anke": "F2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Nachricht von Anke",
+          "Hallo Niko, ich kann am Samstag zwischen zehn und zwölf helfen. Am Nachmittag bin ich schon verabredet. Einen Tisch kann ich nicht mitbringen. Die alte Aufbauskizze aus dem letzten Jahr gilt nicht mehr, weil der Durchgang frei bleiben soll. Ich habe dir nur die neue Skizze geschickt. Wenn du dem Kulturhaus antwortest, frag bitte nach dem freien Klapptisch und schick die neue Skizze mit. Sag unserer Gruppe erst nach der Rückmeldung, was bestätigt ist."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-08a-durchsage.mp3",
+      "sha256": "cd4ca8ab5aacbbd176ccec390271e1b457ec2c9fb804236c88963fafb7c87a69",
+      "rollen": {
+        "Durchsage im Lernhaus": "F2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Durchsage im Lernhaus",
+          "Eine Mitteilung für alle Teilnehmenden am Computerkurs. Der Kurs heute um halb sechs findet nicht im ersten Stock statt. Bitte kommen Sie direkt in den Raum neben dem Empfang. Dort ist ein Rechner pro Person vorhanden. Wer noch Unterlagen aus dem Kursfach im ersten Stock holen muss, kann das ab siebzehn Uhr tun. Die Beratung für neue Teilnehmende beginnt wie angekündigt um sechzehn Uhr im Büro."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-08a-gespraech.mp3",
+      "sha256": "00d3e1c8fa7773cbd2e96e1e495c307f4350569c449a34c5d1e4e214efef935a",
+      "rollen": {
+        "Tim": "M2",
+        "Ebru": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Tim",
+          "Ich helfe am Dienstag am Stand der Fahrradgruppe. Muss ich die Schlüssel für die Werkzeugkiste vorher holen?"
+        ],
+        [
+          "F2",
+          "Ebru",
+          "Nein, ich bringe sie um Viertel vor vier zum Hof. Du kannst vorher schon die Schilder aufstellen."
+        ],
+        [
+          "M2",
+          "Tim",
+          "Gut. Wenn es stark regnet, bleiben wir dann im Hof?"
+        ],
+        [
+          "F2",
+          "Ebru",
+          "Nein. Bei starkem Regen steht der Stand unter dem Vordach am Eingang. Wir entscheiden um halb vier und schicken nur dann eine Nachricht, wenn wir den Stand verlegen."
+        ],
+        [
+          "M2",
+          "Tim",
+          "Also warte ich nicht auf eine allgemeine Bestätigung. Wenn keine Änderung kommt, gehe ich in den Hof."
+        ],
+        [
+          "F2",
+          "Ebru",
+          "Genau. Die Ausgabe der Werkzeuge beginnt in beiden Fällen um sechzehn Uhr."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-08b-sprachnachricht.mp3",
+      "sha256": "c50d820a726b4dfb7c7036261338dec8918309ec57039cac1bc76c081c5a0a4a",
+      "rollen": {
+        "Nachricht von Janna": "F2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Nachricht von Janna",
+          "Hallo, hier ist Janna vom Malkurs. Ich habe gesehen, dass du am Samstag mithelfen möchtest. Es geht nicht um den Aufbau vor dem Kurs, sondern um das Sortieren der übrigen Materialien danach. Das dauert von zwölf bis etwa halb eins. Wenn du nicht kannst, such bitte nicht selbst jemanden. Sag mir nur bis Donnerstag Bescheid. Dann frage ich die Gruppe. Für die Abrechnung brauche ich außerdem das Foto vom Kassenbeleg, das du schon in der letzten Nachricht erwähnt hast."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-08c-planen.mp3",
+      "sha256": "5f0972a86d658b934b1ee66f8279328f4bc7e7d4d0e816115e3c2bd0d19bd59f",
+      "rollen": {
+        "Nesta": "F2",
+        "Aron": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Nesta",
+          "Wir sollen nach dem Sprachkurs ein Treffen vorbereiten. Ich könnte kurz sagen, wie ich heiße und was ich gern mache. Aber was mache ich, wenn mich jemand danach etwas fragt?"
+        ],
+        [
+          "M2",
+          "Aron",
+          "Hör genau hin und beantworte zuerst die Frage. Zum Beispiel: Du hast gesagt, du gehst gern spazieren. Was hat dir an deinem letzten Spaziergang besonders gefallen?"
+        ],
+        [
+          "F2",
+          "Nesta",
+          "Ich war mit einer Nachbarin im Park. Mir hat gefallen, dass wir dort ohne Verkehrslärm reden konnten. Wo gehst du gern hin?"
+        ],
+        [
+          "M2",
+          "Aron",
+          "Oft ans Wasser. Für unser Treffen würde ich aber den Park vorschlagen, weil wir ihn zu Fuß erreichen. Auf der Übungskarte sieht man eine Gruppe draußen am Tisch. Wie könnten wir das ähnlich machen?"
+        ],
+        [
+          "F2",
+          "Nesta",
+          "Wir könnten Getränke mitbringen und eine kurze Runde gehen. Bei Regen wäre der Kursraum eine Alternative, wenn er frei ist."
+        ],
+        [
+          "M2",
+          "Aron",
+          "Einverstanden. Ich frage bis Donnerstag nach dem Raum. Kannst du die Gruppe nach der Zeit fragen?"
+        ],
+        [
+          "F2",
+          "Nesta",
+          "Ja. Dann halten wir Samstag um elf als Vorschlag fest. Wenn der Wetterplan steht und genug Leute können, bestätigen wir Treffpunkt und Zeit."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-08k-ansage.mp3",
+      "sha256": "883819eb1f8f9fe657812fd83b5169c8fe0960b315b6886b6e3950115a197b58",
+      "rollen": {
+        "Ansage des Bürgerhauses": "F2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Ansage des Bürgerhauses",
+          "Für alle Besucher der offenen Lernwerkstatt am Mittwoch: Wegen eines technischen Problems ist der Haupteingang ab fünfzehn Uhr geschlossen. Benutzen Sie bitte den Seiteneingang zum Hof. Die Lernwerkstatt beginnt wie gewohnt um sechzehn Uhr im großen Raum. Wer vorher Bücher zurückgeben möchte, kann sie bis fünfzehn Uhr noch an der Information abgeben. Nach fünfzehn Uhr steht dafür eine Kiste am Seiteneingang."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-08k-nachricht.mp3",
+      "sha256": "7677e2111bdedcca749a73d6c3e7d82186c43efdb97d84063dba6ac55932bb58",
+      "rollen": {
+        "Benachrichtigung von Niko": "M2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Benachrichtigung von Niko",
+          "Hallo Amel, du hattest gefragt, ob du die Materialien für nächste Woche schon am Mittwoch mitnehmen kannst. Ein Teil liegt bereit, aber die neuen Arbeitsblätter kommen erst am Donnerstagvormittag. Am Mittwoch kannst du die Mappe am Empfang holen. Die Blätter kann ich dir am Donnerstag schicken. Gib mir bitte vorher Bescheid, ob dir die Blätter als Datei genügen oder ob du sie lieber ausgedruckt abholst. Eine Entscheidung bis Mittwochabend wäre hilfreich."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-09a.mp3",
+      "sha256": "1ff5018dd8d93283803f62249510bc144dd2b7efd14a0b04f783fa2a1885fb3c",
+      "rollen": {
+        "Selin": "F2",
+        "Ben": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Selin",
+          "Hast du schon in das Filmprogramm fürs Nachbarschaftshaus geschaut? Der Dokumentarfilm über alte Kinos klingt gut. Danach kann man mit der Regisseurin sprechen."
+        ],
+        [
+          "M2",
+          "Ben",
+          "Ja, aber das Gespräch fängt erst um halb zehn an. Ich muss kurz nach neun zur letzten direkten Bahn. Was hältst du von den Kurzfilmen um sieben?"
+        ],
+        [
+          "F2",
+          "Selin",
+          "Die passen zeitlich. Ich habe gelesen, dass eine Zuschauerin den Ton zu leise fand. Das war aber bei einer Vorführung im letzten Sommer, nicht unbedingt in diesem Saal."
+        ],
+        [
+          "M2",
+          "Ben",
+          "Dann frage ich nach, bevor wir uns dagegen entscheiden. Ich würde außerdem gern wissen, ob die Filme deutsche Untertitel haben. Bei schnellen Gesprächen helfen sie mir."
+        ],
+        [
+          "F2",
+          "Selin",
+          "Gute Idee. Falls es keine gibt, können wir uns am Sonntag die Aufzeichnung des Filmgesprächs ansehen. Laut Programm hat zumindest das Video eine deutsche Textfassung."
+        ],
+        [
+          "M2",
+          "Ben",
+          "Ich schreibe dem Team heute. Mit Karten warte ich, bis wir die Antwort haben. Du kannst ja schon schauen, ob Sonntag für dich klappt."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-09b.mp3",
+      "sha256": "555bb8a775c9d78c030147d626cbccec5deee6f57d7f368236056d0079f25f75",
+      "rollen": {
+        "Elias": "M2",
+        "Pia": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Elias",
+          "In unserer Gruppe steht, dass die Bücherei ab Samstag schließt. Ich wollte dort noch mein Buch abgeben."
+        ],
+        [
+          "F2",
+          "Pia",
+          "Hast du die ganze Nachricht gelesen oder nur das Bild? Auf dem Bild steht nur „Bücherei schließt“. Auf der Seite der Bücherei steht, dass am Samstag nur der Lesesaal geschlossen bleibt."
+        ],
+        [
+          "M2",
+          "Elias",
+          "Stimmt, oben auf dem Bild fehlt auch das Datum. Der Link in der Gruppe führt zu einem Beitrag vom letzten Jahr."
+        ],
+        [
+          "F2",
+          "Pia",
+          "Lies mal die Mitteilung von heute. Ausleihe und Rückgabe sind am Samstag bis zwölf möglich. Der Lesesaal wird gestrichen und öffnet laut Plan am Dienstag wieder."
+        ],
+        [
+          "M2",
+          "Elias",
+          "Dann gebe ich das Buch am Samstag zurück. Ich teile den aktuellen Link und schreibe dazu, dass die Ausleihe nicht betroffen ist."
+        ],
+        [
+          "F2",
+          "Pia",
+          "Genau. Und schreib lieber „soll am Dienstag wieder öffnen“. Wenn die Farbe noch nicht trocken ist, kann sich das ändern."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-09c.mp3",
+      "sha256": "8f21d3a7a24bc88b081ce201a265a7f202f711b15422929ae9abe446ae3dac9b",
+      "rollen": {
+        "Lea": "F2",
+        "Yusuf": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Lea",
+          "Eine Moderatorin empfiehlt in ihrem Podcast eine App für Hörbücher. Sie sagt, das Angebot sei perfekt, wenn man unterwegs viel hört. Ich überlege, ob ich die App nehme."
+        ],
+        [
+          "M2",
+          "Yusuf",
+          "Hat sie getestet, wie die App ohne Internet funktioniert? Ich bin beim Pendeln oft in einem Tunnel."
+        ],
+        [
+          "F2",
+          "Lea",
+          "Dazu sagt sie nichts. Am Anfang der Folge steht allerdings, dass der Anbieter diese Folge bezahlt hat. Ein Hörer hat geschrieben, dass man Titel vorher herunterladen muss."
+        ],
+        [
+          "M2",
+          "Yusuf",
+          "Dann war ihre Meinung vielleicht ehrlich, aber der Beitrag ist für unsere Frage nicht genug. Ich habe einen Test gelesen, in dem jemand drei heruntergeladene Bücher ohne Netz abgespielt hat."
+        ],
+        [
+          "F2",
+          "Lea",
+          "Das hilft. Wurde auch getestet, welche Titel es auf Deutsch gibt? Ich suche etwas Kurzes zum Lernen, keinen Krimi von zwölf Stunden."
+        ],
+        [
+          "M2",
+          "Yusuf",
+          "Nein, im Test ging es nur um das Abspielen. Lass uns zuerst im Katalog nach zwei kurzen Titeln suchen. Dann wissen wir, ob sich ein Test für uns lohnt."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-09k-sendung.mp3",
+      "sha256": "0196a0262bfa728555e37f6e805d8a72c4804f44bd31dcd2035b3b1d936e7301",
+      "rollen": {
+        "Jonas": "M2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Jonas",
+          "Das Stadtteilradio sendet am Freitag um 18 Uhr ein Gespräch über Musik im Viertel. Im Livestream können Sie Ihre Fragen bis 17 Uhr einsenden. Die Aufzeichnung gibt es ab Samstag. Leider steht die angekündigte Textfassung nicht sofort bereit. Das Redaktionsteam möchte sie bis Montag fertigstellen. Wenn Sie das Gespräch online nachhören, können Sie Fragen nicht mehr in der Sendung stellen."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-09k-empfehlung.mp3",
+      "sha256": "d7273a2b277047604d334be81205c1f43188492160fecf7d6145ee647d485296",
+      "rollen": {
+        "Samira": "F2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Samira",
+          "Hallo David! Du hast den kurzen Ausschnitt zum neuen Hörspaziergang geteilt. Die Sprecherin schwärmt ja richtig dafür. In der ganzen Folge sagt sie am Anfang, dass der Veranstalter den Beitrag bezahlt hat. Ich habe den Spaziergang selbst probiert: Bei meiner Runde war es laut an der Hauptstraße; am Fluss konnte ich alles gut verstehen. Das ist eine Beobachtung von gestern, keine Garantie für jede Runde. Wenn du möchtest, machen wir am Sonntag zuerst nur die Strecke am Fluss."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-10a.mp3",
+      "sha256": "130c66e3bc8b1a054ff08adc119d6b4e3867805fa2a8d61925089b3b59c7a71a",
+      "rollen": {
+        "Nora": "F2",
+        "Kamil": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Nora",
+          "Ich habe im Lerntreff zugesagt, ein Foto vom Plakat hochzuladen. Auf dem fertigen Bild sieht man aber auch eine Teilnehmerin und ihren Namenszettel."
+        ],
+        [
+          "M2",
+          "Kamil",
+          "Wollen wir es nur in unserer Kursgruppe zeigen oder auch im offenen Kalender? Das macht für mich einen Unterschied."
+        ],
+        [
+          "F2",
+          "Nora",
+          "Für den Kalender reicht das Plakat. Die Gruppe braucht noch die Notizen rechts daneben, die stehen aber ganz nah am Namenszettel."
+        ],
+        [
+          "M2",
+          "Kamil",
+          "Mach lieber zwei Dateien. Für die Gruppe kannst du die Notizen abschreiben. Für den Kalender fotografierst du das Plakat noch einmal allein."
+        ],
+        [
+          "F2",
+          "Nora",
+          "Einverstanden. Aber im Kalender steht schon „Foto folgt heute“. Ich schaffe ein neues Foto erst morgen."
+        ],
+        [
+          "M2",
+          "Kamil",
+          "Dann ändere ich den Hinweis: „Termin steht fest, Bild folgt morgen“. So muss niemand wegen des Fotos auf die Termininfo warten."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-10b.mp3",
+      "sha256": "adba963de4bf0e6e30dd5ff6341f2124e24d9581916529b0f66d86e4adf01139",
+      "rollen": {
+        "Emre": "M2",
+        "Mina": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Emre",
+          "Die Lernplattform hat gestern zweimal dieselbe Erinnerung geschickt. Ich wollte jetzt einfach alle Nachrichten abschalten."
+        ],
+        [
+          "F2",
+          "Mina",
+          "Warte kurz. Du hast gleichzeitig die tägliche Übung und den Wochenplan eingeschaltet. Die Übung um sechs brauchst du doch eigentlich nicht."
+        ],
+        [
+          "M2",
+          "Emre",
+          "Stimmt. Den Wochenplan am Sonntag möchte ich behalten. Was passiert dann mit kurzfristigen Raumänderungen?"
+        ],
+        [
+          "F2",
+          "Mina",
+          "Die kommen als Nachrichten der Kursleitung. Laut Hilfe bleiben sie an, wenn du nur die täglichen Übungstipps ausschaltest."
+        ],
+        [
+          "M2",
+          "Emre",
+          "Gut. Ich ändere nur die Übungstipps. Bis Sonntag kontrolliere ich, ob der Wochenplan weiter ankommt."
+        ],
+        [
+          "F2",
+          "Mina",
+          "Und wenn es wieder doppelt kommt, notier nur Uhrzeit und Nachrichtentyp. Dann können wir gezielt nachfragen, ohne den ganzen Bildschirm zu teilen."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-10c.mp3",
+      "sha256": "40da538de0093dfdf7fefe3621b34fc4999bdb09cb70df9b11712d554dcf0f71",
+      "rollen": {
+        "Nils": "M2",
+        "Aylin": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Nils",
+          "Für die Lerngruppe kann ich im Kalender meinen ganzen Wochenplan freigeben. Dann finden die anderen schneller einen gemeinsamen Termin."
+        ],
+        [
+          "F2",
+          "Aylin",
+          "Die Gruppe braucht nur deine freien Zeiten. Stehen in deinem Kalender nicht auch deine privaten Termine und deren Namen?"
+        ],
+        [
+          "M2",
+          "Nils",
+          "Doch. Es gibt eine Ansicht, die nur „frei“ und „belegt“ zeigt. Allerdings sehen alle mit dem Link auch die nächsten Wochen, wenn ich nichts einstelle."
+        ],
+        [
+          "F2",
+          "Aylin",
+          "Wir planen nur für nächste Woche. Kannst du die Ansicht darauf begrenzen? Oder wir schicken zwei Vorschläge in die Gruppe."
+        ],
+        [
+          "M2",
+          "Nils",
+          "Die Begrenzung geht in diesem Kalender nicht. Dann nenne ich zwei Zeiten: Montag nach sechs und Mittwoch von fünf bis sechs."
+        ],
+        [
+          "F2",
+          "Aylin",
+          "Das reicht. Bitte frag gleich nach einer Antwort bis Freitag. Wer an beiden Terminen nicht kann, soll einen Ersatz nennen."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-10k-menu.mp3",
+      "sha256": "3d2f6e088c9cc3c6c0e156bd0c66c4a612670cd7da8aa1f169c8413eb6524cde",
+      "rollen": {
+        "Ada": "F2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Ada",
+          "Bei der Online-Anmeldung für unsere Stadtteilführung finden Sie ein freiwilliges Feld für die Handynummer. Im Standardtext steht, dass Änderungen per SMS mitgeteilt werden. Wenn Sie keine Nummer angeben möchten, fragen Sie bitte vor der Anmeldung beim Team nach einem anderen Mitteilungsweg. Die Teilnahme ist nicht von einer Handynummer abhängig."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-10k-antwort.mp3",
+      "sha256": "dadd114a529791acb795854c230e91ac648b1323a29f59a977ecfb55cb02097b",
+      "rollen": {
+        "Tarek": "M2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Tarek",
+          "Hallo, hier ist das Team der Stadtteilführung. Eine Anmeldung ohne Handynummer ist möglich. Wählen Sie unter Kontakt bitte „E-Mail“ statt „SMS“ und speichern Sie am Ende die Anmeldung. Dann erhalten Sie auch kurzfristige Änderungen per E-Mail. Wenn keine Bestätigung kommt, melden Sie sich bitte spätestens am Vortag noch einmal bei uns."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-11a.mp3",
+      "sha256": "1299cbdf7a55789fa700589bc4a587a1d381ff818a32215b3632dde5d71c70e3",
+      "rollen": {
+        "Lina": "F2",
+        "Farid": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Lina",
+          "Auf dem Schild steht: zweites Paar zum halben Preis. Ich brauche eigentlich nur die schwarzen Schuhe für die Arbeit. Meinst du, die Aktion lohnt sich?"
+        ],
+        [
+          "M2",
+          "Farid",
+          "Nur wenn du wirklich ein zweites Paar brauchst. Außerdem gilt der halbe Preis laut Schild für das günstigere Paar."
+        ],
+        [
+          "F2",
+          "Lina",
+          "Die schwarzen kosten vierundfünfzig Euro und die hellen neununddreißig. Online habe ich die schwarzen für neunundvierzig gesehen, aber der Versand kommt dazu."
+        ],
+        [
+          "M2",
+          "Farid",
+          "Da steht: fünf Euro Versand. Dann kostet dich ein Paar online genauso viel wie hier. Im Geschäft kannst du es aber anprobieren und heute mitnehmen."
+        ],
+        [
+          "F2",
+          "Lina",
+          "Genau das brauche ich. Und die hellen würde ich wohl kaum tragen."
+        ],
+        [
+          "M2",
+          "Farid",
+          "Dann frag hier noch nach, ob es die schwarzen in deiner Größe gibt, bevor du dich entscheidest."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-11b.mp3",
+      "sha256": "14ec829f5f2f2353693becaf6f67b7416628aca60578509147668f8f53dbae83",
+      "rollen": {
+        "Ramin": "M2",
+        "Jule": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Ramin",
+          "Für unser Treffen am Samstag brauche ich einen Beamer. Beim Verleih am Bahnhof steht: neunzehn Euro pro Tag."
+        ],
+        [
+          "F2",
+          "Jule",
+          "Bis wann musst du ihn zurückbringen? Wir bauen am Samstag erst um acht abends ab."
+        ],
+        [
+          "M2",
+          "Ramin",
+          "Bis Samstag um sechs wäre es ein Tag. Bis Montag berechnen sie zwei Tage, also achtunddreißig Euro. Ein Anschlusskabel kostet zusätzlich vier Euro."
+        ],
+        [
+          "F2",
+          "Jule",
+          "Das Stadtteilhaus hat ein Wochenende inklusive Kabel für fünfundvierzig Euro. Bis Montag um zwölf können wir zurückgeben. Aber am Samstag muss jemand vor zwölf abholen."
+        ],
+        [
+          "M2",
+          "Ramin",
+          "Das kann ich machen, wenn sie das Paket noch haben. Drei Euro Unterschied sind okay, wenn wir am Montag mehr Zeit haben. Beim Bahnhof muss ich nämlich gleich um neun da sein."
+        ],
+        [
+          "F2",
+          "Jule",
+          "Frag beim Stadtteilhaus nach, ob man reservieren kann und ob die passende Tasche dabei ist. Sag dem Team erst Bescheid, wenn du eine Antwort hast."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-11c.mp3",
+      "sha256": "990ecb35aa3386a0bd1fa1546c7d9375c004a1230908447108b572b95614e132",
+      "rollen": {
+        "Nadia": "F2",
+        "Paul": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Nadia",
+          "Ich habe gestern das Regal Modell Linde abgeholt. Laut Bestellung sollten drei Einlegeböden im Paket sein. Ich habe beim Auspacken nur zwei gefunden."
+        ],
+        [
+          "M2",
+          "Paul",
+          "Ist das Etikett draußen noch da? Es könnte sein, dass Ihnen versehentlich das kleinere Modell gegeben wurde."
+        ],
+        [
+          "F2",
+          "Nadia",
+          "Auf dem Karton steht Linde drei. Ich habe die Bestellung und ein Foto vom Inhalt. Das Regal selbst passt, deshalb möchte ich es nicht zurückbringen, wenn Sie den Boden nachliefern können."
+        ],
+        [
+          "M2",
+          "Paul",
+          "Verstanden. Wir können das prüfen. Bitte schicken Sie die Bestellnummer und das Foto an unseren Kundenservice. Wenn das richtige Teil auf Lager ist, können wir es für Sie zurücklegen."
+        ],
+        [
+          "F2",
+          "Nadia",
+          "Bis wann wissen Sie das? Ich hätte am Freitagvormittag Zeit, den Boden abzuholen."
+        ],
+        [
+          "M2",
+          "Paul",
+          "Ich kann Ihnen die Abholung noch nicht versprechen. Wir melden uns bis Donnerstag um vier. Warten Sie bitte unsere Bestätigung ab, bevor Sie herkommen."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-11k-a.mp3",
+      "sha256": "697a74bbdb9224071bdb74519f746ebb28ce1d10119281b3af880cdcc1124cf2",
+      "rollen": {
+        "Leo": "M2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Leo",
+          "Hallo! Das Angebot für das Werkzeugset gilt bis Donnerstag. Im Laden kostet das Set mit sechs Teilen zweiunddreißig Euro. Abholung ist am Samstag bis zwölf möglich. Online kostet dasselbe Set achtundzwanzig Euro, dazu kommen sechs Euro Versand. Beim Versand können wir eine Zustellung bis zum Wochenende nicht zusagen."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-11k-b.mp3",
+      "sha256": "59804eeb588dc2a35dfa1ed56003b2edb2ea8919756bdb4b3a12b6cb7d060e09",
+      "rollen": {
+        "Hana": "F2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Hana",
+          "Guten Tag, wegen Ihrer Meldung zur Bestellung N achtzehn: Wir haben das Foto erhalten. Auf Ihrer Bestätigung steht die kleine Aufbewahrungsbox mit vier Fächern. Auf dem Foto sehen wir nur drei. Wir können die Box am Samstag im Laden tauschen, wenn Sie bis Freitagabend den Tausch bestätigen. Sie brauchen die Box und die Bestellbestätigung, aber keinen Ausdruck der Nachricht."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-12a.mp3",
+      "sha256": "57e69a4e1230fc2b9ac05c4dd1e498b54aeed303e4239bf31213c850f8ac6d0c",
+      "rollen": {
+        "Selma": "F2",
+        "Niko": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Selma",
+          "Seit ich hier wohne, fehlt mir am Sonntag manchmal der Markt in meiner alten Straße. Dort wusste der Bäcker noch, welches Brot ich am liebsten esse."
+        ],
+        [
+          "M2",
+          "Niko",
+          "Vermisst du vor allem den Markt oder die Leute, die du dort regelmäßig getroffen hast?"
+        ],
+        [
+          "F2",
+          "Selma",
+          "Eher die Leute. Am Anfang bin ich hier immer nur einkaufen gegangen und sofort nach Hause. Inzwischen treffe ich beim Gießen im Hof dieselbe Nachbarin. Wir reden meistens nur ein paar Minuten."
+        ],
+        [
+          "M2",
+          "Niko",
+          "Bei mir war es anders. Ich kannte hier schon jemanden, fühlte mich aber erst zu Hause, als ich für mich einen ruhigen Ort am Fluss gefunden hatte."
+        ],
+        [
+          "F2",
+          "Selma",
+          "Interessant. Für mich muss ein neuer Ort den alten nicht ersetzen. Den Markt vermisse ich noch, und trotzdem freue ich mich inzwischen auch auf unseren Hof."
+        ],
+        [
+          "M2",
+          "Niko",
+          "Dann können wir im Kurs von verschiedenen Erfahrungen erzählen, statt uns auf eine einzige Bedeutung von Heimat zu einigen."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-12b.mp3",
+      "sha256": "4d82a367e9815557400bf5b97f772158c24fed78b3c7c30564c77fd541219fe7",
+      "rollen": {
+        "Daniel": "M2",
+        "Mina": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Daniel",
+          "Beim Erzählabend wollten wir zuerst alle fragen, warum sie in die Stadt gezogen sind. Beim letzten Treffen fand jemand die Frage zu persönlich."
+        ],
+        [
+          "F2",
+          "Mina",
+          "Wir könnten stattdessen Gegenstände oder Geräusche als Einstieg anbieten. Wer möchte, erzählt zum Beispiel, woran ihn eine Tasse erinnert."
+        ],
+        [
+          "M2",
+          "Daniel",
+          "Braucht dann jeder einen eigenen Gegenstand? Manche kommen direkt von der Arbeit."
+        ],
+        [
+          "F2",
+          "Mina",
+          "Nein. Wir legen Bildkarten auf den Tisch. Man kann erzählen, nur zuhören oder eine Karte wählen und sich eine Geschichte ausdenken."
+        ],
+        [
+          "M2",
+          "Daniel",
+          "Gut. Ich schreibe in die Einladung, dass es keinen Auftritt vor der ganzen Gruppe gibt. In kleinen Gruppen kann jede Person selbst entscheiden, wie viel sie erzählt."
+        ],
+        [
+          "F2",
+          "Mina",
+          "Und bitte schreib, dass wir die Geschichten nicht aufnehmen. Wenn jemand später etwas veröffentlichen möchte, sprechen wir separat darüber."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-12c.mp3",
+      "sha256": "b4b6c54e3733ef7b07c2832057ec2a5cf47a2e4693b8738321f1bdad6073101e",
+      "rollen": {
+        "Derya": "F2",
+        "Mateo": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Derya",
+          "Für unsere Stadtteilkarte würde ich die Unterführung am Bahnhof markieren. Für mich war das anfangs der Weg, auf dem ich morgens immer jemanden aus dem Kurs traf."
+        ],
+        [
+          "M2",
+          "Mateo",
+          "Ich würde denselben Weg Gästen nicht ohne Hinweis empfehlen. Ich schiebe dort oft das Rad. Wenn der Aufzug außer Betrieb ist, muss ich den längeren Weg über die Brücke nehmen."
+        ],
+        [
+          "F2",
+          "Derya",
+          "Dann schreiben wir beides: Für manche ist es ein kurzer Weg mit vertrauten Begegnungen. Wenn man Stufen vermeiden möchte, sollte man die ausgeschilderte Brücke kennen."
+        ],
+        [
+          "M2",
+          "Mateo",
+          "Aber die Brücke allein reicht als Hinweis nicht. Sie ist von der Unterführung aus kaum zu sehen. Wir sollten dazuschreiben, dass man vorher am Buchladen abbiegt."
+        ],
+        [
+          "F2",
+          "Derya",
+          "Stimmt. Den persönlichen Text lasse ich stehen, aber ich setze die Wegalternative daneben. Bevor wir die Karte drucken, gehe ich den Weg noch einmal ab."
+        ],
+        [
+          "M2",
+          "Mateo",
+          "Gut. Ich frage bei unserer Runde nach, ob jemand noch eine bessere Beschreibung für den Abzweig kennt."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-12k-a.mp3",
+      "sha256": "ad738c59bdcc505bd43b2716b13ce71238fb964f858b7ee20d656b691717665c",
+      "rollen": {
+        "Nele": "F2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Nele",
+          "Für mich ist die alte Haltestelle ein Treffpunkt. Wenn ich meiner Schwester sage, dass wir uns dort sehen, weiß sie, wo die Bank neben dem Kiosk steht. Neuzugezogene fragen mich aber oft, ob dort noch Busse halten. Seit dem Umbau fahren sie an der neuen Haltestelle am Marktplatz ab. Der Name ist für mich vertraut, aber als Wegbeschreibung allein reicht er nicht."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-12k-b.mp3",
+      "sha256": "d02e3153f965bfafeabb79ce7b2487d2c6485af5f72f6729833f0c3dccca7e86",
+      "rollen": {
+        "Amir": "M2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Amir",
+          "Mein Lieblingsplatz ist der Innenhof der Bücherei. Ich lese dort, wenn es am Platz davor zu laut ist. Wer den Hof noch nicht kennt, sollte wissen: Man kommt durch die Bücherei hinein, nicht durch das Tor an der Straße. Wenn die Bücherei geschlossen ist, ist auch der Hof nicht zugänglich. Für ein Treffen am Abend verabrede ich mich deshalb lieber an der Bank am Marktplatz."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-13a.mp3",
+      "sha256": "e88e227a91ce25a5b18f6998b720bbe17716a5d12746ad890f13a962790c6e38",
+      "rollen": {
+        "Iva": "F2",
+        "Nuri": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Iva",
+          "Gestern habe ich auf dem Heimweg fast den Bus verpasst. Ich wollte mich schon ärgern, aber dann hat jemand an der Haltestelle von seiner Fahrt erzählt. Wir haben beide lachen müssen."
+        ],
+        [
+          "M2",
+          "Nuri",
+          "Ist der Bus dann doch noch gekommen oder war eigentlich das Gespräch der Grund, warum du den Abend gut fandest?"
+        ],
+        [
+          "F2",
+          "Iva",
+          "Der Bus kam später. Das Gespräch hat mich überrascht, weil ich sonst sofort aufs Handy schaue. Fünf Minuten ohne Nachrichten, einfach zusammen lachen: Das war schön."
+        ],
+        [
+          "M2",
+          "Nuri",
+          "Mein guter Moment war viel ruhiger. Die Küche war endlich aufgeräumt. Ich habe mich mit einem Tee hingesetzt und zum ersten Mal diese Woche nichts nebenbei gemacht."
+        ],
+        [
+          "F2",
+          "Iva",
+          "Also brauchst du eher Ruhe und ich hatte gestern Freude an der Begegnung. An anderen Tagen freue ich mich auch über Ruhe."
+        ],
+        [
+          "M2",
+          "Nuri",
+          "Genau. Lass uns für den Kurs ein paar solche Momente sammeln, ohne daraus eine Regel für alle zu machen."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-13b.mp3",
+      "sha256": "d2568b89059ae8183a6dae459a5884dcfd87cc3925503e1d3bed886c191ed523",
+      "rollen": {
+        "Marek": "M2",
+        "Jasna": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Marek",
+          "Ich wollte nach der Arbeit immer eine halbe Stunde zeichnen, aber ich habe das diese Woche kein einziges Mal geschafft."
+        ],
+        [
+          "F2",
+          "Jasna",
+          "War die Idee falsch oder die Zeit zu lang? Du hast doch gerade erzählt, dass dir die zehn Minuten am Sonntag Spaß gemacht haben."
+        ],
+        [
+          "M2",
+          "Marek",
+          "Stimmt. An langen Arbeitstagen brauche ich erst einmal etwas zu essen. Sonntags war der Tisch frei und ich konnte gleich anfangen."
+        ],
+        [
+          "F2",
+          "Jasna",
+          "Dann könntest du beim nächsten Mal den Block am Samstag schon auf den Tisch legen und dir am Sonntag nur zehn Minuten vornehmen."
+        ],
+        [
+          "M2",
+          "Marek",
+          "Ich probiere es zwei Sonntage aus. Wenn Besuch kommt, zeichne ich am gleichen Abend kurz etwas oder lasse es diesmal ausfallen."
+        ],
+        [
+          "F2",
+          "Jasna",
+          "Schreib danach auf, was geholfen hat und ob du es wieder machen möchtest. Ein ausgelassener Tag sagt noch nicht, dass die Idee schlecht ist."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-13c.mp3",
+      "sha256": "4cdfbdf47ce44c10f712136be6bf66cea6a3546412eb48699ccdf4c7ec325ed7",
+      "rollen": {
+        "Rosa": "F2",
+        "Bilal": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Rosa",
+          "Beim letzten Kochabend habe ich mich gefreut, dass wir am Ende noch alle am Tisch zusammensaßen. Das Aufräumen hat aber so lange gedauert, dass ich meinen Bus verpasst habe."
+        ],
+        [
+          "M2",
+          "Bilal",
+          "Dann war das Zusammensitzen für dich wichtig, aber danach wurde es stressig. Wäre ein Nachmittag besser, bei dem wir nur kleine Sachen mitbringen?"
+        ],
+        [
+          "F2",
+          "Rosa",
+          "Vielleicht. Ich würde aber ungern wieder für mehrere Leute etwas vorbereiten. Ich könnte Obst mitbringen, wenn das reicht."
+        ],
+        [
+          "M2",
+          "Bilal",
+          "Klar. Wer mag, bringt etwas mit, aber das ist keine Bedingung. Wir könnten im Hof von drei bis vier sitzen und ab zehn vor vier zusammen aufräumen."
+        ],
+        [
+          "F2",
+          "Rosa",
+          "So hätte ich genug Zeit für meinen Bus. Falls es regnet, will ich allerdings nicht kurzfristig eine große Runde in meiner Wohnung haben."
+        ],
+        [
+          "M2",
+          "Bilal",
+          "Verstehe. Bei Regen verschieben wir es, statt jemanden zu bitten, die Gruppe aufzunehmen. Ich schreibe das in die Nachricht."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-13k-a.mp3",
+      "sha256": "699fcad8bea94ff8d54417b016e0965c20e4d06b359e47009ad89b3adfbdc872",
+      "rollen": {
+        "Alma": "F2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Alma",
+          "Was mir letzte Woche gutgetan hat? Nach dem Kurs habe ich mit einer Freundin auf einer Bank gesessen. Eigentlich wollten wir noch in die Stadt, aber mir gefiel es, einmal nichts einkaufen zu müssen. Wir gingen nach zwanzig Minuten wieder. Am nächsten Mittwoch habe ich erst ab fünf Zeit. Wenn wir uns früher treffen sollen, passt es mir nicht."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-13k-b.mp3",
+      "sha256": "153eea86be761ee1fc04b41f148a739fa9342af68185197e492227d32ddbba78",
+      "rollen": {
+        "Kian": "M2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Kian",
+          "Ich freue mich auf unser kleines Treffen. Mir passt Mittwoch um fünf, wenn wir am Marktplatz bleiben. Später muss ich zum Bahnhof. Ein Café wäre bei Regen für mich nicht ideal, weil ich diese Woche nichts ausgeben möchte. Wir könnten uns stattdessen unter dem überdachten Eingang zur Stadtbücherei verabreden, falls der Zugang frei bleibt. Frag aber vorher nach, ob wir dort kurz stehen dürfen."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-14a.mp3",
+      "sha256": "852cc35c6bcafc4a525bf59bf007702dee94e57c2abd45828825d4a4bdbe3302",
+      "rollen": {
+        "Leonie": "F2",
+        "Hassan": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Leonie",
+          "Guten Tag, Praxis am Gartenweg. Was kann ich für Sie tun?"
+        ],
+        [
+          "M2",
+          "Hassan",
+          "Ich möchte einen Termin. Seit ungefähr fünf Tagen zieht es in meiner rechten Schulter. Wenn ich eine Tasche anhebe, merke ich es stärker. Ich weiß nicht, woher das kommt."
+        ],
+        [
+          "F2",
+          "Leonie",
+          "Ich notiere das für das Praxisteam. Ist das immer gleich oder hat es sich verändert?"
+        ],
+        [
+          "M2",
+          "Hassan",
+          "Am ersten Tag war es nur beim Tragen. Seit gestern merke ich es auch, wenn ich die Jacke anziehe. Ich möchte das beim Termin genauer erklären."
+        ],
+        [
+          "F2",
+          "Leonie",
+          "Ich kann Ihnen Mittwoch um acht oder Donnerstag um elf anbieten."
+        ],
+        [
+          "M2",
+          "Hassan",
+          "Mittwoch arbeite ich bis zehn. Donnerstag um elf passt. Ist das im selben Gebäude wie beim letzten Mal?"
+        ],
+        [
+          "F2",
+          "Leonie",
+          "Ja, im Gebäude am Gartenweg, Zimmer vier im Erdgeschoss. Ich trage Donnerstag um elf ein. Am Empfang sagen Sie bitte, dass Sie einen Termin zum Gespräch haben."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-14b.mp3",
+      "sha256": "f5bf4c595d7b32e4728ad3903693df3b6e4486d235e03667ddd370acca4a1d02",
+      "rollen": {
+        "Anton": "M2",
+        "Reem": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Anton",
+          "Praxis Sonnenufer, Anton Weber. Es geht um Ihren Termin am Freitag. Die Ärztin kann Sie statt um neun Uhr um halb elf sehen."
+        ],
+        [
+          "F2",
+          "Reem",
+          "Halb elf passt. Bleibt es bei Raum sechs oben? Letztes Mal stand auf der Nachricht eine andere Etage."
+        ],
+        [
+          "M2",
+          "Anton",
+          "Dieses Mal findet der Termin in Raum zwei im Erdgeschoss statt. Bitte melden Sie sich zuerst am Empfang. Den Fragebogen, den wir geschickt haben, können Sie zu Hause oder vor dem Gespräch ausfüllen."
+        ],
+        [
+          "F2",
+          "Reem",
+          "Zu Hause klappt das nicht. Ich muss erst zwei Wörter im Bogen fragen. Soll ich früher kommen?"
+        ],
+        [
+          "M2",
+          "Anton",
+          "Ja, wenn Sie den Bogen hier ausfüllen, kommen Sie bitte eine Viertelstunde vorher. Ihre Fragen können Sie am Empfang stellen. Der Termin selbst bleibt um halb elf."
+        ],
+        [
+          "F2",
+          "Reem",
+          "Dann komme ich Freitag um Viertel nach zehn zum Empfang und gehe danach zu Raum zwei im Erdgeschoss. Habe ich das richtig verstanden?"
+        ],
+        [
+          "M2",
+          "Anton",
+          "Genau. Den früheren Termin um neun habe ich ausgetragen."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-14c.mp3",
+      "sha256": "5143b7e3541462733078b655927f2784aa93e8565807b51182dbd3059f1f2743",
+      "rollen": {
+        "Melek": "F2",
+        "Ben": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Melek",
+          "Nach dem Gespräch habe ich zwei Zettel bekommen. Auf einem steht, dass die Praxis mir bis Donnerstag einen schriftlichen Bericht schickt. Auf dem anderen steht eine Zahl neben dem Wort Rückmeldung. Ist das schon ein Termin?"
+        ],
+        [
+          "M2",
+          "Ben",
+          "Ich würde das nicht daraus schließen. Die Überschrift auf dem zweiten Zettel lautet Notiz zum Gespräch. Steht dort ein Datum mit Uhrzeit?"
+        ],
+        [
+          "F2",
+          "Melek",
+          "Nein. Die Ärztin sagte, wir besprechen den Bericht erst, wenn ich ihn bekommen habe. Ich möchte morgen nachfragen, wer sich für das zweite Gespräch meldet."
+        ],
+        [
+          "M2",
+          "Ben",
+          "Gut. Du kannst in der Nachricht wiederholen, was du sicher verstanden hast, und dann fragen, ob du selbst anrufen sollst."
+        ],
+        [
+          "F2",
+          "Melek",
+          "Ich frage auch, ob ich den Bericht abholen kann, falls er nicht bis Donnerstag kommt. Den Inhalt möchte ich nicht in unsere Kursgruppe schicken."
+        ],
+        [
+          "M2",
+          "Ben",
+          "Das brauchst du für die organisatorische Frage nicht. Sag mir gern Bescheid, wenn du weißt, ob du einen weiteren Termin hast."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-14k-a.mp3",
+      "sha256": "c3056cccc926a6508838f9ebd4c930865d406a5170fe1fc96e0e1e7cb7c704e4",
+      "rollen": {
+        "Jan": "M2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Jan",
+          "Guten Tag, hier ist die Praxis am Hafen. Ihr Gespräch findet wie vereinbart am Freitag um elf statt, aber in Raum drei im Erdgeschoss. Der Eingang am Parkplatz ist diese Woche geschlossen. Gehen Sie bitte durch den Eingang an der Straße und melden Sie sich am Empfang. Wenn Sie den Bogen mit unserer Hilfe ausfüllen möchten, kommen Sie zehn Minuten früher."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-14k-b.mp3",
+      "sha256": "3d060bd152eb85beeef945f4b54365ee0d84618c86df6cccb7400a24f24ea588",
+      "rollen": {
+        "Fina": "F2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Fina",
+          "Hier ist die Rückmeldung zum Gespräch vom Freitag. Die schriftliche Zusammenfassung können Sie ab Dienstag am Empfang abholen. Für ein weiteres Gespräch haben wir noch keine Uhrzeit vereinbart. Bitte melden Sie sich, nachdem Sie die Zusammenfassung abgeholt haben. Wenn Dienstag nicht passt, fragen Sie uns nach einem anderen Abholtag. Die Abholung ersetzt keinen Gesprächstermin."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-15a.mp3",
+      "sha256": "c69ce28fa90115fdecd81006179ac4fb8769d23cf8de90286d8be2e1b78d2ccf",
+      "rollen": {
+        "Ava": "F2",
+        "Yasin": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Ava",
+          "Ich verstehe unsere Hausverwaltung am Telefon meistens, aber sobald ich nach einem Termin fragen will, rede ich zu schnell und vergesse die Rückfrage."
+        ],
+        [
+          "M2",
+          "Yasin",
+          "Dann würde ich nicht noch mehr Wörter einzeln lernen. Wir könnten ein kurzes Telefonat nachspielen und am Ende nur kontrollieren, ob dir die Uhrzeit und der Ort wirklich klar sind."
+        ],
+        [
+          "F2",
+          "Ava",
+          "Das wäre gut. Beim ersten Mal möchte ich aber meine Notiz mit dem Satzanfang vor mir haben. Danach kann ich es ohne Notiz ausprobieren."
+        ],
+        [
+          "M2",
+          "Yasin",
+          "Einverstanden. Ich bin beim ersten Durchgang am Telefon. Beim zweiten tauschen wir die Rollen, und du nennst mir einen Termin, bei dem eine Angabe absichtlich fehlt."
+        ],
+        [
+          "F2",
+          "Ava",
+          "Wann hast du Zeit? Dienstag ist schwierig. Donnerstag könnte ich nach dem Kurs zehn Minuten bleiben."
+        ],
+        [
+          "M2",
+          "Yasin",
+          "Donnerstag passt. Schreib hinterher auf, welche Frage dir geholfen hat. Dann benutzen wir beim nächsten Mal einen anderen Termin statt denselben Dialog auswendig zu lernen."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-15b.mp3",
+      "sha256": "ec50cfb439cc24b362c43aea4b6e6c12c369d998f5a3c04d2aeb432d3e0336f6",
+      "rollen": {
+        "Mehdi": "M2",
+        "Lara": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Mehdi",
+          "Im ersten Durchgang hast du meinen Vorschlag abgelehnt. Ich habe erst am Ende verstanden, dass nur der Zeitpunkt nicht passte. Dein Grund war eigentlich sehr klar."
+        ],
+        [
+          "F2",
+          "Lara",
+          "Danke. Welcher Satz hat sich für dich wie eine ganze Absage angehört?"
+        ],
+        [
+          "M2",
+          "Mehdi",
+          "Du hast gesagt: Das geht nicht. Erst danach kam, dass du am Dienstag arbeiten musst."
+        ],
+        [
+          "F2",
+          "Lara",
+          "Dann probiere ich: Dienstag geht bei mir nicht, aber ich könnte am Donnerstag. Könntest du mir jetzt einen anderen Termin vorschlagen, damit ich das noch mal mit neuen Informationen übe?"
+        ],
+        [
+          "M2",
+          "Mehdi",
+          "Gern. Ich höre diesmal darauf, ob der Unterschied zwischen Absage und Gegenvorschlag deutlich wird. Die kleinen Fehler bei den Artikeln lassen wir für später."
+        ],
+        [
+          "F2",
+          "Lara",
+          "Gut. Danach möchte ich dir auch eine Stelle nennen, an der deine Nachfrage mir geholfen hat. Dann wissen wir beide, was wir behalten können."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-15c.mp3",
+      "sha256": "4549fff3add1fabb55575f75b71f8b16c5199ae84415b5c3aa46391cd792fc1d",
+      "rollen": {
+        "Lena": "F2",
+        "Omar": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Lena",
+          "Ich brauche für die Aushänge das Ding, mit dem man mehrere Blätter zusammenmacht. Mir fällt das Wort gerade nicht ein."
+        ],
+        [
+          "M2",
+          "Omar",
+          "Meinst du einen Ordner? Damit können wir die Blätter abheften."
+        ],
+        [
+          "F2",
+          "Lena",
+          "Nein, die Blätter sollen direkt zusammenbleiben. Es ist ein kleines Gerät. Man drückt oben, und eine Metallklammer geht durch das Papier."
+        ],
+        [
+          "M2",
+          "Omar",
+          "Ah, ein Tacker. Willst du die Aushänge zusammenheften oder an die Wand hängen?"
+        ],
+        [
+          "F2",
+          "Lena",
+          "Nur zusammenheften. An die Wand sollen später einzelne Blätter. Danke. Im Kurs möchte ich üben, wie ich weiterspreche, wenn mir ein Wort fehlt."
+        ],
+        [
+          "M2",
+          "Omar",
+          "Dann benutzen wir diesmal andere Gegenstände. Du beschreibst zuerst den Zweck, ich frage bei zwei Möglichkeiten einmal nach. Wenn ich verstanden habe, wiederholst du das neue Wort im nächsten Satz."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-15k-a.mp3",
+      "sha256": "b1d0edfc996fc69f4cdbb3b80f1bd2006df9e8bd739077bfbe418aed8c667138",
+      "rollen": {
+        "Jan": "M2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Jan",
+          "Mein Lernziel für nächste Woche ist nicht, möglichst viele Begriffe auswendig zu lernen. Wenn mir ein Wort fehlt, will ich erst erklären, wozu der Gegenstand da ist. Danach prüfe ich mit einer gezielten Frage, ob mein Gegenüber ihn richtig verstanden hat. Beim Üben möchte ich einen Gegenstand im Kursraum und danach einen ganz anderen im Fahrradladen beschreiben."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-15k-b.mp3",
+      "sha256": "80aa3990ec807de0e639d06e135d6625b1cbf3379849fa9551bf012a57ca56fb",
+      "rollen": {
+        "Rosa": "F2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Rosa",
+          "Beim ersten Versuch habe ich nur von einem kleinen Ding für das Rad gesprochen. Tom dachte an eine Leuchte. Beim zweiten Versuch habe ich gesagt, dass es klingelt, wenn ich den Hebel drücke. Tom konnte die Klingel dann benennen. Er hat außerdem gefragt, ob es um ein Signal für andere oder um Licht geht. Diese Rückfrage würde ich beim nächsten Versuch behalten."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-16a.mp3",
+      "sha256": "7e745f149f366ca48010d8c0d696378b2877885474f8aa926b9d6b5480540bd0",
+      "rollen": {
+        "Nele": "F2",
+        "Tim": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Nele",
+          "Für unsere Lerngruppe brauche ich zwanzig doppelseitige Ausdrucke bis Freitagmittag. Auf Ihrer Website steht, dass man auch eine Datei schicken kann."
+        ],
+        [
+          "M2",
+          "Tim",
+          "Ja. Schicken Sie bitte eine PDF. Die Datei enthält nach Ihrer Beschreibung vier Seiten. Meinen Sie zwanzig Sätze mit je zwei Blättern oder zwanzig Blätter insgesamt?"
+        ],
+        [
+          "F2",
+          "Nele",
+          "Zwanzig vollständige Sätze, also insgesamt vierzig Blätter. Schwarzweiß reicht. Bitte heften Sie die Sätze noch nicht; wir wollen zuerst die Reihenfolge kontrollieren."
+        ],
+        [
+          "M2",
+          "Tim",
+          "Dann können wir erst einen Probedruck machen. Wenn Sie ihn bis Donnerstag um drei bestätigen, ist die Abholung Freitag ab zehn möglich."
+        ],
+        [
+          "F2",
+          "Nele",
+          "Ich kann den Probedruck Donnerstag nach der Arbeit erst um halb vier prüfen. Könnten Sie mir stattdessen schon am Mittwoch eine Datei zur Ansicht schicken?"
+        ],
+        [
+          "M2",
+          "Tim",
+          "Ich prüfe, ob das klappt, und schicke Ihnen ein Angebot. Wir drucken die übrigen Sätze erst, wenn Sie den Probedruck und den Preis bestätigt haben."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-16b.mp3",
+      "sha256": "24ac4c0e7d47318eddc78ae550ac8e42839e79aa433ba275fa51fdb740826cfa",
+      "rollen": {
+        "Pavel": "M2",
+        "Jasmin": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Pavel",
+          "Die Werkstatt hat geschrieben, sie prüft mein Fahrrad am Mittwoch. Heißt das, ich kann es Mittwochabend repariert abholen?"
+        ],
+        [
+          "F2",
+          "Jasmin",
+          "In der Nachricht steht nur, dass die Prüfung am Mittwoch stattfindet. Danach bekommst du eine Kostenschätzung. Erst wenn du zustimmst, beginnt die Reparatur."
+        ],
+        [
+          "M2",
+          "Pavel",
+          "Ich habe beim Abgeben gesagt, dass der Gang beim Treten manchmal springt. Die Werkstatt hat mir aber noch nicht gesagt, was genau gemacht werden muss."
+        ],
+        [
+          "F2",
+          "Jasmin",
+          "Dann frag, wann sie die Schätzung schicken und ob die Arbeit bis Freitag möglich wäre. Du brauchst das Rad doch Samstag."
+        ],
+        [
+          "M2",
+          "Pavel",
+          "Ja. Wenn es bis Freitag nicht fertig sein kann oder es mehr als achtzig Euro kosten würde, möchte ich vor der Reparatur entscheiden. Ich kann Mittwoch ab vier ans Telefon."
+        ],
+        [
+          "F2",
+          "Jasmin",
+          "Schreib diese beiden Bedingungen dazu. So weiß das Team, dass die Prüfung in Ordnung ist, aber noch kein Auftrag für die Reparatur vorliegt."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-16c.mp3",
+      "sha256": "3c120ed097248bdc255938c48a0a71c79eb99c85f1c5059fd76e0c9c2bf03ab6",
+      "rollen": {
+        "Alina": "F2",
+        "Nico": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Alina",
+          "Guten Tag, es geht um den Auftrag R acht: Die Vorhänge sind fertig. Ursprünglich wollte ich am Freitag selbst kommen, aber mein Dienst wurde verlängert."
+        ],
+        [
+          "M2",
+          "Nico",
+          "Sie können Samstag vor zwölf abholen. Wenn Freitag jemand anderes kommt, brauchen wir vorab eine Nachricht von Ihnen mit dem Namen der Person und der Auftragsnummer."
+        ],
+        [
+          "F2",
+          "Alina",
+          "Meine Nachbarin Tessa kann Freitag gegen halb fünf. Muss sie meine Rechnung im Original mitbringen?"
+        ],
+        [
+          "M2",
+          "Nico",
+          "Ein Foto der Abholbestätigung reicht im Geschäft. Bitte schicken Sie die Nachricht bis Freitag um zwei. Wir antworten dann, ob die Abholung für Tessa eingetragen wurde."
+        ],
+        [
+          "F2",
+          "Alina",
+          "Bis zwei schaffe ich es. Wenn bis drei keine Bestätigung kommt, soll Tessa nicht umsonst fahren. Dann komme ich lieber selbst am Samstag."
+        ],
+        [
+          "M2",
+          "Nico",
+          "Das ist sinnvoll. Erwähnen Sie bitte, dass die Vertretung nur für Freitag gilt; dann ist der Ersatzplan eindeutig."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-16k-a.mp3",
+      "sha256": "1ec8262ffd54913969e710d3539e3b705ca5789fc34d6ddb785228aa13293439",
+      "rollen": {
+        "Ari": "M2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Ari",
+          "Hier ist der Rahmenservice zur Anfrage L zwölf. Wir können das Bild prüfen und Ihnen danach sagen, ob nur der Rahmen ersetzt werden muss. Die Prüfung kostet sieben Euro. Wenn Sie danach den Rahmen bei uns bestellen, ziehen wir die sieben Euro vom Angebotspreis ab. Wir bestellen erst, wenn Sie Preis und Lieferzeit bestätigt haben."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-16k-b.mp3",
+      "sha256": "05a404ca5e49334ba21e3733627ebe9a935c5f1236f8d4bdcc1b0600d07d6b6e",
+      "rollen": {
+        "Eva": "F2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Eva",
+          "Die fertige Vereinsfahne zur Bestellung B vier ist am Freitag von fünfzehn bis achtzehn Uhr abholbereit. Wenn eine andere Person kommt, teilen Sie uns bitte bis Donnerstag um sechzehn Uhr ihren Namen mit. Nach unserer Bestätigung genügt ihr vor Ort die Abholnummer. Samstag ist nur zwischen zehn und elf Uhr geöffnet. Dafür brauchen Sie keinen neuen Auftrag."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-17a.mp3",
+      "sha256": "8b63e32eee359e053f1acddf6a1630193fdeefb7c4889d34864796b41afa7c6e",
+      "rollen": {
+        "Nora": "F2",
+        "Yusuf": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Nora",
+          "Bevor ich gehe, noch die Übergabe für den Kurs morgen. Die Stühle im Nachbarschaftshaus sind gezählt. Vierzehn stehen schon im Raum, für sechzehn Anmeldungen fehlen also zwei."
+        ],
+        [
+          "M2",
+          "Yusuf",
+          "Kann ich die beiden aus dem Nebenraum nehmen?"
+        ],
+        [
+          "F2",
+          "Nora",
+          "Mara hat sie uns angeboten, aber noch nicht bestätigt, dass der Nebenraum morgen früh offen ist. Sie meldet sich bis halb neun im Teamchat."
+        ],
+        [
+          "M2",
+          "Yusuf",
+          "Okay, ich prüfe ihre Nachricht um halb neun. Und den Schlüssel fürs Haus hole ich um acht am Empfang?"
+        ],
+        [
+          "F2",
+          "Nora",
+          "Den habe ich schon abgeholt. Er liegt im Umschlag mit deinem Namen. Was noch fehlt, ist die Prüfung vom Beamer. Ich habe ihn angeschlossen, aber das Bild blieb schwarz."
+        ],
+        [
+          "M2",
+          "Yusuf",
+          "Dann teste ich um acht ein anderes Kabel. Wenn bis neun kein Bild da ist, bringe ich die großen Ausdrucke aus dem Büro mit. Die Teilnehmer können trotzdem um zehn anfangen."
+        ],
+        [
+          "F2",
+          "Nora",
+          "Gut. Schreib bitte nur in den Teamchat, wenn das Bild wirklich da ist. Nicht einfach Beamer bereit, nur weil das Kabel drinsteckt."
+        ],
+        [
+          "M2",
+          "Yusuf",
+          "Mache ich. Falls Mara nicht antwortet, frage ich am Empfang nach zwei Klappstühlen. Ich halte beide Ergebnisse getrennt fest."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-17b.mp3",
+      "sha256": "dee171e36b91d17e58f0b5323d92492b57fbc72a0e96e9be5085a7904a4ef5c6",
+      "rollen": {
+        "Aylin": "F2",
+        "Tom": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Aylin",
+          "Tom, könntest du bis halb drei die Namensschilder für den Empfang drucken? Um drei kommen die Gäste. Ich bin noch am Eingang beschäftigt."
+        ],
+        [
+          "M2",
+          "Tom",
+          "Alle Schilder schaffe ich bis halb drei nicht. Ich muss erst die beiden Bestellungen prüfen, die der Fahrer um zwei abholt. Wie viele Gäste kommen wirklich um drei?"
+        ],
+        [
+          "F2",
+          "Aylin",
+          "Acht sind für drei angemeldet, die anderen zwölf erst für vier. Für die erste Gruppe reicht also ein kleiner Stapel."
+        ],
+        [
+          "M2",
+          "Tom",
+          "Die ersten acht kann ich nach der Abholung bis Viertel nach zwei drucken. Für die übrigen zwölf brauche ich die aktualisierte Liste. Im Ordner liegt nur die vom Montag."
+        ],
+        [
+          "F2",
+          "Aylin",
+          "Die aktuelle Liste kann ich dir bis zwei Uhr schicken. Ich übernehme die restlichen Schilder selbst, wenn Kollegin Emma mich um halb drei am Eingang ablöst."
+        ],
+        [
+          "M2",
+          "Tom",
+          "Hat Emma das schon bestätigt?"
+        ],
+        [
+          "F2",
+          "Aylin",
+          "Nein, ich frage sie gleich. Wenn sie nicht kann, übernehme ich die Schilder erst um drei und lege sie bis halb vier bereit. Das reicht auch."
+        ],
+        [
+          "M2",
+          "Tom",
+          "Einverstanden. Ich drucke nur aus der neuen Liste. Falls sie um zwei nicht da ist, melde ich mich gleich bei dir."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-17c.mp3",
+      "sha256": "68e9b73c91d11d3946a71e7ee46442f794bb449557612a719ec6fce40f62ff22",
+      "rollen": {
+        "Lea": "F2",
+        "Karim": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Lea",
+          "Karim, in der Nachricht an die Helfer steht Treffpunkt Nord. Seit heute steht auf dem Lageplan aber Treffpunkt West."
+        ],
+        [
+          "M2",
+          "Karim",
+          "Stimmt, die Nachricht habe ich um neun verschickt. Um zehn hat die Leitung den Eingang gewechselt. Ich habe danach nur den Plan aktualisiert."
+        ],
+        [
+          "F2",
+          "Lea",
+          "Dann haben die Helfer jetzt zwei verschiedene Angaben. Weißt du, ob die Lieferung auch zum Eingang West fahren soll?"
+        ],
+        [
+          "M2",
+          "Karim",
+          "Nein, auf dem neuen Plan steht West nur für die Helfer. Für die Lieferung frage ich beim Empfang nach. Die Lieferfirma schreibe ich bis dahin nicht an."
+        ],
+        [
+          "F2",
+          "Lea",
+          "Gut. Die Helfer brauchen aber schon jetzt die Korrektur. Es ist gleich zwölf, und der Treffpunkt ist um eins."
+        ],
+        [
+          "M2",
+          "Karim",
+          "Ich schicke eine kurze Nachricht an dieselbe Gruppe: Heute um eins am Eingang West. Die Nachricht von neun Uhr gilt nicht mehr."
+        ],
+        [
+          "F2",
+          "Lea",
+          "Kannst du Samira zusätzlich anrufen? Sie hat gesagt, dass ihr Handy unterwegs keine Nachrichten lädt."
+        ],
+        [
+          "M2",
+          "Karim",
+          "Ja. Ich notiere danach, wen ich erreicht habe. Am Nachmittag können wir klären, wie wir Plan und Rundnachricht beim nächsten Mal gleichzeitig aktualisieren."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-17k-a.mp3",
+      "sha256": "a1934255f8e9d6c52aa0f75f355c4e6e27a0d247010117bba67faf27eb16b559",
+      "rollen": {
+        "Emre": "M2",
+        "Tina": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Emre",
+          "Hier ist Emre aus der Frühschicht. Die acht Pakete für die Bibliothek sind eingepackt, aber nur sechs Adressen sind geprüft."
+        ],
+        [
+          "F2",
+          "Tina",
+          "Welche beiden fehlen?"
+        ],
+        [
+          "M2",
+          "Emre",
+          "Paket drei und sieben. Ruf bitte bis elf bei der Bibliothek an. Danach schreibst du die bestätigten Adressen auf die Etiketten."
+        ],
+        [
+          "F2",
+          "Tina",
+          "Der Fahrer kommt um zwölf. Wenn ich bis halb zwölf keine Bestätigung habe, gebe ich nur die sechs geprüften Pakete mit und melde die anderen zwei für morgen an."
+        ],
+        [
+          "M2",
+          "Emre",
+          "Genau. Lass sie bis dahin im Regal neben dem Tisch, damit sie niemand aus Versehen einlädt."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-17k-b.mp3",
+      "sha256": "6a31a090b93c233b9bd4e45e91fb46f9b852f45cbbc34ea9f831e6c578f21474",
+      "rollen": {
+        "Rosa": "F2",
+        "Jan": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Rosa",
+          "Jan, die Tischliste für den Empfang nennt Raum acht, aber die heute bestätigte Nachricht der Leitung nennt Raum sechs."
+        ],
+        [
+          "M2",
+          "Jan",
+          "Die Liste ist von gestern. Für die Gäste ist Raum sechs richtig. Ich ersetze die Liste bis Viertel vor drei und sage dem Empfang Bescheid."
+        ],
+        [
+          "F2",
+          "Rosa",
+          "Der Techniker baut gerade in Raum acht auf. Gilt die Änderung auch für seine Probe?"
+        ],
+        [
+          "M2",
+          "Jan",
+          "Das steht nicht in der Nachricht. Ich frage bei der Leitung nach. Bis dahin sage ich ihm nur, dass der Raum für die Gäste geändert wurde."
+        ],
+        [
+          "F2",
+          "Rosa",
+          "Gut, ich bitte den Empfang um eine kurze Bestätigung, sobald dort die neue Liste hängt."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-18a.mp3",
+      "sha256": "fd8f32900acb0cc696a7e7afbaf3883fc11ed049e56152b8cd29d76f5869ef51",
+      "rollen": {
+        "Derya": "F2",
+        "Paul": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Derya",
+          "Hast du die Nachricht im Viertelchat gesehen? Angeblich hat die Gemeinde beschlossen, den Lindenplatz für Autos zu sperren."
+        ],
+        [
+          "M2",
+          "Paul",
+          "Ich habe das Protokoll gelesen. Beschlossen wurde erst einmal eine Verkehrszählung. Die Sperrung ist ein Vorschlag vom Jugendbeirat."
+        ],
+        [
+          "F2",
+          "Derya",
+          "Aber in der Überschrift steht: Mehr Platz zum Spielen. Das klingt, als wäre schon alles entschieden."
+        ],
+        [
+          "M2",
+          "Paul",
+          "Stimmt, die Überschrift klingt so. Weiter unten steht: Die Zählung beginnt im Mai. Was danach passiert, steht noch nicht fest."
+        ],
+        [
+          "F2",
+          "Derya",
+          "Meine Nachbarin bekommt jeden Mittwoch eine Lieferung. Sie fragt sich, ob der Wagen dann noch bis zu ihrer Tür fahren kann."
+        ],
+        [
+          "M2",
+          "Paul",
+          "Das ist eine gute Frage für das öffentliche Gespräch am Donnerstag. Im Vorschlag steht noch nichts über Lieferzeiten."
+        ],
+        [
+          "F2",
+          "Derya",
+          "Ich frage dort auch, ob man einen Teil vom Platz zum Spielen nutzen kann, ohne alle Zufahrten zu sperren."
+        ],
+        [
+          "M2",
+          "Paul",
+          "Schreib der Nachbarin am besten vorab, dass aktuell keine Sperrung beschlossen ist. Dann weiß sie, warum wir nachfragen und was wir noch nicht wissen."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-18b.mp3",
+      "sha256": "e67722ba9653609f23ee470a2dca94d8e4a2834c6e2b21e182108fee6ac4e511",
+      "rollen": {
+        "Rosa": "F2",
+        "Niko": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Rosa",
+          "Für die Ausstellung habe ich ein Foto von der alten Bahnhofshalle gefunden. Das Archiv hat es auf neunzehnhundertachtundneunzig datiert. Auf dem Bild steht ein Schild mit Tagen für die Bücherausleihe."
+        ],
+        [
+          "M2",
+          "Niko",
+          "Dann können wir schreiben: Die Stadtbibliothek wurde neunzehnhundertachtundneunzig eröffnet."
+        ],
+        [
+          "F2",
+          "Rosa",
+          "So weit geht das Foto nicht. Es zeigt, dass damals in der Halle Bücher ausgeliehen wurden. Eine Eröffnung sehen wir darauf nicht."
+        ],
+        [
+          "M2",
+          "Niko",
+          "Stimmt. Frau Özdemir erzählt im Interview, dass sie in der Halle schon vor dem Umbau Bücher abgegeben hat. An das Jahr erinnert sie sich aber nicht."
+        ],
+        [
+          "F2",
+          "Rosa",
+          "Im Stadtblatt von zweitausenddrei habe ich dagegen ein klares Datum gefunden. Da steht, dass die umgebaute Halle am sechsten September als Stadtbibliothek eröffnet wurde."
+        ],
+        [
+          "M2",
+          "Niko",
+          "Dann machen wir zwei Zeilen. Spätestens neunzehnhundertachtundneunzig gab es eine Ausleihe. Zweitausenddrei wurde die umgebaute Halle als Stadtbibliothek eröffnet."
+        ],
+        [
+          "F2",
+          "Rosa",
+          "Und den Satz von Frau Özdemir setzen wir daneben als persönliche Erinnerung. Wir schreiben nicht, dass ihr Bericht das genaue Jahr belegt."
+        ],
+        [
+          "M2",
+          "Niko",
+          "Gute Idee. So passen Foto, Interview und Zeitungsnotiz zusammen, ohne dass wir aus ihnen mehr machen, als sie hergeben."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-18c.mp3",
+      "sha256": "20965298da35f62730db7a1d229ac613d272d007d3285a9d4b155b2167e2996d",
+      "rollen": {
+        "Amina": "F2",
+        "Ben": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Amina",
+          "Heute Abend wird im Bürgertreff über den Schulweg gesprochen. Ich würde gern sagen, dass die Kreuzung morgens für Kinder schlecht zu überblicken ist."
+        ],
+        [
+          "M2",
+          "Ben",
+          "Hast du ein Beispiel? Wenn du nur sagst, dass der ganze Weg gefährlich ist, weiß niemand, an welcher Stelle wir anfangen sollen."
+        ],
+        [
+          "F2",
+          "Amina",
+          "Vor dem Bäcker stehen Lieferwagen oft bis an die Ecke. Am Dienstag musste mein Sohn einen Schritt auf die Straße machen, um nach links zu sehen."
+        ],
+        [
+          "M2",
+          "Ben",
+          "Das kannst du genau so erzählen. Sag aber nicht, dass es jeden Tag passiert, wenn du nur am Dienstag darauf geachtet hast."
+        ],
+        [
+          "F2",
+          "Amina",
+          "Stimmt. Ich würde gern vorschlagen, die Lieferzone zur nächsten Einfahrt zu verschieben. Ob das mit den Geschäften klappt, weiß ich nicht."
+        ],
+        [
+          "M2",
+          "Ben",
+          "Du könntest fragen, ob Gemeinde und Geschäfte den Platz gemeinsam ansehen. Vielleicht gibt es auch eine kurze Lieferzeit, die nicht mit dem Schulbeginn zusammenfällt."
+        ],
+        [
+          "F2",
+          "Amina",
+          "Die Einladung sagt, dass wir heute Ideen sammeln. Wann bekommen wir etwas über das Ergebnis zu hören?"
+        ],
+        [
+          "M2",
+          "Ben",
+          "Bei der letzten Runde gab es danach eine Zusammenfassung. Frag heute am Ende, wo die Ergebnisse stehen und wie ein nächster Termin angekündigt wird."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-18k-a.mp3",
+      "sha256": "4dfea26727d1e3763b914bd6c983796e3a4dbb017b09eebdfa42f00e759275df",
+      "rollen": {
+        "Omar": "M2",
+        "Nele": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Omar",
+          "Im Infoblatt zum Bus steht, die Haltestelle Markt wird ab April geprüft. Im Gruppenchat steht dagegen, sie wird im April geschlossen."
+        ],
+        [
+          "F2",
+          "Nele",
+          "Im heutigen Protokoll finde ich nur eine Zählung. Der Bus hält vorerst weiter am Markt. Ob er danach anders fährt, ist offen."
+        ],
+        [
+          "M2",
+          "Omar",
+          "Ich betreue dienstags im Bürgerhaus eine Gruppe. Zwei Personen nehmen den Bus. Kann ich beim Treff am Freitag fragen, ob bei einer Änderung ein kurzer Fußweg möglich bleibt?"
+        ],
+        [
+          "F2",
+          "Nele",
+          "Ja. Gib deiner Gruppe aber vorerst keine neue Haltestelle durch. Falls du am Freitag nicht kommen kannst, nimmt das Büro Fragen bis Donnerstag per Briefkasten an."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-18k-b.mp3",
+      "sha256": "8f4d11a5749a996f63f0fc82008059706f6942ad3b898678856ac1dafa445e84",
+      "rollen": {
+        "Eva": "F2",
+        "Lennart": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Eva",
+          "Auf dem Bild für die Ausstellung sehen wir den ersten Bücherbus, den unser Archiv gefunden hat. Es ist aus dem Jahr neunzehnhundertneunzig."
+        ],
+        [
+          "M2",
+          "Lennart",
+          "Kann ich dann sagen, dass der Bus neunzehnhundertneunzig zum ersten Mal gefahren ist?"
+        ],
+        [
+          "F2",
+          "Eva",
+          "Nein. Eine Anzeige von neunzehnhundertachtundachtzig kündigt schon Fahrten an, aber wir wissen nicht, ob die damals wie geplant stattgefunden haben."
+        ],
+        [
+          "M2",
+          "Lennart",
+          "Dann sage ich: Fahrten waren achtundachtzig angekündigt. Auf einem Foto ist der Bus neunzig belegt. Für die allererste Fahrt haben wir keinen sicheren Nachweis."
+        ],
+        [
+          "F2",
+          "Eva",
+          "Genau. Vielleicht findet sich ein Bericht nach der angekündigten Fahrt. Ich suche im Archiv nach den Ausgaben der folgenden Woche."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-abschluss-a.mp3",
+      "sha256": "ee3b702978bb6a31c93439ea46bc7d8f1be424df4450a3abb1a2d7cfcd3c64e5",
+      "rollen": {
+        "Iva": "F2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Iva",
+          "Hallo, hier ist Iva vom Lerncafé. Für den Computerkurs am Dienstag ist jetzt ein Platz frei. Sie hatten sich allerdings ursprünglich für Donnerstag gemeldet. Am Donnerstag sind alle Plätze vergeben. Wenn Sie am Dienstag teilnehmen möchten, antworten Sie bitte bis Montagmittag auf die E-Mail, die wir Ihnen heute geschickt haben. Der Kurs beginnt um achtzehn Uhr, nicht um halb sechs wie in unserem ersten Programm. Ab Viertel vor sechs hilft eine Kollegin beim Einrichten. Ein Gerät ist nicht nötig; wir können eins bereitstellen. Schreiben Sie uns bitte bei der Zusage, wenn Sie eines brauchen."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-abschluss-b.mp3",
+      "sha256": "4f8ccf753a0400a3658dc7ecddfe6b083686c2876f1bf93851da61729a6bdd07",
+      "rollen": {
+        "Nora": "F2",
+        "Ibrahim": "M2"
+      },
+      "wortlaut": [
+        [
+          "F2",
+          "Nora",
+          "Der Dienstplan für Samstag ist gerade geändert worden. Ich stehe für acht Uhr am Empfang. Eigentlich sollte ich da die Materiallieferung kontrollieren."
+        ],
+        [
+          "M2",
+          "Ibrahim",
+          "Die Lieferung ist auf halb neun verschoben. Ich kann die Kisten annehmen, aber prüfen kann ich sie erst um neun. Beim Empfang bleibe ich nicht, weil ich vorher noch die Tür zur Werkstatt öffnen muss."
+        ],
+        [
+          "F2",
+          "Nora",
+          "Dann bleibe ich bis neun am Empfang. Braucht der Fahrer eine Unterschrift?"
+        ],
+        [
+          "M2",
+          "Ibrahim",
+          "Nur für die Anzahl der Kisten. Ob der Inhalt vollständig ist, kann ich erst nach dem Öffnen bestätigen. Falls eine Kiste fehlt, notiere ich das sofort. Die Bestandsliste schicke ich dir nach der Prüfung."
+        ],
+        [
+          "F2",
+          "Nora",
+          "Gut. Ich schreibe ins Teamheft, dass du die Lieferung annimmst und ich den Empfang übernehme. Das Ergebnis zur Vollständigkeit lassen wir offen, bis du geprüft hast."
+        ]
+      ]
+    },
+    {
+      "datei": "b1-abschluss-c.mp3",
+      "sha256": "e2eb4deb0e6e5005f8b1cf5c929892e6c0ed3ab209b8b5f37151bdae19ae0267",
+      "rollen": {
+        "Jonas": "M2",
+        "Eleni": "F2"
+      },
+      "wortlaut": [
+        [
+          "M2",
+          "Jonas",
+          "Ich wollte die Reparatur meines Radios am Freitag abholen, aber die Werkstatt hat gerade angerufen. Der Schalter ist fertig, doch das neue Kabel ist noch nicht geliefert."
+        ],
+        [
+          "F2",
+          "Eleni",
+          "Brauchst du das Radio unbedingt am Samstag?"
+        ],
+        [
+          "M2",
+          "Jonas",
+          "Für das Fest brauchen wir Musik. Zur Not nehme ich die kleine Box aus dem Vereinsraum. Ich weiß allerdings nicht, ob dort noch ein Ladekabel liegt."
+        ],
+        [
+          "F2",
+          "Eleni",
+          "Ich bin Freitag bis fünf im Vereinsraum und kann das prüfen. Sag dem Reparaturdienst aber nicht, dass er dir das Radio ohne Kabel mitgeben soll. Vielleicht ist es gar nicht sicher zu benutzen."
+        ],
+        [
+          "M2",
+          "Jonas",
+          "Mache ich nicht. Ich bitte die Werkstatt, mir bis Freitagmittag zu sagen, ob die Reparatur rechtzeitig fertig wird. Falls nicht, frage ich nach einem neuen Termin."
+        ],
+        [
+          "F2",
+          "Eleni",
+          "Dann bestätige ich dir Freitag bis fünf, ob Box und Ladekabel bereitliegen. Wenn etwas fehlt, können wir beim Festteam nach Ersatz fragen."
+        ]
+      ]
+    }
+  ]
+}
