@@ -87,4 +87,4 @@ h1,h2,legend,summary { overflow-wrap: anywhere; }
 #a2-formular fieldset { min-width: 0; }
 
 @page{size:A4;margin:13mm 14mm}
-@media print{body{font-size:10.5pt}details{display:none!important}h2{break-after:avoid-page}fieldset{break-inside:avoid-page}}
+@media print{body{font-size:10.5pt}details:not([open]){display:none}h2{break-after:avoid-page}fieldset{break-inside:avoid-page}}

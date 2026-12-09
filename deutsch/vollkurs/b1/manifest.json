@@ -1,0 +1,294 @@
+[
+  {
+    "id": "b1-01a",
+    "titel": "Stellenangebote vergleichen und begründet auswählen"
+  },
+  {
+    "id": "b1-01b",
+    "titel": "Ein berufliches Vorgespräch führen und offene Bedingungen klären"
+  },
+  {
+    "id": "b1-01c",
+    "titel": "Berufliche Erfahrung mit passenden Beispielen belegen"
+  },
+  {
+    "id": "b1-01-check",
+    "titel": "Zwei Angebote abwägen und den nächsten Schritt vorschlagen"
+  },
+  {
+    "id": "b1-02a",
+    "titel": "Regeln, Empfehlungen und offene Fragen auseinanderhalten"
+  },
+  {
+    "id": "b1-02b",
+    "titel": "Eine Änderung vorschlagen und Verbindliches bestätigen"
+  },
+  {
+    "id": "b1-02c",
+    "titel": "Widersprüchliche Hinweise klären und eine Übergabe bestätigen"
+  },
+  {
+    "id": "b1-02-check",
+    "titel": "Eine Änderung im Einsatzplan zuverlässig klären"
+  },
+  {
+    "id": "b1-03a",
+    "titel": "Eine Beschwerde belegen und eine machbare Lösung anfragen"
+  },
+  {
+    "id": "b1-03b",
+    "titel": "Einen Konflikt besprechen und einen Kompromiss erproben"
+  },
+  {
+    "id": "b1-03c",
+    "titel": "Auf eine Beschwerde antworten und eine Zusage absichern"
+  },
+  {
+    "id": "b1-03-check",
+    "titel": "Bei einem Mangel nachfassen und eine Ersatzlösung wählen"
+  },
+  {
+    "id": "b1-04a",
+    "titel": "Eine Meinung begründen, ohne mehr zu behaupten als belegt ist"
+  },
+  {
+    "id": "b1-04b",
+    "titel": "Auf einen Einwand eingehen und einen Vorschlag verändern"
+  },
+  {
+    "id": "b1-04c",
+    "titel": "Einen Kompromiss zusammenfassen und offene Punkte festhalten"
+  },
+  {
+    "id": "b1-04-check",
+    "titel": "Eine gemeinsame Entscheidung mit unsicheren Ergebnissen vorbereiten"
+  },
+  {
+    "id": "b1-05a",
+    "titel": "Sich in einer neuen Nachbarschaft informieren und beteiligen"
+  },
+  {
+    "id": "b1-05b",
+    "titel": "Ein ehrenamtliches Angebot auswählen und Grenzen vereinbaren"
+  },
+  {
+    "id": "b1-05c",
+    "titel": "Zugangshürden erfragen und einen offenen Treff verständlich planen"
+  },
+  {
+    "id": "b1-05-check",
+    "titel": "Einen passenden Einstieg in ein gemeinsames Projekt vermitteln"
+  },
+  {
+    "id": "b1-06a",
+    "titel": "Örtliche Umweltinformationen prüfen und verständlich weitergeben"
+  },
+  {
+    "id": "b1-06b",
+    "titel": "Eine alltagstaugliche Maßnahme erproben und Ergebnisse einordnen"
+  },
+  {
+    "id": "b1-06c",
+    "titel": "Zwei Wege im Alltag vergleichen und einen Ersatzplan vereinbaren"
+  },
+  {
+    "id": "b1-06-check",
+    "titel": "Eine Alltagsmaßnahme mit begrenzten Mitteln planen und auswerten"
+  },
+  {
+    "id": "b1-07a",
+    "titel": "Eine formelle Anfrage mit klarem Betreff und konkreter Bitte schreiben"
+  },
+  {
+    "id": "b1-07b",
+    "titel": "Dieselbe Lage für zwei Empfänger passend formulieren"
+  },
+  {
+    "id": "b1-07c",
+    "titel": "Eine Anlage nachreichen und sachlich um Rückmeldung bitten"
+  },
+  {
+    "id": "b1-07-check",
+    "titel": "Eine formelle Anfrage und eine passende Teamnachricht schreiben"
+  },
+  {
+    "id": "b1-08a",
+    "titel": "DTZ-Training: Hörinformationen nach Zweck, Ort und Ausnahme ordnen"
+  },
+  {
+    "id": "b1-08b",
+    "titel": "DTZ-Training: Einen Schreibauftrag vollständig und passend beantworten"
+  },
+  {
+    "id": "b1-08c",
+    "titel": "DTZ-Training: Kurz vorstellen, über Erfahrungen sprechen und gemeinsam planen"
+  },
+  {
+    "id": "b1-08-check",
+    "titel": "DTZ-naher Vier-Fertigkeiten-Check mit eigenen Aufgaben"
+  },
+  {
+    "id": "b1-09a",
+    "titel": "Ein Filmprogramm vergleichen und begründet empfehlen"
+  },
+  {
+    "id": "b1-09b",
+    "titel": "Eine Schlagzeile prüfen und eine Meldung richtigstellen"
+  },
+  {
+    "id": "b1-09c",
+    "titel": "Werbung, Erfahrung und überprüfbare Hinweise unterscheiden"
+  },
+  {
+    "id": "b1-09-check",
+    "titel": "Medienangebote auswählen und Quellen richtig wiedergeben"
+  },
+  {
+    "id": "b1-10a",
+    "titel": "Informationen für zwei unterschiedliche Gruppen vorbereiten"
+  },
+  {
+    "id": "b1-10b",
+    "titel": "Mitteilungen gezielt anpassen und eine Störung beschreiben"
+  },
+  {
+    "id": "b1-10c",
+    "titel": "Für eine Terminabfrage nur notwendige Angaben teilen"
+  },
+  {
+    "id": "b1-10-check",
+    "titel": "Eine Online-Anmeldung in zwei Schritten klären"
+  },
+  {
+    "id": "b1-11a",
+    "titel": "Ein Rabattangebot am eigenen Bedarf messen"
+  },
+  {
+    "id": "b1-11b",
+    "titel": "Leihangebote mit unterschiedlichen Bedingungen vergleichen"
+  },
+  {
+    "id": "b1-11c",
+    "titel": "Eine Abweichung belegen und eine passende Lösung erfragen"
+  },
+  {
+    "id": "b1-11-check",
+    "titel": "Angebot, Bedarf und Reklamation zusammenführen"
+  },
+  {
+    "id": "b1-12a",
+    "titel": "Erinnerungen und Veränderungen verständlich erzählen"
+  },
+  {
+    "id": "b1-12b",
+    "titel": "Zu einem Erzählabend einladen, ohne Auskunft zu verlangen"
+  },
+  {
+    "id": "b1-12c",
+    "titel": "Unterschiedliche Sichtweisen auf einen vertrauten Ort vermitteln"
+  },
+  {
+    "id": "b1-12-check",
+    "titel": "Vertraute Orte für neue Gäste erklären"
+  },
+  {
+    "id": "b1-13a",
+    "titel": "Einen guten Alltagsmoment anschaulich erzählen"
+  },
+  {
+    "id": "b1-13b",
+    "titel": "Einen kleinen Plan ausprobieren und ehrlich auswerten"
+  },
+  {
+    "id": "b1-13c",
+    "titel": "Wertschätzend reagieren und einen gemeinsamen Vorschlag machen"
+  },
+  {
+    "id": "b1-13-check",
+    "titel": "Aus guten Momenten einen passenden kleinen Plan entwickeln"
+  },
+  {
+    "id": "b1-14a",
+    "titel": "Beschwerden beschreiben, ohne eine Ursache zu behaupten"
+  },
+  {
+    "id": "b1-14b",
+    "titel": "Eine geänderte Praxiseinladung verstehen und bestätigen"
+  },
+  {
+    "id": "b1-14c",
+    "titel": "Nach einem Praxisgespräch Vereinbartes und Offenes trennen"
+  },
+  {
+    "id": "b1-14-check",
+    "titel": "Informationen vor und nach einem Termin richtig weitergeben"
+  },
+  {
+    "id": "b1-15a",
+    "titel": "Eine konkrete Sprachhürde in eine gezielte Übung verwandeln"
+  },
+  {
+    "id": "b1-15b",
+    "titel": "Rückmeldung erfragen und beim zweiten Versuch gezielt anwenden"
+  },
+  {
+    "id": "b1-15c",
+    "titel": "Unbekannte Wörter umschreiben und Missverständnisse klären"
+  },
+  {
+    "id": "b1-15-check",
+    "titel": "Eine Lernstrategie auswählen, testen und auswerten"
+  },
+  {
+    "id": "b1-16a",
+    "titel": "Einen Dienstleistungsauftrag so beschreiben, dass das Ergebnis stimmt"
+  },
+  {
+    "id": "b1-16b",
+    "titel": "Prüfung, Kostenschätzung und Auftrag unterscheiden"
+  },
+  {
+    "id": "b1-16c",
+    "titel": "Eine Abholung durch eine andere Person verlässlich organisieren"
+  },
+  {
+    "id": "b1-16-check",
+    "titel": "Ein Serviceangebot prüfen und eine passende Abholung vereinbaren"
+  },
+  {
+    "id": "b1-17a",
+    "titel": "Eine Schicht so übergeben, dass nichts offen bleibt"
+  },
+  {
+    "id": "b1-17b",
+    "titel": "Hilfe anbieten, ohne zu viel zu versprechen"
+  },
+  {
+    "id": "b1-17c",
+    "titel": "Einen Fehler ansprechen und richtigstellen"
+  },
+  {
+    "id": "b1-17-check",
+    "titel": "Offene Aufgaben und Korrekturen sicher weitergeben"
+  },
+  {
+    "id": "b1-18a",
+    "titel": "Vorschlag und Beschluss auseinanderhalten"
+  },
+  {
+    "id": "b1-18b",
+    "titel": "Geschichte aus unterschiedlichen Quellen erzählen"
+  },
+  {
+    "id": "b1-18c",
+    "titel": "Ein Anliegen im Viertel begründen und nachfassen"
+  },
+  {
+    "id": "b1-18-check",
+    "titel": "Eine lokale Meldung prüfen und eine Frage einreichen"
+  },
+  {
+    "id": "b1-abschluss",
+    "titel": "B1-Abschlusscheck: Informationen klären und gemeinsam handeln"
+  }
+]

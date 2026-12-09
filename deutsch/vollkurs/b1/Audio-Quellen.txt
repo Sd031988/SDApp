@@ -1,0 +1,6 @@
+The SD Hub | Deutsch B1
+
+94 eigenständig verfasste Hörtexte mit synthetischen Stimmen F2/M2 als feste MP3s. Keine menschlichen Aufnahmen. b1-audio/b1-Provenienz.json enthält Wortlaut, Rollen und Prüfsummen.
+
+Modell: https://huggingface.co/apptor/apptor-tiny-tts/tree/0b6962273a1d6618f250cdbd621b56ba04b62cef
+Laut Modellkarte: Code und Gewichte Apache 2.0; Vocos MIT; synthetische Qwen3-TTS-Trainingssprache und deutsche CC0-Common-Voice-Texte. Modellgewichte werden nicht mitgeliefert.
