@@ -5,12 +5,14 @@ on:
     paths:
       - "deutsch/**"
       - "tests/deutsch-quality.test.cjs"
+      - "tests/deutsch-b1-hoerdialoge.test.cjs"
       - "index.html"
       - ".github/workflows/deutsch-quality.yml"
   pull_request:
     paths:
       - "deutsch/**"
       - "tests/deutsch-quality.test.cjs"
+      - "tests/deutsch-b1-hoerdialoge.test.cjs"
       - "index.html"
   workflow_dispatch:
 permissions:
@@ -25,4 +27,4 @@ jobs:
         with:
           node-version: "22"
       - name: Check all learning levels, course translations and B1 exam material
-        run: node --test tests/deutsch-quality.test.cjs
+        run: node --test tests/deutsch-quality.test.cjs tests/deutsch-b1-hoerdialoge.test.cjs
