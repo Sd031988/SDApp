@@ -61,9 +61,17 @@
     if (nr === lauf && opt && opt.fertig) opt.fertig({geraet: geraetGenutzt});
   }
   function sprich(text, opt) { return abspielen([[0, text]], opt); }
+  // Feste Stimmnamen (Katja, Conrad, …) bleiben bei ihrer Stimme, auch wenn die andere Person zuerst spricht.
+  // Rollen wie „Beraterin“ folgen weiterhin der Reihenfolge im Dialog.
+  function stimmeVon(rolle, rollen) {
+    const fest = {"de-DE-KatjaNeural": 0, "de-DE-ConradNeural": 1, "de-DE-AmalaNeural": 2, "de-DE-KillianNeural": 3};
+    if (Object.prototype.hasOwnProperty.call(fest, rolle)) return fest[rolle];
+    const i = rollen.indexOf(rolle);
+    return i < 0 ? 0 : i;
+  }
   function dialog(turns, opt) {
     const rollen = [...new Set(turns.map(t => t[0]))];
-    return abspielen(turns.map(t => [rollen.indexOf(t[0]), t[1]]), opt);
+    return abspielen(turns.map(t => [stimmeVon(t[0], rollen), t[1]]), opt);
   }
   function stopp() {
     lauf++;
