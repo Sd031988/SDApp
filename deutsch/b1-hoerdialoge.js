@@ -64,8 +64,11 @@
       abspielen.textContent = "Hördialog abspielen";
       abspielen.setAttribute("aria-label", item.title + " abspielen");
       abspielen.addEventListener("click", function () {
-        if (!window.SDB1Ton) return;
-        window.SDB1Ton.dialog(item.turns);
+        const ton = window.SDB1Ton;
+        if (!ton) { status.textContent = "Audio ist auf diesem Gerät nicht verfügbar."; return; }
+        ton.dialog(item.turns, {fertig: function (r) {
+          if (r && r.stumm) status.textContent = "Audio ist auf diesem Gerät nicht verfügbar.";
+        }});
       });
       artikel.appendChild(abspielen);
       const stoppen = document.createElement("button");
@@ -102,7 +105,9 @@
         const gewaehlt = artikel.querySelector('input[name="' + name + '"]:checked');
         if (!gewaehlt) { status.textContent = "Bitte wähle eine Antwort."; return; }
         const richtig = Number(gewaehlt.value) === frage[3];
-        status.textContent = richtig ? "Richtig." : "Noch nicht. Die passende Antwort lautet: " + frage[2][frage[3]] + ".";
+        const loesung = frage[2][frage[3]];
+        const satz = /[.!?]$/.test(loesung) ? loesung : loesung + ".";
+        status.textContent = richtig ? "Richtig." : "Noch nicht. Die passende Antwort lautet: " + satz;
       });
       artikel.appendChild(pruefen);
       artikel.appendChild(status);
