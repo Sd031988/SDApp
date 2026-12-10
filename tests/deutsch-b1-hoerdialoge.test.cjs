@@ -22,32 +22,42 @@ function parseSrc(src) {
   return {text: url.searchParams.get("text"), voice: url.searchParams.get("voice")};
 }
 
-function loadTon(mode) {
+function loadTon(anfang) {
   const plays = [];
   const spoken = [];
-  let pending = null;
+  const pausiert = [];
+  let pending = null, aktiv = null, mode = anfang;
   function Audio() {
     this.src = "";
     this.preload = "";
+    this._spielt = false;
     this.onended = null;
     this.onerror = null;
     this.onplaying = null;
   }
   Audio.prototype.setAttribute = function () {};
   Audio.prototype.removeAttribute = function (name) { if (name === "src") this.src = ""; };
-  Audio.prototype.load = function () {};
+  Audio.prototype.load = function () {
+    if (typeof this.onerror === "function") this.onerror();
+  };
   Audio.prototype.pause = function () {
-    if (typeof this.onended === "function") this.onended();
+    if (this._spielt && this.src) pausiert.push(this.src);
+    this._spielt = false;
+    if (aktiv === this) aktiv = null;
   };
   Audio.prototype.play = function () {
     const self = this;
     plays.push(self.src);
+    self._spielt = true;
+    aktiv = self;
     if (mode === "reject") return Promise.reject(new Error("audio"));
     if (mode === "step") {
       return new Promise(resolve => {
         pending = () => {
           if (typeof self.onplaying === "function") self.onplaying();
           if (typeof self.onended === "function") self.onended();
+          self._spielt = false;
+          if (aktiv === self) aktiv = null;
           resolve();
         };
       });
@@ -55,6 +65,8 @@ function loadTon(mode) {
     queueMicrotask(() => {
       if (typeof self.onplaying === "function") self.onplaying();
       if (typeof self.onended === "function") self.onended();
+      self._spielt = false;
+      if (aktiv === self) aktiv = null;
     });
     return Promise.resolve();
   };
@@ -88,9 +100,13 @@ function loadTon(mode) {
   sandbox.window.window = sandbox.window;
   vm.runInNewContext(load("deutsch/b1-ton.js"), sandbox, {filename: "deutsch/b1-ton.js"});
   return {
+    window: sandbox.window,
     ton: sandbox.window.SDB1Ton,
     plays,
     spoken,
+    pausiert,
+    spielt() { return aktiv && aktiv._spielt ? aktiv.src : ""; },
+    setMode(m) { mode = m; },
     release() {
       const fertig = pending;
       pending = null;
@@ -187,22 +203,51 @@ test("ein neuer Dialog bricht die alte Wiedergabe ab", async () => {
   const env = loadTon("step");
   const erste = env.ton.dialog(sport.turns);
   assert.equal(env.plays.length, 1);
+  assert.equal(parseSrc(env.spielt()).text, sport.turns[0][1]);
   const zweite = env.ton.dialog(kino.turns);
-  assert.equal(parseSrc(env.plays[0]).text, sport.turns[0][1]);
+  await erste;
+  assert.deepEqual(env.pausiert.map(src => parseSrc(src).text), [sport.turns[0][1]]);
+  assert.equal(parseSrc(env.spielt()).text, kino.turns[0][1]);
   env.release();
   await new Promise(r => setImmediate(r));
   env.release();
   await zweite;
   assert.deepEqual(env.plays.slice(1).map(parseSrc), hier(kino.turns.map(([voice, text]) => ({text, voice}))));
   assert.equal(env.plays.some(src => parseSrc(src).text === sport.turns[1][1]), false);
-  erste.catch(() => {});
+  assert.equal(env.spielt(), "");
+});
+
+test("abgebrochene Wiedergabe zählt nicht als Ausfall der Serverstimme", async () => {
+  const dialoge = loadDialoge();
+  const env = loadTon("step");
+  env.ton.dialog(dialoge[0].turns);
+  env.ton.dialog(dialoge[7].turns);
+  env.ton.dialog(dialoge[1].turns);
+  env.setMode("auto");
+  const zug = dialoge.find(d => d.title === "Zugverspätung");
+  const vorher = env.plays.length, gesprochen = env.spoken.length;
+  await env.ton.dialog(zug.turns);
+  assert.deepEqual(env.plays.slice(vorher).map(parseSrc), hier(zug.turns.map(([voice, text]) => ({text, voice}))));
+  assert.equal(env.spoken.length, gesprochen);
 });
 
 test("ohne Audiodatei spricht das Gerät die Beiträge trotzdem der Reihe nach", async () => {
   const dialog = loadDialoge().find(d => d.title === "Restaurant-Reservierung");
   const env = loadTon("reject");
-  await env.ton.dialog(dialog.turns);
+  let ergebnis;
+  await env.ton.dialog(dialog.turns, {fertig: r => { ergebnis = hier(r); }});
   assert.deepEqual(env.spoken, hier(dialog.turns.map(t => t[1])));
+  assert.deepEqual(ergebnis, {geraet: true, stumm: false});
+});
+
+test("ohne Server- und ohne Gerätestimme meldet die Wiedergabe Stille", async () => {
+  const dialog = loadDialoge().find(d => d.title === "Sport");
+  const env = loadTon("reject");
+  delete env.window.speechSynthesis;
+  let ergebnis;
+  await env.ton.dialog(dialog.turns, {fertig: r => { ergebnis = hier(r); }});
+  assert.equal(env.spoken.length, 0);
+  assert.deepEqual(ergebnis, {geraet: false, stumm: true});
 });
 
 test("benannte Rollen behalten die bisherige Stimmreihenfolge", async () => {
