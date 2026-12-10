@@ -50,7 +50,7 @@ function loadTon(anfang) {
     plays.push(self.src);
     self._spielt = true;
     aktiv = self;
-    if (mode === "reject") return Promise.reject(new Error("audio"));
+    if (mode === "reject" || mode === "speak-error" || (mode === "partial" && plays.length > 1)) return Promise.reject(new Error("audio"));
     if (mode === "step") {
       return new Promise(resolve => {
         pending = () => {
@@ -76,6 +76,7 @@ function loadTon(anfang) {
     this.rate = 1;
     this.pitch = 1;
     this.voice = null;
+    this.onstart = null;
     this.onend = null;
     this.onerror = null;
   }
@@ -86,7 +87,12 @@ function loadTon(anfang) {
     getVoices() { return []; },
     cancel() {},
     resume() {},
-    speak(u) { spoken.push(u.text); if (typeof u.onend === "function") u.onend(); }
+    speak(u) {
+      if (mode === "speak-error" || mode === "partial") { if (typeof u.onerror === "function") u.onerror(); return; }
+      if (typeof u.onstart === "function") u.onstart();
+      spoken.push(u.text);
+      if (typeof u.onend === "function") u.onend();
+    }
   };
   const sandbox = {
     window: {speechSynthesis},
@@ -237,7 +243,24 @@ test("ohne Audiodatei spricht das Gerät die Beiträge trotzdem der Reihe nach",
   let ergebnis;
   await env.ton.dialog(dialog.turns, {fertig: r => { ergebnis = hier(r); }});
   assert.deepEqual(env.spoken, hier(dialog.turns.map(t => t[1])));
-  assert.deepEqual(ergebnis, {geraet: true, stumm: false});
+  assert.deepEqual(ergebnis, {geraet: true, stumm: false, ausfall: false});
+});
+
+test("ein Fehler der Gerätestimme vor dem Beginn gilt als nicht gehört", async () => {
+  const dialog = loadDialoge().find(d => d.title === "Sport");
+  const env = loadTon("speak-error");
+  let ergebnis;
+  await env.ton.dialog(dialog.turns, {fertig: r => { ergebnis = hier(r); }});
+  assert.equal(env.spoken.length, 0);
+  assert.deepEqual(ergebnis, {geraet: false, stumm: true, ausfall: true});
+});
+
+test("ein später ausgefallener Beitrag wird gemeldet, auch wenn der erste zu hören war", async () => {
+  const dialog = loadDialoge().find(d => d.title === "Sport");
+  const env = loadTon("partial");
+  let ergebnis;
+  await env.ton.dialog(dialog.turns, {fertig: r => { ergebnis = hier(r); }});
+  assert.deepEqual(ergebnis, {geraet: false, stumm: false, ausfall: true});
 });
 
 test("ohne Server- und ohne Gerätestimme meldet die Wiedergabe Stille", async () => {
@@ -247,7 +270,7 @@ test("ohne Server- und ohne Gerätestimme meldet die Wiedergabe Stille", async (
   let ergebnis;
   await env.ton.dialog(dialog.turns, {fertig: r => { ergebnis = hier(r); }});
   assert.equal(env.spoken.length, 0);
-  assert.deepEqual(ergebnis, {geraet: false, stumm: true});
+  assert.deepEqual(ergebnis, {geraet: false, stumm: true, ausfall: true});
 });
 
 test("benannte Rollen behalten die bisherige Stimmreihenfolge", async () => {
@@ -265,6 +288,9 @@ test("die Prüfungsseite bindet die Dialoge ein und lässt die sechs MP3-Sätze 
   assert.deepEqual(saetze, ["dtz-1", "dtz-2", "telc-1", "telc-2", "goethe-1", "goethe-2"]);
   assert.match(seite, /id="b1-hoerdialoge"/);
   assert.match(seite, /src="b1-hoerdialoge\.js/);
-  assert.match(seite, /src="b1-ton\.js/);
+  assert.match(seite, /src="b1-ton\.js\?v=4"/);
   assert.equal(seite.includes("b1-musterpruefungen.js"), false);
+  for (const datei of ["deutsch/index.html", "deutsch/b1-pruefung-archiv.html", "deutsch/b1-pruefung.html"]) {
+    assert.deepEqual([...load(datei).matchAll(/b1-ton\.js\?v=(\d+)/g)].map(m => m[1]), ["4"], datei);
+  }
 });

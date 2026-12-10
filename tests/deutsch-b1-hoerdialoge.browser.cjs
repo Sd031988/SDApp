@@ -73,10 +73,10 @@ const server = http.createServer((req, res) => {
     const sport = page.locator('article[data-title="Sport"]');
     await sport.getByLabel("Er ist krank.").click();
     await sport.getByRole("button", {name: "Sport Antwort prüfen"}).click();
-    assert.equal(await sport.locator(".feedback").textContent(), "Noch nicht. Die passende Antwort lautet: Er muss arbeiten.");
+    assert.equal(await sport.locator(".antwort").textContent(), "Noch nicht. Die passende Antwort lautet: Er muss arbeiten.");
     await sport.getByLabel("Er muss arbeiten.").click();
     await sport.getByRole("button", {name: "Sport Antwort prüfen"}).click();
-    assert.equal(await sport.locator(".feedback").textContent(), "Richtig.");
+    assert.equal(await sport.locator(".antwort").textContent(), "Richtig.");
     const still = await browser.newPage({locale: "de-DE", viewport: {width: 390, height: 844}});
     const stillErrors = [];
     still.on("pageerror", e => stillErrors.push(e.message));
@@ -93,10 +93,24 @@ const server = http.createServer((req, res) => {
       };
     });
     await still.goto(base + "/deutsch/b1-pruefung.html");
-    await still.getByRole("button", {name: "Bibliothek abspielen"}).click();
-    const hinweis = still.locator('article[data-title="Bibliothek"] .feedback');
+    const bibliothek = still.locator('article[data-title="Bibliothek"]');
+    await bibliothek.getByLabel("Einen Monat").click();
+    await bibliothek.getByRole("button", {name: "Bibliothek Antwort prüfen"}).click();
+    await bibliothek.getByRole("button", {name: "Bibliothek abspielen"}).click();
+    const hinweis = bibliothek.locator(".ton-hinweis");
     await hinweis.filter({hasText: "Audio ist auf diesem Gerät nicht verfügbar."}).waitFor();
-    assert.equal(await hinweis.textContent(), "Audio ist auf diesem Gerät nicht verfügbar.");
+    assert.equal(await bibliothek.locator(".antwort").textContent(), "Noch nicht. Die passende Antwort lautet: Eine Woche.");
+    await still.evaluate(() => {
+      window.SpeechSynthesisUtterance = function () { this.onstart = null; this.onend = null; this.onerror = null; };
+      window.speechSynthesis = {
+        speaking: false, pending: false, paused: false,
+        getVoices: () => [], cancel() {}, resume() {},
+        speak(u) { if (typeof u.onstart === "function") u.onstart(); if (typeof u.onend === "function") u.onend(); }
+      };
+    });
+    await bibliothek.getByRole("button", {name: "Bibliothek abspielen"}).click();
+    await still.waitForFunction(() => document.querySelector('article[data-title="Bibliothek"] .ton-hinweis').textContent === "");
+    assert.equal(await bibliothek.locator(".antwort").textContent(), "Noch nicht. Die passende Antwort lautet: Eine Woche.");
     assert.deepEqual(stillErrors, []);
     await still.close();
     for (const width of [390, 1280]) {

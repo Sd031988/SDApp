@@ -58,6 +58,17 @@
       const kopf = document.createElement("h3");
       kopf.textContent = item.title;
       artikel.appendChild(kopf);
+      const hinweis = document.createElement("p");
+      hinweis.className = "feedback ton-hinweis";
+      hinweis.setAttribute("role", "status");
+      const status = document.createElement("p");
+      status.className = "feedback antwort";
+      status.setAttribute("role", "status");
+      function zeigeTon(r) {
+        if (r && r.ausfall) {
+          hinweis.textContent = r.stumm ? "Audio ist auf diesem Gerät nicht verfügbar." : "Ein Teil des Dialogs konnte nicht abgespielt werden.";
+        } else hinweis.textContent = "";
+      }
       const abspielen = document.createElement("button");
       abspielen.type = "button";
       abspielen.className = "b1-dialog-play";
@@ -65,10 +76,8 @@
       abspielen.setAttribute("aria-label", item.title + " abspielen");
       abspielen.addEventListener("click", function () {
         const ton = window.SDB1Ton;
-        if (!ton) { status.textContent = "Audio ist auf diesem Gerät nicht verfügbar."; return; }
-        ton.dialog(item.turns, {fertig: function (r) {
-          if (r && r.stumm) status.textContent = "Audio ist auf diesem Gerät nicht verfügbar.";
-        }});
+        if (!ton) { zeigeTon({ausfall: true, stumm: true}); return; }
+        ton.dialog(item.turns, {fertig: zeigeTon});
       });
       artikel.appendChild(abspielen);
       const stoppen = document.createElement("button");
@@ -98,9 +107,6 @@
       pruefen.type = "button";
       pruefen.textContent = "Antwort prüfen";
       pruefen.setAttribute("aria-label", item.title + " Antwort prüfen");
-      const status = document.createElement("p");
-      status.className = "feedback";
-      status.setAttribute("role", "status");
       pruefen.addEventListener("click", function () {
         const gewaehlt = artikel.querySelector('input[name="' + name + '"]:checked');
         if (!gewaehlt) { status.textContent = "Bitte wähle eine Antwort."; return; }
@@ -109,6 +115,7 @@
         const satz = /[.!?]$/.test(loesung) ? loesung : loesung + ".";
         status.textContent = richtig ? "Richtig." : "Noch nicht. Die passende Antwort lautet: " + satz;
       });
+      artikel.appendChild(hinweis);
       artikel.appendChild(pruefen);
       artikel.appendChild(status);
       host.appendChild(artikel);
