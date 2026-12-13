@@ -21,7 +21,7 @@
   const WEBLLM_URL = 'https://esm.run/@mlc-ai/web-llm@0.2.83';
   // Gleiche Modelle wie im KI-Assistenten -> derselbe Download fuer alle
   // Apps. Katalog, automatische Auswahl und Absturz-Schutz: sd-lotse-modelle.js
-  const MODELLE_URL = new URL('sd-lotse-modelle.js?v=2', SKRIPT_URL).href;
+  const MODELLE_URL = new URL('sd-lotse-modelle.js?v=4', SKRIPT_URL).href;
   const modelleBereit = window.SDLotseModelle ? Promise.resolve(window.SDLotseModelle) : new Promise((ok, fehler) => {
     const sc = document.createElement('script');
     sc.src = MODELLE_URL;
@@ -406,7 +406,142 @@
   // ------------------------------------------------------------
   // SD Lotse (lokal)
   // ------------------------------------------------------------
-  const lotse = { lib: null, engine: null, modellId: null, gpu: null, ladeVersprechen: null, aktuellerStream: null };
+  const lotse = { lib: null, engine: null, modellId: null, gpu: null, ladeVersprechen: null, aktuellerStream: null, worker: null, bereinigung: Promise.resolve(), generierung: null };
+  const abgesicherteEngines = new WeakSet();
+  const verworfeneEngines = new WeakSet();
+  const engineModelle = new WeakMap();
+  const invalidierungsListener = new Set();
+
+  function lokalerFehlertyp(err) {
+    const meldung = String(err && err.name) + ' ' + String(err && err.message || err);
+    if (/DXGI_ERROR_DEVICE_(?:REMOVED|RESET|HUNG)|0x887a0005|D3D12 create command queue|GPUDeviceLost|GPU device (?:was )?lost|device (?:has been )?lost|requestDevice.*(?:failed|device removed)/i.test(meldung)) return 'gpu';
+    if (/ModelNotLoadedError|model not loaded|object has already been disposed|object already disposed/i.test(meldung)) return 'modell';
+    return '';
+  }
+
+  function gpuFehlerText() {
+    return sprache() === 'en'
+      ? 'The browser lost its GPU connection. Close all SD Lotse tabs, restart the browser and select a smaller local model. If the error returns, restart the device and check the graphics driver. No automatic cloud switch.'
+      : 'Die Grafikverbindung des Browsers ist abgebrochen. Schließe alle SD-Lotse-Tabs, starte den Browser neu und wähle ein kleineres lokales Modell. Falls der Fehler bleibt: Gerät neu starten und Grafiktreiber prüfen. Kein automatischer Wechsel zur Cloud.';
+  }
+
+  function meldeInvalidierung(engine) {
+    for (const fn of invalidierungsListener) { try { fn(engine, lotse.gpu); } catch (_) {} }
+  }
+
+  function aufLokaleInvalidierung(fn) {
+    invalidierungsListener.add(fn);
+    return () => invalidierungsListener.delete(fn);
+  }
+
+  function gpuSperren() {
+    lotse.gpu = { ok: false, grund: gpuFehlerText() };
+    meldeInvalidierung(null);
+  }
+
+  function gpuSicherstellen() {
+    if (lotse.gpu && !lotse.gpu.ok) {
+      const err = new Error(lotse.gpu.grund || gpuFehlerText());
+      err.name = 'SDLotseGPUError';
+      throw err;
+    }
+  }
+
+  function engineVerwerfen(engine) {
+    if (!engine) return lotse.bereinigung;
+    const schonVerworfen = verworfeneEngines.has(engine);
+    verworfeneEngines.add(engine);
+    if (lotse.engine !== engine) {
+      if (!schonVerworfen) meldeInvalidierung(engine);
+      return lotse.bereinigung;
+    }
+    const worker = lotse.worker;
+    lotse.engine = null; lotse.modellId = null; lotse.worker = null;
+    if (lotse.aktuellerStream === engine) lotse.aktuellerStream = null;
+    if (lotse.generierung && lotse.generierung.engine === engine) lotse.generierung = null;
+    meldeInvalidierung(engine);
+    if (worker) {
+      try { worker.terminate(); } catch (_) { gpuSperren(); }
+    } else {
+      // Wait for non-worker cleanup; a hung unload must never allow another GPU load.
+      lotse.bereinigung = lotse.bereinigung.then(async () => {
+        let timer;
+        try {
+          await Promise.race([
+            Promise.resolve().then(() => engine.unload()),
+            new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('unload timeout')), 5000); })
+          ]);
+        } catch (err) {
+          if (lokalerFehlertyp(err) !== 'modell') gpuSperren();
+        } finally { clearTimeout(timer); }
+      });
+    }
+    return lotse.bereinigung;
+  }
+
+  function lokalerFehler(err, engine) {
+    const typ = lokalerFehlertyp(err);
+    if (!typ) return err;
+    // During replacement (no current engine) a late GPU error still blocks loading.
+    // Once a different healthy engine exists, never invalidate it with stale errors.
+    const aktuell = !lotse.engine || !engine || lotse.engine === engine;
+    if (typ === 'gpu' && aktuell) gpuSperren();
+    engineVerwerfen(engine || lotse.engine);
+    const e = new Error(typ === 'gpu' ? gpuFehlerText() : (sprache() === 'en' ? 'Local model was unloaded. Reload the model and try again.' : 'Das lokale Modell wurde entladen. Modell neu laden und erneut versuchen.'));
+    e.name = typ === 'gpu' ? 'SDLotseGPUError' : 'ModelNotLoadedError';
+    return e;
+  }
+
+  function engineAbsichern(engine) {
+    if (abgesicherteEngines.has(engine)) return engine;
+    const completions = engine.chat.completions;
+    const original = completions.create.bind(completions);
+    completions.create = async (...args) => {
+      gpuSicherstellen();
+      if (verworfeneEngines.has(engine)) throw lokalerFehler(new Error('ModelNotLoadedError'), engine);
+      if (lotse.generierung) throw new Error(sprache() === 'en' ? 'A local request is already running.' : 'Eine lokale Anfrage läuft bereits.');
+      const ticket = {engine};
+      lotse.generierung = ticket;
+      lotse.aktuellerStream = engine;
+      const frei = () => {
+        if (lotse.generierung === ticket) {
+          lotse.generierung = null;
+          lotse.aktuellerStream = null;
+        }
+      };
+      try {
+        const result = await original(...args);
+        if (!result || typeof result[Symbol.asyncIterator] !== 'function') { frei(); return result; }
+        const iterator = result[Symbol.asyncIterator]();
+        // Also release when a consumer cancels before its first next().
+        return {
+          [Symbol.asyncIterator]() { return this; },
+          async next(...values) {
+            try {
+              const part = await iterator.next(...values);
+              if (part.done) frei();
+              return part;
+            } catch (err) { frei(); throw lokalerFehler(err, engine); }
+          },
+          async return(value) {
+            try { return iterator.return ? await iterator.return(value) : { done: true, value }; }
+            catch (err) { throw lokalerFehler(err, engine); }
+            finally { frei(); }
+          },
+          async throw(err) {
+            try {
+              if (!iterator.throw) throw err;
+              const part = await iterator.throw(err);
+              if (part.done) frei();
+              return part;
+            } catch (e) { frei(); throw lokalerFehler(e, engine); }
+          }
+        };
+      } catch (err) { frei(); throw lokalerFehler(err, engine); }
+    };
+    abgesicherteEngines.add(engine);
+    return engine;
+  }
 
   // Tatsaechlich benutztes Modell (Einstellung "Automatisch" oder fest gewaehlt)
   function variante() {
@@ -436,9 +571,11 @@
     try {
       if (!('gpu' in navigator) || !navigator.gpu) return (lotse.gpu = { ok: false, grund: 'WebGPU fehlt im Browser' });
       const adapter = await navigator.gpu.requestAdapter();
+      if (lotse.gpu && !lotse.gpu.ok) return lotse.gpu;
       if (!adapter) return (lotse.gpu = { ok: false, grund: 'WebGPU vorhanden, aber keine passende Grafikeinheit' });
       return (lotse.gpu = { ok: true, f16: adapter.features.has('shader-f16') });
     } catch (e) {
+      if (lotse.gpu && !lotse.gpu.ok) return lotse.gpu;
       return (lotse.gpu = { ok: false, grund: 'WebGPU-Fehler: ' + ((e && e.message) || e) });
     }
   }
@@ -461,18 +598,18 @@
     return o;
   }
 
-  function dlGroesse() {
+  function dlGroesse(id) {
     const LM = window.SDLotseModelle;
-    const key = variante();
+    const key = (id && LM.keyVonId(id)) || variante();
     const gb = (LM.speicherBedarf(key, lotse.gpu) / 1000).toLocaleString(sprache() === 'en' ? 'en' : 'de', { maximumFractionDigits: 1 });
     return gb + ' GB · ' + LM.KATALOG[key].name;
   }
 
-  function frageDownload() {
+  function frageDownload(id) {
     return new Promise(resolve => {
       const o = overlay(
         '<h2>' + esc(tx('dl_titel')) + '</h2>' +
-        '<p>' + esc(tx('dl_text', { groesse: dlGroesse() })) + '</p>' +
+        '<p>' + esc(tx('dl_text', { groesse: dlGroesse(id) })) + '</p>' +
         '<p class="sdki-klein"><a href="' + INFO_URL + '" target="_blank" rel="noopener">' + esc(tx('info')) + '</a></p>' +
         '<div class="sdki-knoepfe"><button type="button" class="sdki-btn prim" data-ok>' + esc(tx('dl_ok')) + '</button>' +
         '<button type="button" class="sdki-btn" data-nein>' + esc(tx('abbrechen')) + '</button></div>');
@@ -483,45 +620,78 @@
 
   // Stellt sicher, dass SD Lotse geladen ist (fragt vor dem ersten
   // Download, zeigt Fortschritt). Wirft verstaendliche Fehler.
-  async function bereitmachen() {
-    await modelleBereit;
-    if (lotse.engine && lotse.modellId === modellId()) return lotse.engine;
-    if (lotse.ladeVersprechen) return lotse.ladeVersprechen;
-    const gpu = await pruefeGeraet();
-    if (!gpu.ok) throw new Error(tx('unsupported') + '\n\n' + tx('tech') + ': ' + (gpu.grund || '?') + ' · ' + geraeteInfo());
+  async function bereitmachen(optionen = {}) {
+    if (lotse.ladeVersprechen) {
+      const engine = await lotse.ladeVersprechen;
+      gpuSicherstellen();
+      if (verworfeneEngines.has(engine) || lotse.engine !== engine) throw new Error('ModelNotLoadedError');
+      if (optionen.id && engineModelle.get(engine) !== optionen.id) throw new Error('Andere Modellladung aktiv. Bitte erneut versuchen.');
+      return engine;
+    }
     lotse.ladeVersprechen = (async () => {
+      await modelleBereit;
+      await lotse.bereinigung;
+      gpuSicherstellen();
+      const gpu = await pruefeGeraet();
+      if (!gpu.ok) throw new Error(gpu.grund || tx('unsupported'));
+      const id = optionen.id || modellId();
+      const LM = window.SDLotseModelle;
+      const key = LM.keyVonId(id);
+      if (!key || !LM.erlaubt(key, gpu) || LM.modellId(key, gpu) !== id) throw new Error('Ungeeignetes lokales Modell.');
+      if (!optionen.neu && lotse.engine && lotse.modellId === id) return engineAbsichern(lotse.engine);
+      if (lotse.generierung) throw new Error('Eine lokale Anfrage läuft bereits.');
+      if (!lotse.engine && lotse.worker) { try { lotse.worker.terminate(); } catch (_) {} lotse.worker = null; }
       const lib = await ladeBibliothek();
-      const id = modellId();
       let imSpeicher = false;
       try { imSpeicher = await lib.hasModelInCache(id); } catch (e) { imSpeicher = false; }
-      if (!imSpeicher && !(await frageDownload())) throw new Error(tx('abgebrochen'));
+      if (!imSpeicher && optionen.nurCache) throw new Error(tx('abgebrochen'));
+      if (!imSpeicher && !(await frageDownload(id))) throw new Error(tx('abgebrochen'));
       // Vor dem Download um dauerhaften Speicher bitten, damit der Browser das Modell nicht wegräumt
       try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) { /* egal */ }
+      gpuSicherstellen();
+      if (lotse.generierung) throw new Error('Eine lokale Anfrage läuft bereits.');
       const o = overlay('<h2>' + esc(tx('laden_titel')) + '</h2><div class="sdki-balken"><div></div></div><p class="sdki-klein" data-text>' + esc(tx('laden')) + '</p>');
       const balken = o.querySelector('.sdki-balken > div');
       const text = o.querySelector('[data-text]');
       const fortschritt = (r) => {
         balken.style.width = Math.round((r.progress || 0) * 100) + '%';
         text.textContent = tx('laden') + ' ' + Math.round((r.progress || 0) * 100) + ' %';
+        if (typeof optionen.onProgress === 'function') optionen.onProgress(r);
       };
       try {
-        if (lotse.engine) { try { await lotse.engine.unload(); } catch (e) { /* egal */ } lotse.engine = null; }
-        let engine;
+        if (lotse.engine) await engineVerwerfen(lotse.engine);
+        await lotse.bereinigung;
+        gpuSicherstellen();
+        let engine, worker = null;
         window.SDLotseModelle.startBeginnt(id);
         try {
-          const worker = new Worker(WORKER_URL, { type: 'module' });
+          worker = new Worker(WORKER_URL, { type: 'module' });
           engine = await lib.CreateWebWorkerMLCEngine(worker, id, { initProgressCallback: fortschritt });
         } catch (workerFehler) {
+          if (worker) { try { worker.terminate(); } catch (_) {} worker = null; }
+          // Ein echter Geräteverlust ist kein Worker-Kompatibilitätsproblem.
+          if (lokalerFehlertyp(workerFehler) === 'gpu') throw workerFehler;
+          gpuSicherstellen();
           engine = await lib.CreateMLCEngine(id, { initProgressCallback: fortschritt });
         }
         lotse.engine = engine;
+        lotse.worker = worker;
         lotse.modellId = id;
+        engineModelle.set(engine, id);
+        engineAbsichern(engine);
+        gpuSicherstellen();
         window.SDLotseModelle.startFertig(id, true);
         // Browser bitten, die Modelldateien dauerhaft zu behalten
         try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) { /* egal */ }
+        gpuSicherstellen();
+        if (lotse.engine !== engine || verworfeneEngines.has(engine)) throw new Error('ModelNotLoadedError');
         return engine;
       } catch (err) {
         window.SDLotseModelle.startFertig(id, false);
+        const typ = lokalerFehlertyp(err);
+        if (typ) throw lokalerFehler(err, lotse.engine);
+        if (err.name === 'SDLotseGPUError') { engineVerwerfen(lotse.engine); throw err; }
+        engineVerwerfen(lotse.engine);
         throw new Error(tx('laden_fehler', { msg: (err && err.message) || String(err) }) + ' · ' + geraeteInfo());
       } finally {
         o.remove();
@@ -551,7 +721,8 @@
     const engine = await bereitmachen();
     const spracheHinweis = sprache() === 'en' ? ' Write in English unless the task says otherwise.' : ' Write in German (Deutsch) unless the task says otherwise.';
     const LM = window.SDLotseModelle;
-    const k = LM.KATALOG[LM.keyVonId(lotse.modellId) || variante()];
+    const id = engineModelle.get(engine);
+    const k = LM.KATALOG[LM.keyVonId(id) || variante()];
     const system = LOTSE_SYSTEM.replace('{MODELL}', k.name + ' by ' + k.firma);
     const stream = await engine.chat.completions.create(Object.assign({
       messages: [
@@ -562,21 +733,16 @@
       temperature: 0.3,
       top_p: 0.9,
       max_tokens: opt.maxTokens || 900
-    }, LM.anfrageZusatz(lotse.modellId)));
-    lotse.aktuellerStream = engine;
+    }, LM.anfrageZusatz(id)));
     let text = '';
     let roh = '';
-    try {
-      for await (const teil of stream) {
-        const neu = (teil.choices && teil.choices[0] && teil.choices[0].delta && teil.choices[0].delta.content) || '';
-        if (!neu) continue;
-        roh += neu;
-        const vorher = text;
-        text = LM.bereinige(roh);
-        if (opt.onToken && text.length > vorher.length) opt.onToken(text.slice(vorher.length), text);
-      }
-    } finally {
-      lotse.aktuellerStream = null;
+    for await (const teil of stream) {
+      const neu = (teil.choices && teil.choices[0] && teil.choices[0].delta && teil.choices[0].delta.content) || '';
+      if (!neu) continue;
+      roh += neu;
+      const vorher = text;
+      text = LM.bereinige(roh);
+      if (opt.onToken && text.length > vorher.length) opt.onToken(text.slice(vorher.length), text);
     }
     if (!text.trim()) throw new Error(tx('kein_text'));
     return text.trim();
@@ -585,14 +751,26 @@
   // Der KI-Assistent hat SD Lotse evtl. schon geladen: dieselbe Instanz
   // verwenden statt ein zweites Modell in den Speicher zu laden.
   function teileLotse(info) {
-    if (!info || !info.engine) return;
-    lotse.engine = info.engine;
+    if (!info || !info.engine || verworfeneEngines.has(info.engine)) return;
+    // Nie eine defekte Grafikverbindung durch eine alte geteilte Engine reaktivieren.
+    if (lotse.gpu && !lotse.gpu.ok) return;
+    if (lotse.ladeVersprechen || (lotse.engine && lotse.engine !== info.engine)) return;
+    lotse.engine = engineAbsichern(info.engine);
     lotse.modellId = info.modellId;
+    engineModelle.set(info.engine, info.modellId);
+    if (info.worker) lotse.worker = info.worker;
     if (info.gpu) lotse.gpu = info.gpu;
   }
 
   function lotseStopp() {
-    if (lotse.aktuellerStream) { try { lotse.aktuellerStream.interruptGenerate(); } catch (e) { /* egal */ } }
+    if (lotse.aktuellerStream) {
+      try { Promise.resolve(lotse.aktuellerStream.interruptGenerate()).catch(() => {}); } catch (_) {}
+    }
+  }
+
+  async function lokalesModellEntladen() {
+    if (lotse.ladeVersprechen || lotse.generierung) throw new Error('Eine lokale Anfrage oder Modellladung läuft bereits.');
+    await engineVerwerfen(lotse.engine);
   }
 
   // ------------------------------------------------------------
@@ -1461,6 +1639,8 @@
     pruefeGeraet, bereitmachen, lotseSchreibe, lotseStopp,
     geminiSchreibe, onlineSchreibe, schreibe, dokumentDialog, einleseDialog, leseDatei,
     diktatAnbinden, spracherkennungVorhanden, lebenslaufFelder, lebenslaufRegeln, lebenslaufSpeichern, teileLotse,
-    _intern: { lotse }
+    modellIdFuerEngine: engine => engine && lotse.engine === engine && !verworfeneEngines.has(engine) ? engineModelle.get(engine) || null : null,
+    aufLokaleInvalidierung, lokalesModellEntladen,
+    _intern: { lotse, lokalerFehlertyp, engineAbsichern, lokalerFehler }
   };
 })();

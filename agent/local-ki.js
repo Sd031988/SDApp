@@ -57,13 +57,16 @@
   // progress and persistence. No silent download or fallback to online AI.
   async function prepare() {
     if (busy) throw new Error('Die lokale KI bearbeitet bereits einen Auftrag.');
-    const { ki } = libraries();
+    const { ki, lm } = libraries();
     busy = true;
     try {
       const status = await browserStatus();
       if (!status.available) throw new Error(status.reason || 'Lokale KI nicht verfügbar.');
-      await ki.bereitmachen();
-      return { ready: true, model: status.selected, provider: 'browser-local' };
+      const engine = await ki.bereitmachen();
+      const id = ki.modellIdFuerEngine(engine);
+      const model = lm.keyVonId(id);
+      if (!model) throw new Error('Das geladene lokale Modell konnte nicht bestätigt werden.');
+      return { ready: true, model, provider: 'browser-local' };
     } finally {
       busy = false;
     }
