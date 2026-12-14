@@ -9,11 +9,19 @@
     ['lilac', 'Lavendel', 'Lavender', '#6038a1', '#eadfff', '#fbf7ff'],
     ['night', 'Mitternacht', 'Midnight', '#a8c5ff', '#2a4268', '#17253a']
   ];
-  let theme = 'blue', photoURL = '', current, dbPromise;
-  try {
-    const saved = localStorage.getItem(themeKey);
-    if (themes.some(t => t[0] === saved)) theme = saved;
-  } catch { /* the calendar still works without preferences */ }
+  const photoSignalKey = themeKey + '.photo-change';
+  const initialTheme = 'blue';
+  let theme = initialTheme, photoURL = '', current, dbPromise;
+  let photoBusy = false, photoAvailable = false, readVersion = 0;
+  let channel;
+  try { channel = new BroadcastChannel(dbName); } catch { /* storage events are the fallback */ }
+  function loadTheme(){
+    try {
+      const saved = localStorage.getItem(themeKey);
+      theme = themes.some(t => t[0] === saved) ? saved : initialTheme;
+    } catch { /* the calendar still works without preferences */ }
+  }
+  loadTheme();
 
   function database() {
     if (!dbPromise) dbPromise = new Promise((resolve,reject) => {
@@ -25,13 +33,27 @@
     });
     return dbPromise;
   }
-  async function photoStore(action, value) {
+  async function photoStore(action,ticket,photo) {
     const db = await database();
     return new Promise((resolve,reject) => {
       const txn = db.transaction('appearance', action === 'get' ? 'readonly' : 'readwrite');
       const store = txn.objectStore('appearance');
-      const request = action === 'get' ? store.get('background') : action === 'put' ? store.put(value,'background') : store.delete('background');
-      txn.oncomplete = () => resolve(request.result);
+      const request = store.get(action === 'get' ? 'background' : 'latest-action');
+      let result;
+      request.onsuccess = () => {
+        if(action === 'get') { result=request.result; return; }
+        const previous=request.result;
+        if(action === 'reserve'){
+          store.put(ticket,'latest-action');
+          result=true;
+          return;
+        }
+        if(previous?.id !== ticket.id) return;
+        if(action === 'put') store.put(photo,'background');
+        else store.delete('background');
+        result=true;
+      };
+      txn.oncomplete = () => resolve(result);
       txn.onabort = txn.onerror = () => reject(txn.error || request.error || new Error('Storage unavailable'));
     });
   }
@@ -39,10 +61,70 @@
     if (photoURL) URL.revokeObjectURL(photoURL);
     photoURL = blob ? URL.createObjectURL(blob) : '';
   }
+  function inspectPicture(buffer) {
+    const view=new DataView(buffer);
+    const u=(n)=>view.getUint8(n);
+    const tag=(i)=>view.getUint32(i);
+    const size=(type,width,height)=>{
+      if(!width||!height||width>9000||height>9000||width*height>25000000) throw new Error('dimensions');
+      return {type,width,height};
+    };
+    if(view.byteLength >= 24 && tag(0)===0x89504e47 && tag(4)===0x0d0a1a0a && tag(8)===13 && tag(12)===0x49484452) {
+      return size('image/png',view.getUint32(16),view.getUint32(20));
+    }
+    if(view.byteLength >= 8 && view.getUint16(0)===0xffd8) {
+      const frameCodes=new Set([0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf]);
+      for(let i=2;i+4<=view.byteLength;){
+        if(u(i++)!==0xff) break;
+        while(i<view.byteLength&&u(i)===0xff)i++;
+        if(i+3>view.byteLength) break;
+        const marker=u(i++);
+        if(marker===0xda||marker===0xd9||marker===0)break;
+        const n=view.getUint16(i);
+        if(n<2||i+n>view.byteLength)break;
+        if(frameCodes.has(marker)&&n>=8) return size('image/jpeg',view.getUint16(i+5),view.getUint16(i+3));
+        i+=n;
+      }
+    }
+    if(view.byteLength>=25 && tag(0)===0x52494646 && tag(8)===0x57454250) {
+      const chunk=tag(12), len=view.getUint32(16,true);
+      if(20+len>view.byteLength) throw new Error('truncated');
+      if(chunk===0x5650384c && len>=5 && u(20)===0x2f){
+        const bits=view.getUint32(21,true);
+        return size('image/webp',(bits&0x3fff)+1,((bits>>>14)&0x3fff)+1);
+      }
+      if(chunk===0x56503820 && len>=10 && u(23)===0x9d&&u(24)===1&&u(25)===0x2a) {
+        return size('image/webp',view.getUint16(26,true)&0x3fff,view.getUint16(28,true)&0x3fff);
+      }
+      // Extended WebP declares a canvas, which must also be bounded before decode.
+      if(chunk===0x56503858 && len>=10 && !(u(20)&2)){
+        const le24=(at)=>u(at)|(u(at+1)<<8)|(u(at+2)<<16);
+        const outer=size('image/webp',le24(24)+1,le24(27)+1);
+        for(let i=30;i+8<=view.byteLength;){
+          const kind=tag(i), n=view.getUint32(i+4,true), at=i+8;
+          if(at+n>view.byteLength||kind===0x414e494d||kind===0x414e4d46)break;
+          if(kind===0x5650384c||kind===0x56503820){
+            let inner;
+            if(kind===0x5650384c&&n>=5&&u(at)===0x2f) {
+              const bits=view.getUint32(at+1,true);
+              inner=size('image/webp',(bits&0x3fff)+1,((bits>>>14)&0x3fff)+1);
+            } else if(kind===0x56503820&&n>=10&&u(at+3)===0x9d&&u(at+4)===1&&u(at+5)===0x2a) {
+              inner=size('image/webp',view.getUint16(at+6,true)&0x3fff,view.getUint16(at+8,true)&0x3fff);
+            }
+            if(inner?.width===outer.width&&inner.height===outer.height)return outer;
+            break;
+          }
+          i=at+n+(n%2);
+        }
+      }
+    }
+    throw new Error('unsupported');
+  }
   async function preparePicture(file) {
-    if (!file || file.size > 20 * 1024 * 1024 ||
-        !(file.type === '' || /^image\/(jpeg|png|webp|heic|heif|avif)$/i.test(file.type))) throw new Error('unsupported');
-    const src = URL.createObjectURL(file);
+    if (!file?.size || file.size > 20 * 1024 * 1024) throw new Error('size');
+    const buffer=await file.arrayBuffer();
+    const inspected=inspectPicture(buffer);
+    const src = URL.createObjectURL(new Blob([buffer],{type:inspected.type}));
     try {
       const img = new Image();
       await new Promise((resolve,reject) => {
@@ -51,7 +133,7 @@
         img.src = src;
       });
       const w = img.naturalWidth, h = img.naturalHeight;
-      if (!w || !h || w*h > 65000000) throw new Error('dimensions');
+      if (!w || !h || w*h > 25000000) throw new Error('dimensions');
       const scale = Math.min(1,1600/Math.max(w,h));
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1,Math.round(w*scale)); canvas.height = Math.max(1,Math.round(h*scale));
@@ -62,7 +144,29 @@
       return await new Promise((resolve,reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('encode')),'image/jpeg',0.84));
     } finally { URL.revokeObjectURL(src); }
   }
-  const photoReady = photoStore('get').then(blob => { if(blob instanceof Blob) applyPhoto(blob); return true; },() => false);
+  async function refreshPhoto(){
+    const version=++readVersion;
+    try {
+      const blob=await photoStore('get');
+      if(version===readVersion) { photoAvailable=true; applyPhoto(blob instanceof Blob ? blob : null); }
+      return true;
+    } catch { if(version===readVersion)photoAvailable=false; return false; }
+    finally { current?.sync(); }
+  }
+  const photoReady=refreshPhoto();
+  function signalPhoto(ticket){
+    try { channel?.postMessage('photo'); } catch { /* use storage event */ }
+    if(!channel)try { localStorage.setItem(photoSignalKey,ticket.id); } catch { /* visibility refresh */ }
+  }
+  if(channel) channel.onmessage=event=>{if(event.data==='photo')void refreshPhoto();};
+  addEventListener('storage',event=>{
+    if(event.key===themeKey||event.key===null){loadTheme();current?.sync();}
+    if(event.key===photoSignalKey||event.key===null)void refreshPhoto();
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden){loadTheme();void refreshPhoto();}
+  });
+  function newTicket(){return {id:crypto.randomUUID()};}
   function node(tag, name, classes) {
     const e = document.createElement(tag);
     if (name) e.textContent = name;
@@ -99,7 +203,7 @@
     const actions = node('div','','sdc-photo-actions');
     const picker = node('input');
     picker.type='file'; picker.tabIndex=-1; picker.id='calendar-photo-picker'; picker.className='sdc-photo-picker';
-    picker.accept='image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif';
+    picker.accept='image/jpeg,image/png,image/webp';
     picker.setAttribute('aria-label',t('Eigenes Hintergrundfoto','Your background picture'));
     const choose = node('button',t('Foto auswählen','Choose photo'),'btn');
     const remove = node('button',t('Foto entfernen','Remove photo'),'btn');
@@ -109,7 +213,6 @@
     actions.append(choose,remove,picker);
     const info = node('p',t('Das Foto bleibt auf diesem Gerät und erscheint nur im Kalender.','Your photo stays on this device and is only shown in the calendar.'),'muted small');
     const status = node('p','','sdc-photo-status small'); status.setAttribute('role','status');
-    let ready=false,busy=false;
     function sync(){
       for(const el of [panel,workspace]){
         el.dataset.calendarTheme=theme;
@@ -117,38 +220,42 @@
         else { delete el.dataset.calendarPhoto; el.style.removeProperty('--sdc-photo'); }
       }
       for(const [key,button] of tiles) button.setAttribute('aria-pressed',String(theme===key));
-      choose.disabled=picker.disabled=busy||!ready;
-      remove.disabled=busy||!ready||!photoURL;
+      choose.disabled=picker.disabled=photoBusy||!photoAvailable;
+      remove.disabled=photoBusy||!photoAvailable||!photoURL;
       remove.hidden=!photoURL;
     }
     picker.onchange=async()=>{
-      if(busy||!ready) return;
+      if(photoBusy||!photoAvailable) return;
       const file=picker.files?.[0]; picker.value=''; if(!file)return;
-      busy=true; sync();
+      const ticket=newTicket();
+      photoBusy=true; current?.sync();
       status.textContent=t('Foto wird vorbereitet …','Preparing photo …');
       try{
-        const blob=await preparePicture(file);
-        await photoStore('put',blob);
-        applyPhoto(blob);
-        status.textContent=t('Hintergrundfoto gespeichert.','Background photo saved.');
-      }catch{status.textContent=t('Foto konnte nicht gespeichert werden. Versuche ein JPG oder PNG bis 20 MB.','Could not save the photo. Try a JPG or PNG up to 20 MB.');}
-      finally{busy=false;document.dispatchEvent(new Event('sdc-appearance-change'));}
+        const reserved=await photoStore('reserve',ticket);
+        const saved=reserved&&await photoStore('put',ticket,await preparePicture(file));
+        if(saved)signalPhoto(ticket);
+        status.textContent=saved ? t('Hintergrundfoto gespeichert.','Background photo saved.') :
+          t('Eine neuere Fotoänderung hat Vorrang.','A newer photo change took precedence.');
+      }catch{status.textContent=t('Foto konnte nicht gespeichert werden. Wähle JPG, PNG oder WebP mit bis zu 20 MB und 25 Megapixeln.','Could not save the photo. Choose JPG, PNG or WebP up to 20 MB and 25 megapixels.');}
+      finally{photoBusy=false;await refreshPhoto();}
     };
     remove.onclick=async()=>{
-      if(busy||!ready) return;
-      busy=true; sync();
+      if(photoBusy||!photoAvailable) return;
+      const ticket=newTicket();
+      photoBusy=true; current?.sync();
       try{
-        await photoStore('delete'); applyPhoto(null);
-        status.textContent=t('Hintergrundfoto entfernt.','Background photo removed.');
+        const removed=await photoStore('reserve',ticket)&&await photoStore('delete',ticket);
+        if(removed)signalPhoto(ticket);
+        status.textContent=removed ? t('Hintergrundfoto entfernt.','Background photo removed.') :
+          t('Eine neuere Fotoänderung hat Vorrang.','A newer photo change took precedence.');
       }catch{status.textContent=t('Das Foto konnte nicht entfernt werden.','The photo could not be removed.');}
-      finally{busy=false;document.dispatchEvent(new Event('sdc-appearance-change'));}
+      finally{photoBusy=false;await refreshPhoto();}
     };
     controls.append(choices,preview,actions,info,status);
     panel.append(title,controls);slot.replaceChildren(panel);
     current={slot,workspace,de,sync};
     sync();
     photoReady.then(ok=>{
-      ready=ok;
       if(!ok)status.textContent=t('Fotospeicherung ist in diesem Browser nicht verfügbar.','Photo storage is unavailable in this browser.');
       sync();
     });
@@ -161,7 +268,6 @@
     if(current?.slot===slot&&current.workspace===workspace&&current.de===de) return;
     mount(slot,workspace,de);
   }
-  document.addEventListener('sdc-appearance-change',()=>current?.sync());
   const root=document.querySelector('#root');
   if(root){new MutationObserver(update).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['data-calendar-appearance']});update();}
 })();
