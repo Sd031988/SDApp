@@ -11,28 +11,60 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
 }
 
 ;(() => {
- let offer
- const diagnostics=new URLSearchParams(location.search).has('install-check')
- let pane, action, output, report
- function boot(){
-   if(pane)return
-   pane=document.createElement('aside');pane.className='pilot-install';pane.setAttribute('aria-label','App-Installation')
-   action=document.createElement('button');action.type='button';action.textContent='App installieren';action.disabled=!offer
-   output=document.createElement('span');output.setAttribute('role','status')
-   report=text=>{output.textContent=text;pane.hidden=!diagnostics&&!offer&&!matchMedia('(display-mode:standalone)').matches}
-   action.onclick=async()=>{
-      if(!offer)return
-      const available=offer;offer=null;action.disabled=true
-      report('Chrome-Installationsdialog angefragt')
-      try{await available.prompt();const choice=await available.userChoice;report(choice.outcome==='accepted'?'Installation bestätigt':'Installation abgebrochen')}
-      catch{report('Installationsdialog konnte nicht geöffnet werden')}
-   }
-   pane.append(action,output);document.body.append(pane)
-   report(matchMedia('(display-mode:standalone)').matches?'Als App geöffnet':offer?'Chrome bietet die Installation an':'Warte auf das Installationssignal des Browsers')
- }
- addEventListener('beforeinstallprompt',event=>{
-    event.preventDefault();offer=event;boot();action.disabled=false;report('Chrome bietet die Installation an')
- })
- addEventListener('appinstalled',()=>{boot();action.disabled=true;report('Installation von Chrome bestätigt')})
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot()
+  const standalone = matchMedia('(display-mode: standalone)')
+  const alreadyInstalled = () => standalone.matches || navigator.standalone === true
+  let offer, banner, installationAccepted = false
+  function clearBanner() {
+    banner?.remove()
+    banner = null
+  }
+  function renderBanner() {
+    if (alreadyInstalled() || installationAccepted || !offer) {
+      clearBanner()
+      return
+    }
+    const root = document.querySelector('#root')
+    if (!root || banner) return
+    banner = document.createElement('aside')
+    banner.className = 'pilot-install'
+    banner.setAttribute('aria-label', 'App-Installation')
+    const action = document.createElement('button')
+    action.type = 'button'
+    action.textContent = 'App installieren'
+    action.onclick = async () => {
+      if (!offer || alreadyInstalled()) { clearBanner(); return }
+      const available = offer
+      offer = null
+      clearBanner()
+      try {
+        await available.prompt()
+        installationAccepted = (await available.userChoice).outcome === 'accepted'
+      } catch {
+        // The browser may withdraw an installation offer.
+      }
+    }
+    banner.append(action)
+    root.before(banner)
+  }
+  addEventListener('beforeinstallprompt', event => {
+    event.preventDefault()
+    if (!alreadyInstalled() && !installationAccepted) {
+      offer = event
+      renderBanner()
+    }
+  })
+  addEventListener('appinstalled', () => {
+    installationAccepted = true
+    offer = null
+    clearBanner()
+  })
+  standalone.addEventListener?.('change', () => {
+    if (standalone.matches) offer = null
+    renderBanner()
+  })
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderBanner, { once: true })
+  } else {
+    renderBanner()
+  }
 })()
