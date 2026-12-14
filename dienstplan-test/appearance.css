@@ -37,3 +37,8 @@
  .calendar-workspace[data-calendar-theme]{padding:.32rem}
 }
 @media print{.sdc-appearance{display:none!important}.calendar-workspace[data-calendar-theme]{background:white!important}}
+/* Keep legacy detail rows readable in every palette, including dark mode. */
+.calendar-workspace[data-calendar-theme] .assign-row{background:var(--bg);color:var(--text);border-color:var(--border)}
+.calendar-workspace[data-calendar-theme] .btn.danger{background:var(--panel)}
+.calendar-workspace[data-calendar-photo]::before{content:"";grid-column:1/-1;min-height:clamp(52px,13vw,116px);border:1px solid var(--border);border-radius:11px;background:linear-gradient(90deg,rgba(0,0,0,.07),transparent),var(--sdc-photo) center 45%/cover}
+@media print{.calendar-workspace[data-calendar-photo]::before{display:none!important}}
