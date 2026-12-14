@@ -1,15 +1,4 @@
-if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}if (window.matchMedia('(max-width:600px)').matches) {
- const preferList = () => {
-    const group = document.querySelector('[aria-label="Kalenderansicht"],[aria-label="Calendar view"]');
-    if (!group || group.dataset.mobileLayout) return;
-    group.dataset.mobileLayout='set';
-    const list=Array.from(group.querySelectorAll('button')).find(b=>['Liste','List'].includes(b.textContent.trim()));
-    if(list&&list.getAttribute('aria-pressed')!=='true') list.click();
- };
- const start=()=>{new MutationObserver(preferList).observe(document.querySelector('#root'),{childList:true,subtree:true});preferList();};
- if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',start,{once:true});else start();
-}
-
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}
 ;(() => {
   const standalone = matchMedia('(display-mode: standalone)')
   const alreadyInstalled = () => standalone.matches || navigator.standalone === true
