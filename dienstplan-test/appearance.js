@@ -10,8 +10,9 @@
     ['night', 'Mitternacht', 'Midnight', '#a8c5ff', '#2a4268', '#17253a']
   ];
   const photoSignalKey = themeKey + '.photo-change';
+  const fitKey = themeKey + '.photo-fit';
   const initialTheme = 'blue';
-  let theme = initialTheme, photoURL = '', current, dbPromise;
+  let theme = initialTheme, photoFit = 'contain', photoURL = '', current, dbPromise;
   let photoBusy = false, photoAvailable = false, readVersion = 0;
   let channel;
   try { channel = new BroadcastChannel(dbName); } catch { /* storage events are the fallback */ }
@@ -21,7 +22,15 @@
       theme = themes.some(t => t[0] === saved) ? saved : initialTheme;
     } catch { /* the calendar still works without preferences */ }
   }
+  function loadFit(){
+    try { photoFit=localStorage.getItem(fitKey)==='cover'?'cover':'contain'; } catch { /* use the current value */ }
+  }
   loadTheme();
+  loadFit();
+  function clearWallpaper(){
+    delete document.body.dataset.calendarWallpaper;
+    document.body.style.removeProperty('--sdc-wallpaper');
+  }
 
   function database() {
     if (!dbPromise) dbPromise = new Promise((resolve,reject) => {
@@ -161,10 +170,11 @@
   if(channel) channel.onmessage=event=>{if(event.data==='photo')void refreshPhoto();};
   addEventListener('storage',event=>{
     if(event.key===themeKey||event.key===null){loadTheme();current?.sync();}
+    if(event.key===fitKey||event.key===null){loadFit();current?.sync();}
     if(event.key===photoSignalKey||event.key===null)void refreshPhoto();
   });
   document.addEventListener('visibilitychange',()=>{
-    if(!document.hidden){loadTheme();void refreshPhoto();}
+    if(!document.hidden){loadTheme();loadFit();void refreshPhoto();}
   });
   function newTicket(){return {id:crypto.randomUUID()};}
   function node(tag, name, classes) {
@@ -211,6 +221,18 @@
     choose.disabled=remove.disabled=true;
     choose.onclick=()=>picker.click();
     actions.append(choose,remove,picker);
+    const fitField=node('label','','field sdc-fit-field');
+    const fit=node('select');
+    fit.setAttribute('aria-label',t('Bilddarstellung','Photo fit'));
+    for(const [key,deLabel,enLabel] of [['contain','Ganzes Foto','Full photo'],['cover','Fläche füllen','Fill background']]){
+      const option=node('option',t(deLabel,enLabel)); option.value=key; fit.append(option);
+    }
+    fitField.append(node('span',t('Bilddarstellung','Photo fit')),fit);
+    fit.onchange=()=>{
+      photoFit=fit.value==='cover'?'cover':'contain';
+      try{localStorage.setItem(fitKey,photoFit);}catch{status.textContent=t('Die Bilddarstellung gilt nur, solange der Kalender geöffnet ist.','Photo fit is only saved while the calendar is open.');}
+      sync();
+    };
     const info = node('p',t('Das Foto bleibt auf diesem Gerät und erscheint nur im Kalender.','Your photo stays on this device and is only shown in the calendar.'),'muted small');
     const status = node('p','','sdc-photo-status small'); status.setAttribute('role','status');
     function sync(){
@@ -223,6 +245,13 @@
       choose.disabled=picker.disabled=photoBusy||!photoAvailable;
       remove.disabled=photoBusy||!photoAvailable||!photoURL;
       remove.hidden=!photoURL;
+      fitField.hidden=!photoURL;
+      fit.value=photoFit;
+      panel.dataset.calendarPhotoFit=photoFit;
+      if(photoURL&&slot.isConnected){
+        document.body.dataset.calendarWallpaper=photoFit;
+        document.body.style.setProperty('--sdc-wallpaper','url("'+photoURL+'")');
+      }else if(slot.isConnected)clearWallpaper();
     }
     picker.onchange=async()=>{
       if(photoBusy||!photoAvailable) return;
@@ -251,7 +280,7 @@
       }catch{status.textContent=t('Das Foto konnte nicht entfernt werden.','The photo could not be removed.');}
       finally{photoBusy=false;await refreshPhoto();}
     };
-    controls.append(choices,preview,actions,info,status);
+    controls.append(choices,preview,actions,fitField,info,status);
     panel.append(title,controls);slot.replaceChildren(panel);
     current={slot,workspace,de,sync};
     sync();
@@ -263,7 +292,7 @@
   function update(){
     const slot=document.querySelector('[data-calendar-appearance]');
     const workspace=document.querySelector('.calendar-workspace');
-    if(!slot||!workspace){current=undefined;return;}
+    if(!slot||!workspace){current=undefined;clearWallpaper();return;}
     const de=slot.dataset.calendarAppearance!=='en';
     if(current?.slot===slot&&current.workspace===workspace&&current.de===de) return;
     mount(slot,workspace,de);
