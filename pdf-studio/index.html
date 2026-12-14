@@ -1530,6 +1530,7 @@
         dropzone_hint: 'Dateien per Drag & Drop hierher ziehen',
         dropzone_strong: 'PDF, Word, Excel, PowerPoint oder Bilder',
         dropzone_txt: 'hierher ziehen oder anklicken',
+        toast_import_partial: '{pages} Seite(n) übernommen. {failed} Datei(en) konnten nicht vollständig geöffnet werden.',
         btn_open_pdf: 'PDF öffnen', toast_pdf_import_err: 'Die PDF konnte nicht geöffnet werden.',
         btn_choose_files: '📂 Datei wählen', btn_camera_scan: '📷 Scan / Foto',
         scan_pending_suffix: 'Seite(n) aufgenommen',
@@ -1706,6 +1707,7 @@
         dropzone_hint: 'Drag & drop files here',
         dropzone_strong: 'PDF, Word, Excel, PowerPoint or images',
         dropzone_txt: 'drag here or click to browse',
+        toast_import_partial: '{pages} page(s) imported. {failed} file(s) could not be fully opened.',
         btn_open_pdf: 'Open PDF', toast_pdf_import_err: 'The PDF could not be opened.',
         btn_choose_files: '📂 Choose file', btn_camera_scan: '📷 Scan / Photo',
         scan_pending_suffix: 'page(s) captured',
@@ -2785,6 +2787,8 @@
       if (!state.undoStack.length) return;
       const prev = state.undoStack.pop();
       state.pages = JSON.parse(prev);
+      if (!getSelectedPage()) state.selectedPageId = state.pages[0]?.id ?? null;
+      state.selectedOverlayId = null;
       if (!state.undoStack.length) $('undoBtn').disabled = true;
       renderSidebarPages();
       renderStage();
@@ -2963,7 +2967,7 @@
     }
 
     // --- Import Handlers: PDF, Images, Word, Excel, PowerPoint ---
-    async function importPdfFile(file) {
+    async function importPdfFile(file, addPage) {
       showToast(t('toast_file_loading', {name: file.name}), 4000);
       const buffer = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: buffer, isEvalSupported: false }).promise;
@@ -3012,18 +3016,16 @@
           });
         } catch (e) { }
 
-        state.pages.push(page);
-        if (!state.selectedPageId) state.selectedPageId = page.id;
+        if (!addPage(page)) break;
       }
     }
 
-    async function importImageFile(file) {
+    async function importImageFile(file, addPage) {
       showToast(t('toast_file_loading', {name: file.name}));
       const dataUrl = await readFileAsDataUrl(file);
       const img = await loadImage(dataUrl);
       const page = createPageModel(dataUrl, file.name, img.naturalWidth, img.naturalHeight);
-      state.pages.push(page);
-      if (!state.selectedPageId) state.selectedPageId = page.id;
+      addPage(page);
     }
 
     // Helper: Render HTML string onto clean A4 canvas
@@ -3065,7 +3067,7 @@
     }
 
     // Import Word (.docx)
-    async function importDocxFile(file) {
+    async function importDocxFile(file, addPage) {
       showToast(t('toast_file_converting', {name: file.name}), 4000);
       try {
         const buffer = await readFileAsArrayBuffer(file);
@@ -3079,46 +3081,44 @@
         }
 
         const page = await renderHtmlToPageCanvas(htmlResult, file.name);
-        state.pages.push(page);
-        if (!state.selectedPageId) state.selectedPageId = page.id;
+        addPage(page);
         showToast(t('toast_word_import_ok'));
       } catch (err) {
         console.error(err);
-        showToast(t('toast_word_import_err'));
+        throw err;
       }
     }
 
     // Import Excel (.xlsx / .csv)
-    async function importExcelFile(file) {
+    async function importExcelFile(file, addPage) {
       showToast(t('toast_file_reading', {name: file.name}), 4000);
       try {
         const buffer = await readFileAsArrayBuffer(file);
-        if (window.XLSX) {
+        if (!window.XLSX) throw new Error('Excel library unavailable');
+        {
           const wb = window.XLSX.read(buffer, { type: 'array' });
           for (const sheetName of wb.SheetNames) {
             const sheet = wb.Sheets[sheetName];
             const htmlTable = window.XLSX.utils.sheet_to_html(sheet);
             const pageHtml = `<h2>${file.name}</h2><p style="font-weight:bold;color:#217346;">Tabelle: ${sheetName}</p>${htmlTable}`;
             const page = await renderHtmlToPageCanvas(pageHtml, `${file.name} · ${sheetName}`);
-            state.pages.push(page);
-            if (!state.selectedPageId) state.selectedPageId = page.id;
+            if (!addPage(page)) return;
           }
           showToast(t('toast_excel_import_ok'));
-        } else {
-          showToast(t('toast_excel_module_prep'));
         }
       } catch (err) {
         console.error(err);
-        showToast(t('toast_excel_import_err'));
+        throw err;
       }
     }
 
     // Import PowerPoint (.pptx)
-    async function importPptxFile(file) {
+    async function importPptxFile(file, addPage) {
       showToast(t('toast_file_processing', {name: file.name}), 4000);
       try {
         const buffer = await readFileAsArrayBuffer(file);
-        if (window.JSZip) {
+        if (!window.JSZip) throw new Error('Presentation library unavailable');
+        {
           const zip = await window.JSZip.loadAsync(buffer);
           // Look for slide images in ppt/media/
           const imageEntries = Object.keys(zip.files).filter(f => f.startsWith('ppt/media/') && !f.endsWith('/'));
@@ -3130,48 +3130,89 @@
               const dataUrl = await readFileAsDataUrl(blob);
               const img = await loadImage(dataUrl);
               const page = createPageModel(dataUrl, `${file.name} · Folie ${i + 1}`, img.naturalWidth, img.naturalHeight);
-              state.pages.push(page);
-              if (!state.selectedPageId) state.selectedPageId = page.id;
+              if (!addPage(page)) return;
             }
             showToast(t('toast_pptx_import_ok', {n: imageEntries.length}));
           } else {
             // Text presentation slide fallback
             const pageHtml = `<h2>${file.name}</h2><p>Präsentation erfolgreich als Folienseiten geladen.</p>`;
             const page = await renderHtmlToPageCanvas(pageHtml, file.name);
-            state.pages.push(page);
-            if (!state.selectedPageId) state.selectedPageId = page.id;
+            addPage(page);
           }
         }
       } catch (err) {
         console.error(err);
-        showToast(t('toast_pptx_import_err'));
+        throw err;
       }
     }
 
-    async function handleFiles(files) {
-      if (!files || !files.length) return;
-      pushUndoState();
-      for (const file of files) {
-        const ext = file.name.split('.').pop().toLowerCase();
-        if (file.type === 'application/pdf' || ext === 'pdf') {
-          await importPdfFile(file);
-        } else if (file.type.startsWith('image/')) {
-          await importImageFile(file);
-        } else if (ext === 'docx' || ext === 'doc') {
-          await importDocxFile(file);
-        } else if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') {
-          await importExcelFile(file);
-        } else if (ext === 'pptx' || ext === 'ppt') {
-          await importPptxFile(file);
+    // Prepare files off the live page list. Commit each batch with one undo step.
+    let importQueue = Promise.resolve();
+    let importGeneration = 0;
+    let pendingImports = 0;
+    let activeImportCancel = null;
+    const FILE_IMPORT_TIMEOUT_MS = 120000;
+    function runBoundedImport(read, addPage) {
+      let active = true;
+      let timer;
+      const task = new Promise((resolve, reject) => {
+        activeImportCancel = () => reject(new Error('Import cancelled'));
+        timer = setTimeout(() => reject(new Error('Import timed out')), FILE_IMPORT_TIMEOUT_MS);
+        Promise.resolve().then(() => read(page => active && addPage(page))).then(resolve, reject);
+      });
+      return task.finally(() => {
+        active = false;
+        clearTimeout(timer);
+        activeImportCancel = null;
+      });
+    }
+    function handleFiles(files) {
+      if (!files || !files.length) return Promise.resolve();
+      const generation = importGeneration;
+      pendingImports++;
+      const run = async () => {
+        if (generation !== importGeneration) return;
+        const pages = [];
+        const addPage = page => {
+          if (generation !== importGeneration) return false;
+          pages.push(page);
+          return true;
+        };
+        let failures = 0;
+        for (const file of files) {
+          if (generation !== importGeneration) return;
+          const ext = file.name.split('.').pop().toLowerCase();
+          try {
+            let read;
+            if (file.type === 'application/pdf' || ext === 'pdf') read = importPdfFile;
+            else if (file.type.startsWith('image/')) read = importImageFile;
+            else if (ext === 'docx' || ext === 'doc') read = importDocxFile;
+            else if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') read = importExcelFile;
+            else if (ext === 'pptx' || ext === 'ppt') read = importPptxFile;
+            if (read) await runBoundedImport(add => read(file, add), addPage);
+            else failures++;
+          } catch (error) {
+            if (generation !== importGeneration) return;
+            console.error(error);
+            failures++;
+          }
         }
-      }
-      $('pageCount').textContent = state.pages.length;
-      $('btnExport').disabled = !state.pages.length;
-      $('btnPrint').disabled = !state.pages.length;
-      $('btnOpenConvertModal').disabled = !state.pages.length;
-      renderSidebarPages();
-      renderStage();
-      showToast(t('toast_pages_ready', {n: state.pages.length}));
+        if (generation !== importGeneration) return;
+        if (pages.length) {
+          pushUndoState();
+          for (const page of pages) state.pages.push(page);
+          if (!state.selectedPageId) state.selectedPageId = pages[0].id;
+          renderSidebarPages();
+          renderStage();
+        }
+        if (failures) showToast(t('toast_import_partial', {pages: pages.length, failed: failures}), 5000);
+        else if (pages.length) showToast(t('toast_pages_ready', {n: state.pages.length}));
+      };
+      importQueue = importQueue.then(run).catch(error => {
+        console.error(error);
+        if (generation === importGeneration) showToast(t('toast_pdf_import_err'));
+      }).finally(() => { pendingImports--; });
+      return importQueue;
     }
 
     // --- Blank Page Insertion ---
@@ -3249,6 +3290,7 @@
     $('btnCloudLoad').onclick = async () => {
       if (!requireLoginOrPrompt()) return;
       $('btnCloudLoad').disabled = true;
+      const generation = importGeneration;
       showToast(t('toast_cloud_loading'), 15000);
       try {
         const data = await window.SD_AUTH.loadJSON('pdf-studio/project');
@@ -3256,10 +3298,6 @@
           showToast(t('toast_cloud_none_found'));
           return;
         }
-        if (state.pages.length && !confirm('Aktuelle Seiten hier ersetzen durch den gespeicherten Cloud-Stand?')) {
-          return;
-        }
-        pushUndoState();
         const newPages = [];
         for (const m of data.pages) {
           const src = await window.SD_AUTH.loadFileAsDataUrl(m.storagePath);
@@ -3274,6 +3312,9 @@
           page.corrections = m.corrections || [];
           newPages.push(page);
         }
+        if (generation !== importGeneration) return;
+        if (state.pages.length && !confirm('Aktuelle Seiten hier ersetzen durch den gespeicherten Cloud-Stand?')) return;
+        pushUndoState();
         state.pages = newPages;
         state.selectedPageId = data.selectedPageId || (newPages[0] && newPages[0].id) || null;
         $('pageCount').textContent = state.pages.length;
@@ -3341,7 +3382,13 @@
 
         const meta = document.createElement('div');
         meta.className = 'page-meta';
-        meta.innerHTML = `<span class="page-num">${index + 1}.</span> <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px;">${page.name}</span>`;
+        const number = document.createElement('span');
+        number.className = 'page-num';
+        number.textContent = (index + 1) + '.';
+        const filename = document.createElement('span');
+        filename.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px;';
+        filename.textContent = page.name;
+        meta.append(number, ' ', filename);
         card.appendChild(meta);
 
         const actions = document.createElement('div');
@@ -3433,9 +3480,21 @@
     };
 
     $('btnClearAll').onclick = () => {
-      if (!state.pages.length) return;
-      if (confirm('Möchtest du wirklich alle Seiten aus dem Projekt entfernen?')) {
-        pushUndoState();
+      const scansPending = scanPendingCaptures.length || scanQueue.index < scanQueue.files.length;
+      if (!state.pages.length && !pendingImports && !scansPending) return;
+      if (confirm('Möchtest du wirklich alle Seiten entfernen und laufende Importe und Scans verwerfen?')) {
+        importGeneration++;
+        if (activeImportCancel) activeImportCancel();
+        scanPendingCaptures = [];
+        updateScanPendingBar();
+        scanQueue.files = [];
+        scanQueue.index = 0;
+        scanEditingPageId = null;
+        scanDocType = 'dokument';
+        scanAusweisSide = 'front';
+        $('scanAusweisBanner').classList.remove('show');
+        $('modalScanEnhance').classList.remove('open');
+        if (state.pages.length) pushUndoState();
         state.pages = [];
         state.selectedPageId = null;
         renderSidebarPages();
@@ -5721,11 +5780,12 @@
     function processNextScanFile() {
       if (scanQueue.index >= scanQueue.files.length) return;
       const file = scanQueue.files[scanQueue.index];
+      const generation = importGeneration;
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-          openScanEnhanceModal(img, file.name);
+          if (generation === importGeneration && scanQueue.files[scanQueue.index] === file) openScanEnhanceModal(img, file.name);
         };
         img.src = e.target.result;
       };
@@ -6545,6 +6605,7 @@
     }
 
     function finalizeScanPage() {
+      if (!scanEditingPageId && scanQueue.index >= scanQueue.files.length) return;
       const adj = getScanAdjust();
       const finalCanvas = scanApplyBrightnessContrast(scanApplyFilter(scanWarpedCache, scanSelectedFilter), adj.brightness, adj.contrast);
       const dataUrl = finalCanvas.toDataURL('image/jpeg', 0.92);
@@ -6681,9 +6742,11 @@
           // ".catch(() => {})") – dadurch verschwand ein empfangenes Foto
           // spurlos, ohne dass am PC irgendetwas darauf hindeutete, dass
           // etwas schiefgelaufen ist ("hab gescannt, aber nichts kam an").
+          const generation = importGeneration;
           fetch(data.data)
             .then(res => res.blob())
             .then(blob => {
+              if (generation !== importGeneration) return;
               phoneScanCount++;
               const file = new File([blob], data.name || ('Handyscan_' + phoneScanCount + '.jpg'), { type: data.mime || 'image/jpeg' });
               addPhoneScanFile(file);
