@@ -1,0 +1,4 @@
+.calendar-system-select {display:grid;gap:.2rem;max-width:23rem;min-width:0;font-size:.85rem}
+.calendar-system-select select {min-width:0;max-width:100%;min-height:44px}
+.calendar-greg-date {font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.calendar-grid .calendar-day .calendar-greg-date {font-size:clamp(.6rem,1.8vw,.74rem)}
