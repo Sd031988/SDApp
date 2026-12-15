@@ -60,5 +60,5 @@
   const options = Object.keys(definitions).filter(supported);
   const read=()=>{try{const mode=localStorage.getItem(storage);return options.includes(mode)?mode:'greg';}catch{return 'greg';}};
   const write=mode=>{try{localStorage.setItem(storage,mode);}catch{}};
-  window.sdCalendarSystems=Object.freeze({options,label,dates,move,read,write});
+  window.sdCalendarSystems=Object.freeze({options,parts,label,dates,move,read,write});
 })();
