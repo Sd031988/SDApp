@@ -36,9 +36,13 @@
     let profil = 'gast';
     try { profil = roh.get.call(sessionStorage, PROFIL) || 'gast'; } catch (_) { /* Nur Gast ohne Sitzungsspeicher. */ }
     const NUR_GAST = 'sdSyncNurGastV2';
+    const ALTBESTAND = 'sdSyncAltbestandV2';
+    let altwahl = '';
+    try { altwahl = roh.get.call(sessionStorage, ALTBESTAND) || ''; } catch (_) { /* optional */ }
     let nurGast = false;
     try { nurGast = roh.get.call(sessionStorage, NUR_GAST) === '1'; } catch (_) { /* optional */ }
     if (nurGast) profil = 'gast';
+    const altLokal = !nurGast && !!altMeta.uid && altwahl === profil && profil === 'konto:' + altMeta.uid;
     let verdeckung, warteBox;
     function verdecken() {
         if (verdeckung) return;
@@ -69,7 +73,7 @@
         document.body.appendChild(warteBox);
     }
     if (profil !== 'gast') verdecken();
-    const prefix = 'sdSyncV2:' + encodeURIComponent(profil) + ':';
+    const prefix = 'sdSyncV2:' + encodeURIComponent(profil) + (altLokal ? ':wiederherstellung:' : ':');
     const metaKey = prefix + 'meta';
     const meta = lesenMeta(metaKey);
     if (!meta.k) meta.k = {};
@@ -79,7 +83,7 @@
     let nutzer = null, uebernehme = false, timer = 0, status = '', fehler = '', generation = 0;
     const offen = new Set();
     const identitaet = () => typeof nutzer?.uid === 'string' ? 'konto:' + nutzer.uid : 'gast';
-    const aktiv = (g = generation) => g === generation && !!nutzer && identitaet() === profil &&
+    const aktiv = (g = generation) => !altLokal && g === generation && !!nutzer && identitaet() === profil &&
         window.SD_AUTH?.user?.uid === nutzer.uid;
     const passt = (store, k) => store === localStorage && KEYS.includes(k);
     // Daten mit alter Kontozuordnung bleiben unverändert zurück, werden aber
@@ -245,9 +249,71 @@
             '<br>' + T('Letzte Sicherung: ', 'Last backup: ') + zeitText(meta.driveZeit) + (verbunden ? '' : ' · ' + T('Drive nicht verbunden', 'Drive not connected')) + '</p>' +
             '<div class="zeile"><button type="button" class="prim" data-d="sichern">⬆ ' + T('In Google Drive sichern', 'Save to Google Drive') + '</button><button type="button" data-d="laden">⬇ ' + T('Aus Google Drive laden', 'Load from Google Drive') + '</button></div>' +
             '<label><input type="checkbox" data-d="auto"' + (meta.driveAuto ? ' checked' : '') + '> <span>' + T('Nach jeder Änderung auch in Google Drive sichern (solange Drive verbunden ist – nach einem Neustart einmal auf „In Google Drive sichern“ tippen)', 'Also save to Google Drive after every change (while Drive is connected – after a restart tap “Save to Google Drive” once)') + '</span></label>' +
+            (alteDatenVorhanden() ? '<p>' + T('Ältere Daten prüfen: nur in einer getrennten lokalen Arbeitskopie.', 'Review older data in a separate local working copy only.') +
+                '</p><button type="button" data-d="altbestand">' + T('Lokale Arbeitskopie öffnen', 'Open local working copy') + '</button>' : '') +
+            '<button type="button" data-d="lokalAbmelden">' + T('Abmelden und lokale Kontokopie entfernen', 'Sign out and remove local account copy') + '</button>' +
             (driveStatus ? '<p>' + driveStatus + '</p>' : '') +
             '<p>' + T('Dateien aus der Dokumenten-Mappe und Anhänge sind nicht enthalten.', 'Files from the document folder and attachments are not included.') + '</p>';
     }
+    function alteDatenVorhanden() {
+        return typeof altMeta.uid === 'string' && nutzer?.uid === altMeta.uid &&
+            aktiv() && KEYS.some(k => roh.get.call(localStorage, k) != null);
+    }
+
+    function altbestandOeffnen() {
+        if (!alteDatenVorhanden()) return;
+        const bestaetigt = window.confirm(T(
+            'Ältere Browserdaten können mehreren Personen gehören. Öffne sie nur auf deinem eigenen Browserprofil und nur, wenn du sie prüfen darfst. Es wird eine getrennte lokale Arbeitskopie angelegt und nicht synchronisiert.',
+            'Older browser data may belong to more than one person. Open it only in your own browser profile and if you may review it. A separate local working copy is created and never synchronized.'));
+        if (!bestaetigt || !alteDatenVorhanden()) return;
+        const basis = 'sdSyncV2:' + encodeURIComponent(profil) + ':wiederherstellung:';
+        try {
+            if (roh.get.call(localStorage, basis + 'initialisiert') !== '1') {
+                for (const k of KEYS) {
+                    const alt = roh.get.call(localStorage, k);
+                    if (alt != null && roh.get.call(localStorage, basis + 'data:' + k) == null)
+                        roh.set.call(localStorage, basis + 'data:' + k, alt);
+                }
+                roh.set.call(localStorage, basis + 'initialisiert', '1');
+            }
+            roh.set.call(sessionStorage, ALTBESTAND, profil);
+        } catch (_) {
+            driveStatus = T('Arbeitskopie konnte nicht vollständig gespeichert werden. Originaldaten sind unverändert.',
+                'The working copy could not be saved in full. Original data was left unchanged.');
+            zeichnePanel();
+            return;
+        }
+        verdecken();
+        location.reload();
+    }
+
+    async function lokaleKontokopieEntfernen() {
+        if (!aktiv()) return;
+        if (!window.confirm(T(
+            'Nur die lokale Kopie dieses Kontos in diesen Bereichen wird entfernt. Nicht synchronisierte Änderungen können verloren gehen. Cloud, Gastdaten und die lokale Altdaten-Arbeitskopie werden nicht gelöscht. Bitte schließe andere SD-Hub-Tabs zuerst.',
+            'Only this account’s local copy in these sections is removed. Unsynced changes may be lost. Cloud data, guest data and the local working copy remain. Close other SD Hub tabs first.'))) return;
+        if (!aktiv()) return;
+        generation++;
+        clearTimeout(timer);
+        clearTimeout(driveTimer);
+        offen.clear();
+        try {
+            for (const k of KEYS) roh.del.call(localStorage, prefix + 'data:' + k);
+            roh.del.call(localStorage, metaKey);
+            await window.SD_AUTH.signOutNow();
+        } catch (_) {
+            driveStatus = T('Abmeldung oder lokale Bereinigung wurde nicht vollständig abgeschlossen.',
+                'Sign-out or local cleanup could not be completed.');
+            zeichnePanel();
+        }
+    }
+
+    function altbestandSchliessen() {
+        try { roh.del.call(sessionStorage, ALTBESTAND); } catch (_) { return; }
+        verdecken();
+        location.reload();
+    }
+
     function panelUmschalten() {
         let p = document.getElementById('sdSyncPanel');
         if (p) { p.remove(); return; }
@@ -264,6 +330,8 @@
             const b = e.target.closest('button[data-d]');
             if (!b || !aktiv(g)) return;
             try {
+                if (b.dataset.d === 'altbestand') { altbestandOeffnen(); return; }
+                if (b.dataset.d === 'lokalAbmelden') { await lokaleKontokopieEntfernen(); return; }
                 if (b.dataset.d === 'sichern') {
                     driveStatus = T('Verbinde mit Google Drive …', 'Connecting to Google Drive …'); zeichnePanel();
                     await driveVerbinden(); if (!aktiv(g)) return; driveStatus = T('Sichere …', 'Saving …'); zeichnePanel();
@@ -315,7 +383,7 @@
             '#sdAuthHost #sdAuthBtn{padding:6px 10px;font-size:.8rem;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}' +
             '#sdSyncStatus{font:inherit;font-size:.72rem;color:#647482;white-space:nowrap;background:none;border:1px solid transparent;border-radius:8px;padding:4px 6px;cursor:pointer;max-width:170px;overflow:hidden;text-overflow:ellipsis}#sdSyncStatus:hover{border-color:#d8e0dc}' +
             '@media (max-width:560px){#sdSyncStatus{max-width:30px;padding:4px 2px}#sdAuthHost #sdAuthBtn{max-width:110px;padding:6px 8px}}' +
-            '#sdSyncPanel{position:fixed;z-index:9998;right:12px;top:64px;width:min(360px,calc(100vw - 24px));background:#fff;border:1px solid #d8e0dc;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.18);padding:14px;font:14px/1.45 "Trebuchet MS",Verdana,sans-serif;color:#172a3a;display:grid;gap:10px}' +
+            '#sdSyncPanel{position:fixed;z-index:9998;right:12px;top:64px;width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow:auto;background:#fff;border:1px solid #d8e0dc;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.18);padding:14px;font:14px/1.45 "Trebuchet MS",Verdana,sans-serif;color:#172a3a;display:grid;gap:10px}' +
             '#sdSyncPanel h4{margin:0;font-size:1rem}#sdSyncPanel p{margin:0;font-size:.82rem;color:#647482}#sdSyncPanel .zeile{display:flex;gap:6px;flex-wrap:wrap}' +
             '#sdSyncPanel button{border:1px solid #2f7d72;background:#fff;color:#1c4a42;border-radius:10px;padding:8px 10px;font:inherit;font-size:.85rem;font-weight:bold;cursor:pointer}#sdSyncPanel button.prim{background:#2f7d72;color:#fff}' +
             '#sdSyncPanel label{display:flex;gap:8px;align-items:flex-start;font-size:.84rem}#sdSyncPanel .sd-ok{color:#1f7a4d}#sdSyncPanel .fehl{color:#b42318}' +
@@ -331,12 +399,20 @@
             const status = document.createElement('button');
             status.type = 'button';
             status.id = 'sdSyncStatus'; status.hidden = true;
-            status.addEventListener('click', panelUmschalten);
+            if (altLokal) {
+                status.hidden = false;
+                status.textContent = T('Lokale Arbeitskopie · schließen', 'Local working copy · close');
+                status.addEventListener('click', altbestandSchliessen);
+            } else status.addEventListener('click', panelUmschalten);
             host.appendChild(status);
             const bar = document.querySelector('.topbar');
             const sprache = bar && bar.querySelector('.sd-lang-switch');
             if (bar) { bar.style.position = 'sticky'; bar.insertBefore(host, sprache || null); } else document.body.prepend(host);
         }
+        if (altLokal) {
+            // Der gemeinsame Authcode darf sein Menü später aufbauen, aber nicht anzeigen.
+            st.textContent += '#sdAuthBtn,#sdAuthUserMenu{display:none!important}#sdSyncStatus{max-width:none;white-space:normal;color:#172a3a;background:#fff2ce;border-color:#96751b}';
+        } else zeige(status);
         // Hinweis nach dem Übernehmen aus dem Konto
         try {
             const h = sessionStorage.getItem('sdSyncHinweis');
@@ -385,6 +461,7 @@
                 for (const id of ['sdSyncPanel', 'sdSyncKonflikt']) document.getElementById(id)?.remove();
             }
             if (identitaet() !== profil) {
+                try { roh.del.call(sessionStorage, ALTBESTAND); } catch (_) { /* optional */ }
                 // In-Memory-Zustand der Seiten nicht in das neue Konto übernehmen.
                 try { roh.set.call(sessionStorage, PROFIL, identitaet()); } catch (_) {
                     zeige(T('Kontowechsel nicht verfügbar', 'Account switch unavailable'));
@@ -399,7 +476,10 @@
             warteBox?.remove();
             warteBox = null;
             zeige(status);
-            if (aktiv() && vorher?.uid !== nutzer?.uid) abgleichen();
+            if (altLokal) {
+                // Keine Konto- oder Backup-Aktion ist im Wiederherstellungsmodus erforderlich.
+                document.getElementById('sdAuthBtn')?.setAttribute('hidden','');
+            } else if (aktiv() && vorher?.uid !== nutzer?.uid) abgleichen();
         });
     }
     if (!nurGast) {
