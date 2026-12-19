@@ -82,7 +82,7 @@
       let r;
       try {
         r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modell + ':generateContent', {
-          method: 'POST', headers: {'Content-Type': 'application/json', 'x-goog-api-key': key}, body: JSON.stringify(body), signal: ctrl.signal});
+          method: 'POST', redirect: 'error', headers: {'Content-Type': 'application/json', 'x-goog-api-key': key}, body: JSON.stringify(body), signal: ctrl.signal});
       } catch (e) {
         clearTimeout(to);
         letzter = e && e.name === 'AbortError' ? 'Google hat 60 Sekunden nicht geantwortet' : 'keine Verbindung zu Google (' + ((e && (e.message || e.name)) || 'Netzwerk') + ')';
@@ -92,8 +92,7 @@
       clearTimeout(to);
       if (r.status === 429 || r.status === 404 || r.status >= 500) { letzter = 'Gemini ' + modell + ': Status ' + r.status + (r.status === 429 ? ' (Kontingent/zu viele Anfragen)' : ''); continue; }
       if (!r.ok) {
-        let m = ''; try { m = ((await r.json()).error || {}).message || ''; } catch (_) {}
-        throw new Error(r.status === 400 || r.status === 401 || r.status === 403 ? 'Gemini hat den Schlüssel abgelehnt (' + r.status + (m ? ': ' + m.slice(0, 120) : '') + ')' : 'Gemini-Fehler ' + r.status + (m ? ': ' + m.slice(0, 120) : ''));
+        throw new Error(r.status === 400 || r.status === 401 || r.status === 403 ? 'Gemini hat den Schlüssel abgelehnt (' + r.status + ')' : 'Gemini-Fehler ' + r.status);
       }
       const d = await r.json();
       const t = ((((d.candidates || [])[0] || {}).content || {}).parts || []).filter(x => !x.thought).map(x => x.text || '').join('').trim();
@@ -106,7 +105,7 @@
     const a = window.sdKi ? window.sdKi.anbieter() : 'gemini';
     if (a === 'lotse') return true;
     if (a === 'gemini') return !!geminiKey();
-    try { return !!(localStorage.getItem(a === 'openai' ? 'sdOpenAiApiKey' : 'sdClaudeApiKey') || sessionStorage.getItem(a === 'openai' ? 'sdOpenAiApiKey' : 'sdClaudeApiKey')); } catch (e) { return false; }
+    try { return !!(sessionStorage.getItem(a === 'openai' ? 'sdOpenAiApiKey' : 'sdClaudeApiKey')); } catch (e) { return false; }
   }
   async function ki(prompt, system) {
     if (quelle() !== 'eigen') {
@@ -261,7 +260,7 @@
 
   // ---------- Aussprache (Aufnahme -> Text) ----------
   function geminiKey() {
-    try { return sessionStorage.getItem('biGeminiApiKey') || localStorage.getItem('biGeminiApiKey') || ''; } catch (e) { return ''; }
+    try { return sessionStorage.getItem('biGeminiApiKey') || ''; } catch (e) { return ''; }
   }
   async function stt(d) {
     try { return Object.assign({ok: true}, await serverPost('/hub/stt', {audio: d.audio, mime: d.mime || 'audio/wav', mode: 'learn'}, 60)); }

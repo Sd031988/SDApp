@@ -975,6 +975,7 @@
                 key_session: 'Nur für diese Sitzung merken (empfohlen)',
                 key_permanent: 'Dauerhaft in diesem Browser merken',
                 btn_save_key: 'Schlüssel speichern',
+                btn_clear_key: 'Schlüssel löschen',
                 key_saved_session: '✅ Schlüssel für diese Sitzung gespeichert.',
                 key_saved_permanent: '✅ Schlüssel dauerhaft in diesem Browser gespeichert.',
                 key_removed: 'Schlüssel entfernt.',
@@ -1173,6 +1174,7 @@
                 key_session: 'Remember only for this session (recommended)',
                 key_permanent: 'Remember permanently in this browser',
                 btn_save_key: 'Save key',
+                btn_clear_key: 'Clear key',
                 key_saved_session: '✅ Key saved for this session.',
                 key_saved_permanent: '✅ Key saved permanently in this browser.',
                 key_removed: 'Key removed.',
@@ -1402,12 +1404,9 @@
                 <a class="key-link" id="keyLink" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" data-i18n="key_link" data-anbieter-text="key_link">🔗 Kostenlosen Schlüssel bei Google holen</a>
                 <p class="hint" data-i18n="key_hint_html" data-anbieter-text="key_hint_html" data-i18n-html>Kostenlos erhältlich bei Google AI Studio.</p>
             </div>
-            <label class="check"><input type="radio" name="keyMode" id="keyModeSession" value="sitzung" checked>
-                <span data-i18n="key_session">Nur für diese Sitzung merken (empfohlen)</span></label>
-            <label class="check"><input type="radio" name="keyMode" id="keyModePermanent" value="dauerhaft">
-                <span data-i18n="key_permanent">Dauerhaft in diesem Browser merken</span></label>
             <div class="row">
                 <button type="button" class="btn btn-primary" id="saveKeyBtn" data-i18n="btn_save_key">Schlüssel speichern</button>
+                <button type="button" class="btn" id="clearKeyBtn" data-i18n="btn_clear_key">Schlüssel löschen</button>
                 <span class="status" id="keyStatus" role="status"></span>
             </div>
             <label class="check"><input type="checkbox" id="optMemory" checked>
@@ -1530,7 +1529,6 @@
         // und im Schreibstudio (gleiche Website = gleicher Browser-Speicher),
         // damit man den Schluessel nur einmal eintragen muss.
         const KEY_STORAGE = 'biGeminiApiKey';
-        const KEY_MODE_STORAGE = 'biGeminiSpeicherModus';
         const HISTORY_STORAGE = 'sdAssistentVerlauf';
         const OPTIONS_STORAGE = 'sdAssistentOptionen';
         const MAX_HISTORY_SENT = 40;          // so viele Nachrichten gehen als Kontext mit
@@ -1618,33 +1616,28 @@
         // ------------------------------------------------------------
         function keyStorage() { return ANBIETER[anbieter()].keyStorage; }
         function aktuellerKey() {
-            return speicherLesen(sessionStorage, keyStorage()) || speicherLesen(localStorage, keyStorage()) || '';
-        }
-
-        function keyOrt() {
-            return $('keyModePermanent').checked ? localStorage : sessionStorage;
+            return speicherLesen(sessionStorage, keyStorage()) || '';
         }
 
         function ladeKeyFeld() {
-            if (speicherLesen(localStorage, KEY_MODE_STORAGE) === 'dauerhaft') $('keyModePermanent').checked = true;
-            const key = aktuellerKey();
-            $('apiKey').value = key;
-            $('keyStatus').textContent = key ? (speicherLesen(localStorage, keyStorage()) ? t('key_saved_permanent') : t('key_saved_session')) : '';
+            $('apiKey').value = '';
+            $('keyStatus').textContent = aktuellerKey() ? t('key_saved_session') : '';
             aktualisiereKeyHinweis();
         }
 
-        function speichereKey() {
-            const wert = ($('apiKey').value || '').trim();
-            const ort = keyOrt();
-            const anderer = ort === localStorage ? sessionStorage : localStorage;
-            speicherSchreiben(localStorage, KEY_MODE_STORAGE, ort === localStorage ? 'dauerhaft' : 'sitzung');
-            speicherSchreiben(anderer, keyStorage(), null);
-            if (!wert) {
-                speicherSchreiben(ort, keyStorage(), null);
-                $('keyStatus').textContent = t('key_removed');
-            } else {
-                speicherSchreiben(ort, keyStorage(), wert);
-                $('keyStatus').textContent = ort === localStorage ? t('key_saved_permanent') : t('key_saved_session');
+        function speichereKey(loeschen = false) {
+            const wert = $('apiKey').value.trim();
+            if (!wert && loeschen !== true) return;
+            try {
+                const k = keyStorage();
+                localStorage.removeItem(k);
+                if (loeschen === true) sessionStorage.removeItem(k);
+                else sessionStorage.setItem(k, wert);
+                $('apiKey').value = '';
+                $('keyStatus').textContent = t(loeschen === true ? 'key_removed' : 'key_saved_session');
+            } catch (_) {
+                $('keyStatus').textContent = window.SD_LANG === 'en' ?
+                    'The browser could not update the key.' : 'Der Browser konnte den Schlüssel nicht aktualisieren.';
             }
             aktualisiereKeyHinweis();
         }
@@ -1692,7 +1685,7 @@
         }
         function hubSetupKeyFor(provider) {
             const info = ANBIETER[provider] || ANBIETER.gemini;
-            return !!(speicherLesen(sessionStorage, info.keyStorage) || speicherLesen(localStorage, info.keyStorage));
+            return !!(speicherLesen(sessionStorage, info.keyStorage));
         }
         function renderHubSetupKeyStatus() {
             const txt = wizardTexte();
@@ -2900,7 +2893,7 @@
             if (/insufficient_quota|credit balance|billing/i.test(code + ' ' + detail)) return new Error(t('err_guthaben_' + a));
             if (antwort.status === 429) return new Error(t('err_rate_online', { name }));
             if (antwort.status === 529 || antwort.status === 503) return new Error(t('err_ueberlastet', { name }));
-            return new Error(t('err_anbieter', { name, status: antwort.status }) + (detail ? ' – ' + detail : ''));
+            return new Error(t('err_anbieter', { name, status: antwort.status }));
         }
 
         // Laesst die Websuche weg, wenn der Anbieter sie ablehnt (z. B. nicht
@@ -2940,7 +2933,7 @@
                         : { type: 'input_text', text: i.text })
                 };
             }).filter(n => n.content && n.content.length);
-            const { daten, hinweise } = await mitSuchRueckfall('openai', (suche) => fetch('https://api.openai.com/v1/responses', {
+            const { daten, hinweise } = await mitSuchRueckfall('openai', (suche) => fetch('https://api.openai.com/v1/responses', { redirect: 'error',
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
                 body: JSON.stringify(Object.assign({
@@ -2988,7 +2981,7 @@
                         : { type: 'text', text: i.text })
                 };
             });
-            const { daten, hinweise } = await mitSuchRueckfall('claude', (suche) => fetch('https://api.anthropic.com/v1/messages', {
+            const { daten, hinweise } = await mitSuchRueckfall('claude', (suche) => fetch('https://api.anthropic.com/v1/messages', { redirect: 'error',
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -3087,7 +3080,7 @@
                     let detail = '';
                     try { detail = ((await antwort.json()).error || {}).message || ''; } catch (e) { /* egal */ }
                     if (/api key|API_KEY|permission/i.test(detail) || antwort.status !== 400) throw new Error(t('err_key_rejected'));
-                    throw new Error(t('err_google', { status: antwort.status }) + (detail ? ' – ' + detail : ''));
+                    throw new Error(t('err_google', { status: antwort.status }));
                 }
                 if (antwort.status === 429) throw new Error(t('err_quota'));
                 throw new Error(t('err_google', { status: antwort.status }));
@@ -3952,7 +3945,8 @@
         };
         $('hubSetupLocal').onclick = hubSetupUseLocal;
         $('hubSetupOnline').onclick = hubSetupUseOnline;
-        $('saveKeyBtn').onclick = speichereKey;
+        $('saveKeyBtn').onclick = () => speichereKey();
+        $('clearKeyBtn').onclick = () => speichereKey(true);
         $('actCv').onclick = inLebenslaufUebernehmen;
 
         // Sprechen statt tippen: Spracherkennung des Browsers (Chrome/Android
@@ -4016,8 +4010,6 @@
         };
         $('llamaDeleteBtn').onclick = () => loescheLlamaModell();
         $('llamaIosLoeschen').onclick = () => loescheUnbrauchbare();
-        $('keyModeSession').onchange = speichereKey;
-        $('keyModePermanent').onchange = speichereKey;
         $('optMemory').onchange = speichereOptionen;
         $('optCode').onchange = speichereOptionen;
         $('optSearch').onchange = speichereOptionen;
