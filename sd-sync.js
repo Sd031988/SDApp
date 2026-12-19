@@ -20,7 +20,7 @@
         sdPost: ['Post-Assistent', 'Letter assistant'], sdOrdnen: ['Ordner aufräumen', 'Tidy up folders'],
         sdLearn: ['Deutsch lernen', 'Learn German']
     };
-    const AUTH_URL = document.currentScript ? new URL('sd-auth.js?v=7', document.currentScript.src).href : '../sd-auth.js?v=7';
+    const AUTH_URL = document.currentScript ? new URL('sd-auth.js?v=8', document.currentScript.src).href : '../sd-auth.js?v=8';
     const META = 'sdSyncMeta';
     const MAX_ZEICHEN = 900000;   // Firestore: max. 1 MB pro Eintrag
     const en = () => (window.SD_LANG || document.documentElement.lang || 'de') === 'en';

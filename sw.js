@@ -1,10 +1,9 @@
-const CACHE_NAME = 'sd-bewerbungsstudio-v242';
+const CACHE_NAME = 'sd-bewerbungsstudio-v243';
 const APP_FILES = [
   './Lebenslauf_app.html',
   './manifest.json',
   './icon.svg',
-  './sd-auth.js?v=5',
-  './sd-auth.js?v=7',
+  './sd-auth.js?v=8',
   './sd-sync.js?v=2',
   './sd-sync.js?v=3',
   './i18n.js?v=1',

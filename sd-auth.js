@@ -25,6 +25,7 @@ import {
   getStorage, ref, uploadString, uploadBytes, getBlob, listAll, deleteObject, getMetadata
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-storage.js";
 
+const DATENSCHUTZ_URL = new URL('./datenschutz.html', import.meta.url).href;
 const firebaseConfig = {
   apiKey: "AIzaSyD6oWe7zveRGwkJbbtJ_BFR3bywxqwxRJQ",
   authDomain: "sd-suite-2de37.firebaseapp.com",
@@ -232,7 +233,9 @@ async function driveUploadMultipart(ctx, path, blob, existingFileId, folderId) {
   return res.json();
 }
 
+let authGeneration = 0;
 onAuthStateChanged(auth, (user) => {
+  authGeneration++;
   if (currentUser?.uid !== user?.uid) clearDrive();
   currentUser = user;
   isInitialized = true;
@@ -259,6 +262,28 @@ const SD_AUTH = {
   get user() { return currentUser; },
   get hasDriveAccess() { try { checkDrive(driveConnection); return true; } catch { return false; } },
   onChange(cb) { listeners.push(cb); cb(currentUser, isInitialized); },
+
+  beginCloudOperation() {
+    const uid = currentUser?.uid, epoch = authGeneration, drive = driveConnection;
+    function assertCurrent() {
+      if (!uid || authGeneration !== epoch || currentUser?.uid !== uid ||
+          auth.currentUser?.uid !== uid || driveConnection !== drive) {
+        throw new Error('Das Konto oder der Speicherort wurde gewechselt.');
+      }
+      if (drive) checkDrive(drive);
+    }
+    function bind(method) {
+      return async (...args) => {
+        assertCurrent();
+        const value = await SD_AUTH[method](...args);
+        assertCurrent();
+        return value;
+      };
+    }
+    assertCurrent();
+    return Object.freeze({assertCurrent, saveJSON:bind('saveJSON'), loadJSON:bind('loadJSON'),
+      saveFile:bind('saveFile'), loadFileAsDataUrl:bind('loadFileAsDataUrl')});
+  },
 
   async signUp(email, password, displayName) {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
@@ -507,7 +532,7 @@ function buildModal() {
         </p>
         <p class="sub">
           Die Anmeldung gibt keinen Zugriff auf Google Drive. Ohne Drive-Verbindung nutzt die Cloud-Dateifunktion <strong>Google Firebase</strong>. Erst nach freiwilliger Drive-Verbindung nutzt sie den Ordner "${DRIVE_FOLDER_NAME}" in deiner Google Drive. Details dazu in unserer
-          <a href="datenschutz.html" target="_blank" rel="noopener" style="color:#3366ff;">Datenschutzerklärung</a>.
+          <a href="${DATENSCHUTZ_URL}" target="_blank" rel="noopener" style="color:#3366ff;">Datenschutzerklärung</a>.
         </p>
         <button class="sd-primary" id="sdAuthConsentContinue">Trotzdem anmelden</button>
         <button class="sd-link" id="sdAuthConsentCancel">Ohne Anmeldung weiter nutzen</button>
@@ -535,8 +560,8 @@ function buildModal() {
         <button class="sd-primary" id="sdAuthSubmit">Anmelden</button>
         <button class="sd-link" id="sdAuthForgot">Passwort vergessen?</button>
         <p style="font-size:0.72rem;color:#888;text-align:center;margin:14px 0 0;line-height:1.4;">
-          Mit Anmeldung/Registrierung akzeptierst du unsere
-          <a href="datenschutz.html" target="_blank" rel="noopener" style="color:#3366ff;">Datenschutzerklärung</a>.
+          Informationen zur Verarbeitung findest du in unserer
+          <a href="${DATENSCHUTZ_URL}" target="_blank" rel="noopener" style="color:#3366ff;">Datenschutzerklärung</a>.
         </p>
       </div>
     </div>

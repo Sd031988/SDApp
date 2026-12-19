@@ -58,3 +58,27 @@ test('expired authorization will not silently renew or route to Drive', async()=
   await assert.rejects(api.driveFetch(api.status(),'https://example.test/fixture'),/verbinden/);
   assert.equal(calls.length,2);
 });
+test('a started cloud operation uses the same session and ends after sign-out even with same UID', async()=>{
+ const a=src.indexOf('  beginCloudOperation()'),b=src.indexOf('  async signUp',a);
+ let finish;
+ const pending=new Promise(resolve=>{finish=resolve;});
+ const ctx=vm.createContext({currentUser:{uid:'A'},auth:{currentUser:{uid:'A'}},authGeneration:1,driveConnection:null,
+  checkDrive(){},calls:[],pending});
+ vm.runInContext('const SD_AUTH={'+src.slice(a,b)+'saveJSON(){calls.push("save");return pending;},saveFile(){calls.push("file");}}; this.api=SD_AUTH;',ctx);
+ const op=ctx.api.beginCloudOperation();
+ const first=op.saveJSON('fixture',{});
+ ctx.authGeneration++;
+ finish();
+ await assert.rejects(first,/gewechselt/);
+ await assert.rejects(op.saveFile('fixture','test-only'),/gewechselt/);
+ assert.deepEqual(ctx.calls,['save']);
+});
+test('a started operation never uses a newly selected storage backend', async()=>{
+ const a=src.indexOf('  beginCloudOperation()'),b=src.indexOf('  async signUp',a);
+ const ctx=vm.createContext({currentUser:{uid:'A'},auth:{currentUser:{uid:'A'}},authGeneration:1,driveConnection:null,checkDrive(){},calls:[]});
+ vm.runInContext('const SD_AUTH={'+src.slice(a,b)+'loadFileAsDataUrl(){calls.push("read");}}; this.api=SD_AUTH;',ctx);
+ const op=ctx.api.beginCloudOperation();
+ ctx.driveConnection={};
+ await assert.rejects(op.loadFileAsDataUrl('fixture'),/gewechselt/);
+ assert.deepEqual(ctx.calls,[]);
+});

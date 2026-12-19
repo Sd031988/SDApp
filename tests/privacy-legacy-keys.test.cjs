@@ -49,3 +49,19 @@ test('all legacy inline scripts still parse and no longer read persistent provid
  const text=src('deutsch/lern-api.js');
  assert.doesNotMatch(text,/localStorage\.getItem\([^\n]*(?:biGeminiApiKey|sdOpenAiApiKey|sdClaudeApiKey)/);
 });
+test('document snapshots and imports exclude auth and key fields in both studios',()=>{
+ for (const file of ['Lebenslauf_app.html','schreibstudio/index.html']){
+  const text=src(file), from=text.indexOf('        const DOKUMENTFELDER'),to=text.indexOf('        function speichereDaten',from);
+  assert.ok(from>=0&&to>from);
+  const fields={vorname:{value:'Testname',type:'text'},sdAuthPassword:{value:'dummy_pass',type:'password'},
+     'gemini-api-key':{value:'dummy_key',type:'password'}};
+  const ctx=vm.createContext({document:{getElementById:id=>fields[id]??null}});
+  vm.runInContext(text.slice(from,to),ctx);
+  const normalized=JSON.parse(JSON.stringify(ctx.dokumentfelderLesen()));
+  assert.deepEqual(normalized,{vorname:'Testname'});
+  ctx.dokumentfelderSetzen({vorname:'Neuer Testname',sdAuthPassword:'never', 'gemini-api-key':'never'});
+  assert.equal(fields.vorname.value,'Neuer Testname');
+  assert.equal(fields.sdAuthPassword.value,'dummy_pass');
+  assert.equal(fields['gemini-api-key'].value,'dummy_key');
+ }
+});

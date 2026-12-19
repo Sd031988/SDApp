@@ -2897,15 +2897,29 @@
         // werden hier bewusst ausgeklammert: der Gemini-Schluessel hat seine
         // eigene, separate Speicherung (siehe geminiSpeicherOrt), und die
         // beiden Einstellungs-Radios speichern sich selbst schon getrennt.
-        const NICHT_ALS_DATEN_SPEICHERN = ['gemini-api-key'];
+        const DOKUMENTFELDER = new Set("vorname nachname position email adresse telefon akzentfarbe papierfarbe geburtsdatum familienstand kinder staatsangehoerigkeit fuehrerschein verfuegbarkeit erfahrung ausbildung kenntnisse sprachen unternehmen ansprechperson anrede custom-anrede anschreiben foto-auf-deckblatt mappe-mit-foto".split(' '));
+        function dokumentfelderLesen() {
+            const daten = {};
+            for (const id of DOKUMENTFELDER) {
+                const feld = document.getElementById(id);
+                if (feld && feld.type !== 'password' && feld.type !== 'file')
+                    daten[id] = feld.type === 'checkbox' ? feld.checked : feld.value;
+            }
+            return daten;
+        }
+        function dokumentfelderSetzen(daten) {
+            if (!daten || typeof daten !== 'object') return;
+            for (const id of DOKUMENTFELDER) {
+                if (!Object.hasOwn(daten, id)) continue;
+                const feld = document.getElementById(id);
+                if (!feld || feld.type === 'password' || feld.type === 'file') continue;
+                if (feld.type === 'checkbox') feld.checked = daten[id] === true || daten[id] === 'true';
+                else if (typeof daten[id] === 'string') feld.value = daten[id];
+            }
+        }
 
         function speichereDaten() {
-            const daten = {};
-            document.querySelectorAll('input, textarea, select').forEach(feld => {
-                if (feld.type === 'file' || !feld.id || NICHT_ALS_DATEN_SPEICHERN.includes(feld.id)) return;
-                if (feld.type === 'radio' && feld.name) return; // Radios (Speicher-Einstellungen) haben eigene Speicherung
-                daten[feld.id] = (feld.type === 'checkbox') ? feld.checked : feld.value;
-            });
+            const daten = dokumentfelderLesen();
             const modus = aktuellerSpeicherModus();
             if (modus === 'sitzung') {
                 sessionStorage.setItem('lebenslaufDaten', JSON.stringify(daten));
@@ -2932,8 +2946,7 @@
         }
 
         function downloadDaten() {
-            const daten = {};
-            document.querySelectorAll('input:not([type="file"]), textarea, select').forEach(feld => daten[feld.id] = feld.value);
+            const daten = dokumentfelderLesen();
             const datei = new Blob([JSON.stringify(daten, null, 2)], { type: 'application/json' });
             const link = document.createElement('a');
             link.href = URL.createObjectURL(datei);
@@ -3005,12 +3018,7 @@
         function archiviereBewerbung() {
             const name = (document.getElementById('archiv-name').value || '').trim() || t('archiv_ohne_namen');
             const tage = parseInt(document.getElementById('archiv-dauer').value, 10);
-            const daten = {};
-            document.querySelectorAll('input, textarea, select').forEach(feld => {
-                if (feld.type === 'file' || !feld.id || NICHT_ALS_DATEN_SPEICHERN.includes(feld.id)) return;
-                if (feld.type === 'radio' && feld.name) return;
-                daten[feld.id] = (feld.type === 'checkbox') ? feld.checked : feld.value;
-            });
+            const daten = dokumentfelderLesen();
             const jetzt = Date.now();
             const liste = ladeArchiv();
             liste.push({
@@ -3031,12 +3039,7 @@
         function ladeAusArchiv(id) {
             const eintrag = ladeArchiv().find(e => e.id === id);
             if (!eintrag) return;
-            Object.keys(eintrag.daten).forEach(feldId => {
-                const feld = document.getElementById(feldId);
-                if (!feld) return;
-                if (feld.type === 'checkbox') feld.checked = !!eintrag.daten[feldId];
-                else feld.value = eintrag.daten[feldId];
-            });
+            dokumentfelderSetzen(eintrag.daten);
             if (eintrag.foto) localStorage.setItem('lebenslaufFoto', eintrag.foto);
             schliesseArchivDialog();
             updateVorschau();
@@ -3526,12 +3529,7 @@
             const rohdaten = quelle.getItem('lebenslaufDaten') || localStorage.getItem('lebenslaufDaten') || sessionStorage.getItem('lebenslaufDaten');
             const daten = JSON.parse(rohdaten || 'null');
             if (daten) {
-                Object.keys(daten).forEach(id => {
-                    const feld = document.getElementById(id);
-                    if (!feld) return;
-                    if (feld.type === 'checkbox') feld.checked = !!daten[id];
-                    else feld.value = daten[id];
-                });
+                dokumentfelderSetzen(daten);
             }
             const foto = localStorage.getItem('lebenslaufFoto');
             if (foto) {
@@ -3572,15 +3570,11 @@
             const status = document.getElementById('speicher-status');
             if (status) status.innerText = t('status_cloud_speichern_lauft');
             try {
-                const daten = {};
-                document.querySelectorAll('input, textarea, select').forEach(feld => {
-                    if (feld.type === 'file' || !feld.id || NICHT_ALS_DATEN_SPEICHERN.includes(feld.id)) return;
-                    if (feld.type === 'radio' && feld.name) return;
-                    daten[feld.id] = (feld.type === 'checkbox') ? feld.checked : feld.value;
-                });
-                await window.SD_AUTH.saveJSON('bewerbungsstudio/lebenslauf', { felder: daten });
+                const daten = dokumentfelderLesen();
+                const operation = window.SD_AUTH.beginCloudOperation();
                 const foto = localStorage.getItem('lebenslaufFoto');
-                if (foto) await window.SD_AUTH.saveFile('bewerbungsstudio/foto.jpg', foto);
+                await operation.saveJSON('bewerbungsstudio/lebenslauf', { felder: daten });
+                if (foto) await operation.saveFile('bewerbungsstudio/foto.jpg', foto);
                 if (status) status.innerText = t('status_cloud_gespeichert');
             } catch (err) {
                 console.error(err);
@@ -3595,26 +3589,24 @@
             const status = document.getElementById('speicher-status');
             if (status) status.innerText = t('status_cloud_laden_lauft');
             try {
-                const data = await window.SD_AUTH.loadJSON('bewerbungsstudio/lebenslauf');
+                const operation = window.SD_AUTH.beginCloudOperation();
+                const data = await operation.loadJSON('bewerbungsstudio/lebenslauf');
                 if (!data || !data.felder) {
                     if (status) status.innerText = '';
                     alert(t('alert_konto_leer'));
                     return;
                 }
-                Object.keys(data.felder).forEach(id => {
-                    const feld = document.getElementById(id);
-                    if (!feld) return;
-                    if (feld.type === 'checkbox') feld.checked = !!data.felder[id];
-                    else feld.value = data.felder[id];
-                });
-                try {
-                    const foto = await window.SD_AUTH.loadFileAsDataUrl('bewerbungsstudio/foto.jpg');
-                    if (foto) {
-                        localStorage.setItem('lebenslaufFoto', foto);
-                        document.getElementById('prev-foto').src = foto;
-                        document.getElementById('prev-foto').style.display = 'block';
-                    }
-                } catch (e) { /* kein Foto in der Cloud gespeichert - ok */ }
+                let foto = null;
+                try { foto = await operation.loadFileAsDataUrl('bewerbungsstudio/foto.jpg'); } catch (_) {
+                    operation.assertCurrent(); // Verbindungswechsel ist nicht „kein Foto“.
+                }
+                operation.assertCurrent();
+                dokumentfelderSetzen(data.felder);
+                if (foto) {
+                    localStorage.setItem('lebenslaufFoto', foto);
+                    document.getElementById('prev-foto').src = foto;
+                    document.getElementById('prev-foto').style.display = 'block';
+                }
                 speichereDaten();
                 if (typeof updateVorschau === 'function') updateVorschau();
                 if (status) status.innerText = t('status_cloud_geladen');
@@ -4130,7 +4122,7 @@
     </script>
 
     <!-- Konto & Cloud-Synchronisierung (optional - App funktioniert weiter auch ohne Login) -->
-    <script type="module" src="./sd-auth.js?v=5"></script>
+    <script type="module" src="./sd-auth.js?v=8"></script>
     <!-- CV Layout Templates - v1 -->
 </body>
 
