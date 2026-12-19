@@ -20,7 +20,7 @@
         sdPost: ['Post-Assistent', 'Letter assistant'], sdOrdnen: ['Ordner aufräumen', 'Tidy up folders'],
         sdLearn: ['Deutsch lernen', 'Learn German']
     };
-    const AUTH_URL = document.currentScript ? new URL('sd-auth.js?v=1', document.currentScript.src).href : '../sd-auth.js?v=1';
+    const AUTH_URL = document.currentScript ? new URL('sd-auth.js?v=6', document.currentScript.src).href : '../sd-auth.js?v=6';
     const META = 'sdSyncMeta';
     const MAX_ZEICHEN = 900000;   // Firestore: max. 1 MB pro Eintrag
     const en = () => (window.SD_LANG || document.documentElement.lang || 'de') === 'en';
@@ -28,27 +28,52 @@
     const name = (k) => (NAMEN[k] || [k, k])[en() ? 1 : 0];
 
     const roh = { get: Storage.prototype.getItem, set: Storage.prototype.setItem, del: Storage.prototype.removeItem };
-    let meta;
-    try { meta = JSON.parse(roh.get.call(localStorage, META) || '{}') || {}; } catch (e) { meta = {}; }
+    const PROFIL = 'sdSyncAktivesProfilV2';
+    const lesenMeta = k => {
+        try { return JSON.parse(roh.get.call(localStorage, k) || '{}') || {}; } catch (_) { return {}; }
+    };
+    const altMeta = lesenMeta(META);
+    let profil = 'gast';
+    try { profil = roh.get.call(sessionStorage, PROFIL) || 'gast'; } catch (_) { /* Nur Gast ohne Sitzungsspeicher. */ }
+    let verdeckung;
+    function verdecken() {
+        if (verdeckung) return;
+        verdeckung = document.createElement('style');
+        verdeckung.textContent = 'body{visibility:hidden!important}html::after{content:"SD Hub – Konto wird geprüft / Checking account";position:fixed;inset:2rem;color:#243037;font:1rem system-ui}';
+        document.documentElement.appendChild(verdeckung);
+    }
+    if (profil !== 'gast') verdecken();
+    const prefix = 'sdSyncV2:' + encodeURIComponent(profil) + ':';
+    const metaKey = prefix + 'meta';
+    const meta = lesenMeta(metaKey);
     if (!meta.k) meta.k = {};
-    const metaSpeichern = () => { try { roh.set.call(localStorage, META, JSON.stringify(meta)); } catch (e) { /* voll */ } };
-    const m = (k) => meta.k[k] || (meta.k[k] = { ts: 0, geaendert: false });
+    const metaSpeichern = () => { try { roh.set.call(localStorage, metaKey, JSON.stringify(meta)); } catch (_) { /* voll */ } };
+    const m = k => meta.k[k] || (meta.k[k] = { ts: 0, geaendert: false });
 
-    let nutzer = null, uebernehme = false, timer = 0, status = '', fehler = '';
+    let nutzer = null, uebernehme = false, timer = 0, status = '', fehler = '', generation = 0;
     const offen = new Set();
+    const identitaet = () => typeof nutzer?.uid === 'string' ? 'konto:' + nutzer.uid : 'gast';
+    const aktiv = (g = generation) => g === generation && !!nutzer && identitaet() === profil &&
+        window.SD_AUTH?.user?.uid === nutzer.uid;
+    const passt = (store, k) => store === localStorage && KEYS.includes(k);
+    // Daten mit alter Kontozuordnung bleiben unverändert zurück, werden aber
+    // keinem neuen Profil ungeprüft zugeordnet oder in die Cloud kopiert.
+    const schluessel = k => profil === 'gast' && !altMeta.uid ? k : prefix + 'data:' + k;
 
-    // Alle Schreibzugriffe auf die Bereichs-Daten mitbekommen
+    Storage.prototype.getItem = function (k) {
+        return roh.get.call(this, passt(this, k) ? schluessel(k) : k);
+    };
     Storage.prototype.setItem = function (k, v) {
-        roh.set.call(this, k, v);
-        if (this === localStorage && KEYS.includes(k) && !uebernehme) merke(k);
+        roh.set.call(this, passt(this, k) ? schluessel(k) : k, v);
+        if (passt(this, k) && !uebernehme) merke(k);
     };
     Storage.prototype.removeItem = function (k) {
-        roh.del.call(this, k);
-        if (this === localStorage && KEYS.includes(k) && !uebernehme) merke(k);
+        roh.del.call(this, passt(this, k) ? schluessel(k) : k);
+        if (passt(this, k) && !uebernehme) merke(k);
     };
     function merke(k) {
         m(k).geaendert = true; metaSpeichern();
-        if (!nutzer) return;
+        if (!aktiv()) return;
         offen.add(k);
         clearTimeout(timer);
         timer = setTimeout(hochladen, 1500);
@@ -56,21 +81,25 @@
     }
 
     async function hochladen() {
-        if (!nutzer || !window.SD_AUTH) return;
+        const g = generation;
+        if (!aktiv(g)) return;
         const liste = [...offen]; offen.clear();
         try {
             for (const k of liste) {
+                if (!aktiv(g)) return;
                 const wert = localStorage.getItem(k);
                 const json = wert == null ? '' : wert;
                 if (json.length > MAX_ZEICHEN) { fehler = T(name(k) + ': zu groß für das Konto (über 900 KB) – bleibt nur auf dem Gerät.', name(k) + ': too large for the account (over 900 KB) – stays on this device only.'); continue; }
                 const ts = Date.now();
                 await window.SD_AUTH.saveJSON('bereiche/' + k, { json, ts });
+                if (!aktiv(g)) return;
                 Object.assign(m(k), { ts, geaendert: false });
             }
             metaSpeichern();
             zeige(fehler ? '⚠️' : T('☁️ im Konto gespeichert', '☁️ saved to account'));
             driveAutomatisch();
         } catch (e) {
+            if (!aktiv(g)) return;
             liste.forEach(k => offen.add(k));
             zeige('⚠️ ' + T('Speichern im Konto fehlgeschlagen', 'Saving to account failed'), fehlerText(e));
         }
@@ -81,17 +110,13 @@
     }
 
     async function abgleichen() {
-        if (!nutzer || !window.SD_AUTH) return;
+        const g = generation;
+        if (!aktiv(g)) return;
         zeige(T('☁️ Abgleich …', '☁️ syncing …'));
-        // anderes Konto als beim letzten Mal: alles hier gilt als „neu auf diesem Gerät“
-        if (meta.uid !== nutzer.uid) {
-            meta.uid = nutzer.uid;
-            KEYS.forEach(k => { meta.k[k] = { ts: 0, geaendert: localStorage.getItem(k) != null }; });
-            metaSpeichern();
-        }
         const uebernehmen = [], konflikte = [];
         try {
             const alle = await Promise.all(KEYS.map(k => window.SD_AUTH.loadJSON('bereiche/' + k)));
+            if (!aktiv(g)) return;
             for (let i = 0; i < KEYS.length; i++) {
                 const k = KEYS[i], wolke = alle[i];
                 const lokal = localStorage.getItem(k);
@@ -109,7 +134,7 @@
         }
         metaSpeichern();
         if (uebernehmen.length) setzeAusKonto(uebernehmen, !konflikte.length);
-        if (konflikte.length) frageKonflikt(konflikte);
+        if (konflikte.length) frageKonflikt(konflikte, g);
         if (offen.size) await hochladen(); else if (!konflikte.length) zeige(T('☁️ im Konto gespeichert', '☁️ saved to account'));
     }
 
@@ -129,7 +154,7 @@
         }
     }
 
-    function frageKonflikt(liste) {
+    function frageKonflikt(liste, g) {
         let box = document.getElementById('sdSyncKonflikt');
         if (box) box.remove();
         box = document.createElement('div');
@@ -143,7 +168,7 @@
         document.body.appendChild(box);
         box.addEventListener('click', async (e) => {
             const b = e.target.closest('[data-w]');
-            if (!b) return;
+            if (!b || !aktiv(g)) return;
             box.remove();
             if (b.dataset.w === 'konto') setzeAusKonto(liste, true);
             else { liste.forEach(([k]) => offen.add(k)); await hochladen(); }
@@ -157,15 +182,18 @@
         if (!window.SD_AUTH.hasDriveAccess) await window.SD_AUTH.connectGoogleDrive();
     }
     async function inDriveSichern(still) {
+        const g = generation;
+        if (!aktiv(g) || !window.SD_AUTH.hasDriveAccess) return;
         const daten = {};
         KEYS.forEach(k => { const v = localStorage.getItem(k); if (v != null) daten[k] = v; });
         const inhalt = JSON.stringify({ app: 'SD Hub', version: 1, zeit: new Date().toISOString(), daten });
-        await window.SD_AUTH.saveFile(DRIVE_PFAD, new Blob([inhalt], { type: 'application/json' }));
+        await window.SD_AUTH.saveFile(DRIVE_PFAD, new Blob([inhalt], { type: 'application/json' }), { requireDrive: true });
+        if (!aktiv(g)) return;
         meta.driveZeit = Date.now(); metaSpeichern();
         if (!still) driveStatus = '<span class="sd-ok">✓ ' + T('In Google Drive gesichert (Ordner „SD Suite Dateien“).', 'Saved to Google Drive (folder “SD Suite Dateien”).') + '</span>';
     }
     async function ausDriveLesen() {
-        const url = await window.SD_AUTH.loadFileAsDataUrl(DRIVE_PFAD);
+        const url = await window.SD_AUTH.loadFileAsDataUrl(DRIVE_PFAD, { requireDrive: true });
         const b64 = url.slice(url.indexOf(',') + 1);
         const text = new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0)));
         const j = JSON.parse(text);
@@ -175,7 +203,7 @@
     // nach jedem Speichern im Konto auch in die Drive (wenn eingeschaltet und verbunden)
     let driveTimer = 0;
     function driveAutomatisch() {
-        if (!meta.driveAuto || !nutzer || !window.SD_AUTH || !window.SD_AUTH.hasDriveAccess) return;
+        if (!aktiv() || !meta.driveAuto || !nutzer || !window.SD_AUTH || !window.SD_AUTH.hasDriveAccess) return;
         clearTimeout(driveTimer);
         driveTimer = setTimeout(() => inDriveSichern(true).then(zeichnePanel).catch(() => {}), 4000);
     }
@@ -203,20 +231,23 @@
         const r = document.getElementById('sdSyncStatus').getBoundingClientRect();
         p.style.top = Math.round(r.bottom + 8) + 'px';
         driveStatus = '';
+        const g = generation;
         zeichnePanel();
-        p.addEventListener('change', (e) => { if (e.target.dataset.d === 'auto') { meta.driveAuto = e.target.checked; metaSpeichern(); } });
+        p.addEventListener('change', (e) => { if (aktiv(g) && e.target.dataset.d === 'auto') { meta.driveAuto = e.target.checked; metaSpeichern(); } });
         p.addEventListener('click', async (e) => {
             const b = e.target.closest('button[data-d]');
-            if (!b) return;
+            if (!b || !aktiv(g)) return;
             try {
                 if (b.dataset.d === 'sichern') {
                     driveStatus = T('Verbinde mit Google Drive …', 'Connecting to Google Drive …'); zeichnePanel();
-                    await driveVerbinden(); driveStatus = T('Sichere …', 'Saving …'); zeichnePanel();
+                    await driveVerbinden(); if (!aktiv(g)) return; driveStatus = T('Sichere …', 'Saving …'); zeichnePanel();
                     await inDriveSichern(false);
                 } else if (b.dataset.d === 'laden') {
                     driveStatus = T('Verbinde mit Google Drive …', 'Connecting to Google Drive …'); zeichnePanel();
                     await driveVerbinden();
+                    if (!aktiv(g)) return;
                     const j = await ausDriveLesen();
+                    if (!aktiv(g)) return;
                     const keys = Object.keys(j.daten).filter(k => KEYS.includes(k));
                     driveStatus = T('Sicherung vom ', 'Backup from ') + zeitText(Date.parse(j.zeit)) + ': <b>' + keys.map(name).join(', ') + '</b>.<br>' +
                         T('Damit werden diese Bereiche auf diesem Gerät (und im Konto) ersetzt.', 'This replaces these areas on this device (and in the account).') +
@@ -226,6 +257,7 @@
                     const j = panelUmschalten.wartend; if (!j) return;
                     Object.keys(j.daten).filter(k => KEYS.includes(k)).forEach(k => localStorage.setItem(k, j.daten[k]));
                     if (offen.size) await hochladen();
+                    if (!aktiv(g)) return;
                     try { sessionStorage.setItem('sdSyncHinweis', T('Google-Drive-Sicherung', 'Google Drive backup')); } catch (x) { /* egal */ }
                     location.reload(); return;
                 }
@@ -299,12 +331,33 @@
     }
 
     function bereit() {
-        window.SD_AUTH.onChange((u) => {
+        window.SD_AUTH.onChange((u, initialisiert) => {
+            // Der synchrone Erst-Callback des Auth-Moduls bedeutet noch keinen Logout.
+            if (initialisiert !== true) return;
             const vorher = nutzer;
             nutzer = u || null;
+            if (vorher?.uid !== nutzer?.uid || identitaet() !== profil) {
+                generation++;
+                clearTimeout(timer);
+                clearTimeout(driveTimer);
+                offen.clear();
+                delete panelUmschalten.wartend;
+                for (const id of ['sdSyncPanel', 'sdSyncKonflikt']) document.getElementById(id)?.remove();
+            }
+            if (identitaet() !== profil) {
+                // In-Memory-Zustand der Seiten nicht in das neue Konto übernehmen.
+                try { roh.set.call(sessionStorage, PROFIL, identitaet()); } catch (_) {
+                    zeige(T('Kontowechsel nicht verfügbar', 'Account switch unavailable'));
+                    return;
+                }
+                verdecken();
+                location.reload();
+                return;
+            }
+            verdeckung?.remove();
+            verdeckung = null;
             zeige(status);
-            if (!nutzer) { const p = document.getElementById('sdSyncPanel'); if (p) p.remove(); }
-            if (nutzer && (!vorher || vorher.uid !== nutzer.uid)) abgleichen();
+            if (aktiv() && vorher?.uid !== nutzer?.uid) abgleichen();
         });
     }
     if (window.SD_AUTH) bereit(); else window.addEventListener('sd-auth-ready', bereit, { once: true });

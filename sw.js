@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sd-bewerbungsstudio-v240';
+const CACHE_NAME = 'sd-bewerbungsstudio-v241';
 const APP_FILES = [
   './Lebenslauf_app.html',
   './manifest.json',
