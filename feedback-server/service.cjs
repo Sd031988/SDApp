@@ -45,7 +45,16 @@ function makeService(db,config){
    const cutoff=new Date(now.getTime()-days*864e5).toISOString();
    const snapshot=await collection.where('createdAt','<',cutoff).limit(500).get();
    let deleted=0;
-   for(const doc of snapshot.docs){if(domain.isExpired(doc.data(),now,days)){await doc.ref.delete();deleted++;}}
+   for(const doc of snapshot.docs) {
+     if (!domain.isExpired(doc.data(), now, days)) continue;
+     const removed = await db.runTransaction(async tx => {
+       const current = await tx.get(doc.ref);
+       if (!current.exists || !domain.isExpired(current.data(), now, days)) return false;
+       tx.delete(doc.ref);
+       return true;
+     });
+     if (removed) deleted++;
+   }
    return {deleted};
  },
  async publicList(){

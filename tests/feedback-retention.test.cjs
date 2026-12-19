@@ -13,7 +13,17 @@ test('Speicherfrist: nur nicht veröffentlichte Rückmeldungen laufen ab',()=>{
 test('purgeExpired löscht nur abgelaufene Dokumente',async()=>{
  const docs=[{id:'a',data:{status:'pending',createdAt:tage(120)}},{id:'b',data:{status:'published',createdAt:tage(120)}},{id:'c',data:{status:'pending',createdAt:tage(120),permission:'none'}}];
  const geloescht=[];let filter=null;
- const db={collection:()=>({where:(f,op,v)=>{filter=[f,op,v];return {limit:()=>({get:async()=>({docs:docs.map(d=>({data:()=>d.data,ref:{delete:async()=>geloescht.push(d.id)}}))})})};},doc:()=>({})})};
+ const db={collection:()=>({where:(f,op,v)=>{filter=[f,op,v];return {limit:()=>({get:async()=>({docs:docs.map(d=>({data:()=>d.data,ref:d}))})})};},doc:()=>({})}),runTransaction:async fn=>fn({get:async d=>({exists:true,data:()=>d.data}),delete:d=>geloescht.push(d.id)})};
  const r=await makeService(db,{enabled:false}).purgeExpired(now);
  assert.deepEqual(r,{deleted:2});assert.deepEqual(geloescht,['a','c']);assert.deepEqual(filter,['createdAt','<',tage(90)]);
+});
+
+test('Zwischenzeitlich freigegebene Rückmeldung bleibt bei der Ablaufbereinigung erhalten', async () => {
+ const ref={}; let deleted=false;
+ const db={
+   collection:()=>({where:()=>({limit:()=>({get:async()=>({docs:[{ref,data:()=>({status:'pending',createdAt:tage(120)})}]})})})}),
+   runTransaction:async fn=>fn({get:async()=>({exists:true,data:()=>({status:'published',createdAt:tage(120)})}),delete:()=>{deleted=true;}})
+ };
+ assert.deepEqual(await makeService(db,{enabled:false}).purgeExpired(now),{deleted:0});
+ assert.equal(deleted,false);
 });
