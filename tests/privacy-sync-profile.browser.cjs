@@ -29,6 +29,14 @@ try {
   assert.equal(await pg.locator('#marker').innerText(),'leer');
   await Promise.all([pg.waitForNavigation(),pg.evaluate(()=>demo(null))]);
   assert.equal(await pg.locator('#marker').innerText(),'Gast-Test');
+  await ctx.route('https://profile.test/offline',r=>r.fulfill({contentType:'text/html',body:`<!doctype html><meta charset="utf-8"><script src="/sd-sync.js"></script><p id="marker">Gast</p>`}));
+  await pg.evaluate(()=>sessionStorage.setItem('sdSyncAktivesProfilV2','konto:A'));
+  await pg.goto('https://profile.test/offline');
+  await pg.getByRole('button',{name:'Nur als Gast öffnen'}).waitFor();
+  assert.equal(await pg.locator('#marker').isVisible(),false);
+  await Promise.all([pg.waitForNavigation(),pg.getByRole('button',{name:'Nur als Gast öffnen'}).click()]);
+  assert.equal(await pg.locator('#marker').isVisible(),true);
+  assert.equal(await pg.evaluate(()=>localStorage.getItem('sdHaushalt')),'Gast-Test');
   console.log(name + ': Gast → A → B → Gast geprüft'); await ctx.close();
  }
 } finally { await browser.close(); }

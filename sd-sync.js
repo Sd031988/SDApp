@@ -20,7 +20,7 @@
         sdPost: ['Post-Assistent', 'Letter assistant'], sdOrdnen: ['Ordner aufräumen', 'Tidy up folders'],
         sdLearn: ['Deutsch lernen', 'Learn German']
     };
-    const AUTH_URL = document.currentScript ? new URL('sd-auth.js?v=6', document.currentScript.src).href : '../sd-auth.js?v=6';
+    const AUTH_URL = document.currentScript ? new URL('sd-auth.js?v=7', document.currentScript.src).href : '../sd-auth.js?v=7';
     const META = 'sdSyncMeta';
     const MAX_ZEICHEN = 900000;   // Firestore: max. 1 MB pro Eintrag
     const en = () => (window.SD_LANG || document.documentElement.lang || 'de') === 'en';
@@ -35,12 +35,38 @@
     const altMeta = lesenMeta(META);
     let profil = 'gast';
     try { profil = roh.get.call(sessionStorage, PROFIL) || 'gast'; } catch (_) { /* Nur Gast ohne Sitzungsspeicher. */ }
-    let verdeckung;
+    const NUR_GAST = 'sdSyncNurGastV2';
+    let nurGast = false;
+    try { nurGast = roh.get.call(sessionStorage, NUR_GAST) === '1'; } catch (_) { /* optional */ }
+    if (nurGast) profil = 'gast';
+    let verdeckung, warteBox;
     function verdecken() {
         if (verdeckung) return;
         verdeckung = document.createElement('style');
-        verdeckung.textContent = 'body{visibility:hidden!important}html::after{content:"SD Hub – Konto wird geprüft / Checking account";position:fixed;inset:2rem;color:#243037;font:1rem system-ui}';
+        verdeckung.textContent = 'body{visibility:hidden!important}#sdSyncWarten{visibility:visible!important;position:fixed;inset:2rem auto auto 2rem;max-width:calc(100vw - 4rem);z-index:2147483647;color:#243037;padding:1rem;background:#fff;font:1rem system-ui}#sdSyncWarten button{margin-right:.5rem}';
         document.documentElement.appendChild(verdeckung);
+        if (!document.body && document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', warteAnzeige, { once: true });
+        } else warteAnzeige();
+    }
+    function warteAnzeige() {
+        if (!verdeckung || warteBox || !document.body) return;
+        warteBox = document.createElement('section');
+        warteBox.id = 'sdSyncWarten';
+        warteBox.setAttribute('role','status');
+        const text = document.createElement('p');
+        text.textContent = T('Kontodaten bleiben gesperrt, bis die Anmeldung geprüft ist.', 'Account data stays locked until sign-in is verified.');
+        const erneut = document.createElement('button');
+        erneut.type = 'button'; erneut.textContent = T('Erneut versuchen', 'Try again');
+        erneut.onclick = () => location.reload();
+        const gast = document.createElement('button');
+        gast.type = 'button'; gast.textContent = T('Nur als Gast öffnen', 'Open as guest only');
+        gast.onclick = () => {
+            try { roh.set.call(sessionStorage, NUR_GAST, '1'); } catch (_) { return; }
+            location.reload();
+        };
+        warteBox.append(text, erneut, gast);
+        document.body.appendChild(warteBox);
     }
     if (profil !== 'gast') verdecken();
     const prefix = 'sdSyncV2:' + encodeURIComponent(profil) + ':';
@@ -125,7 +151,7 @@
                 if (wolke.ts === mk.ts) { if (mk.geaendert) offen.add(k); continue; }
                 // Konto ist neuer als der letzte Abgleich dieses Geräts
                 if (lokal === wolke.json) { Object.assign(mk, { ts: wolke.ts, geaendert: false }); continue; }
-                if (!mk.geaendert || lokal == null) uebernehmen.push([k, wolke]);
+                if (!mk.geaendert) uebernehmen.push([k, wolke]);
                 else konflikte.push([k, wolke]);
             }
         } catch (e) {
@@ -324,6 +350,20 @@
             }
         } catch (e) { /* egal */ }
         // Konto-Modul (Firebase) laden
+        if (nurGast) {
+            const status = document.getElementById('sdSyncStatus');
+            if (status) {
+                status.hidden = false;
+                status.textContent = T('Gastmodus · Konto öffnen', 'Guest mode · open account');
+                status.onclick = e => {
+                    e.stopImmediatePropagation();
+                    try { roh.del.call(sessionStorage, NUR_GAST); } catch (_) { return; }
+                    location.reload();
+                };
+                status.removeEventListener('click', panelUmschalten);
+            }
+            return;
+        }
         const s = document.createElement('script');
         s.type = 'module';
         s.src = AUTH_URL;
@@ -356,11 +396,15 @@
             }
             verdeckung?.remove();
             verdeckung = null;
+            warteBox?.remove();
+            warteBox = null;
             zeige(status);
             if (aktiv() && vorher?.uid !== nutzer?.uid) abgleichen();
         });
     }
-    if (window.SD_AUTH) bereit(); else window.addEventListener('sd-auth-ready', bereit, { once: true });
+    if (!nurGast) {
+        if (window.SD_AUTH) bereit(); else window.addEventListener('sd-auth-ready', bereit, { once: true });
+    }
     window.addEventListener('pagehide', () => { if (offen.size) hochladen(); });
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', einbauen); else einbauen();

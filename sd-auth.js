@@ -311,7 +311,7 @@ const SD_AUTH = {
   async saveFile(path, blobOrDataUrl, { requireDrive = false } = {}) {
     if (requireDrive) checkDrive(driveConnection);
     const uid = auth.currentUser?.uid;
-    if (!currentUser) throw new Error('Nicht angemeldet');
+    if (!uid || currentUser?.uid !== uid) throw new Error('Nicht angemeldet');
     if (driveConnection) {
       const ctx = driveConnection;
       checkDrive(ctx);
@@ -376,20 +376,23 @@ const SD_AUTH = {
     });
   },
   async listFiles(folderPath) {
-    if (!currentUser) throw new Error('Nicht angemeldet');
+    const uid = currentUser?.uid;
+    if (!uid || auth.currentUser?.uid !== uid) throw new Error('Nicht angemeldet');
     if (driveConnection) {
       const ctx = driveConnection;
       checkDrive(ctx);
       const folderId = await findOrCreateAppFolder(ctx);
       const res = await driveFetch(ctx, `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(`'${folderId}' in parents and trashed=false`)}&fields=files(id,name,size,appProperties)&pageSize=1000`);
       const json = await res.json();
+      checkDrive(ctx);
       const prefix = folderPath ? folderPath.replace(/\/$/, '') + '/' : '';
       return (json.files || [])
         .map(f => (f.appProperties && f.appProperties.sdPath) || f.name)
         .filter(p => !prefix || p.startsWith(prefix));
     }
-    const folderRef = ref(storage, 'users/' + currentUser.uid + '/' + folderPath);
+    const folderRef = ref(storage, 'users/' + uid + '/' + folderPath);
     const res = await listAll(folderRef);
+    if (auth.currentUser?.uid !== uid) throw new Error('Konto wurde gewechselt.');
     return res.items.map(it => it.fullPath);
   },
   async deleteFile(path) {
