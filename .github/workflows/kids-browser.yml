@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install test runtime
-        run: npm install --prefix kids --no-audit --no-fund
+        run: npm ci --prefix kids --no-audit --no-fund
       - name: Install browser
         run: cd kids && npx playwright install --with-deps chromium
       - name: Exercise real WebGL on desktop and mobile Chromium
