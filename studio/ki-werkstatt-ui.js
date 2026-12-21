@@ -5,6 +5,7 @@ const core=window.SDKICoding;
 if(!core)return;
 const $=id=>document.getElementById(id);
 const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+let stagedProjectRef=null;
 let parsed=null,stagedProject=null,stagedSnapshot=null,busy=false,changeMode=false;
 let repairDraft=null,repairSource=null,testResult=null;
 let agentRequest=null;
@@ -72,7 +73,7 @@ function openDialog(mode){
  if(!S.gestartet){toast('Bitte Code-Studio zuerst vollständig starten.');return}
  $('kiProject').textContent=S.p?'Aktuelles Projekt: '+S.p.name:'Noch kein Projekt geöffnet.';
  $('kiOverlay').hidden=false;
- parsed=null;stagedSnapshot=null;stagedProject=null;agentRequest=null;
+ parsed=null;stagedSnapshot=null;stagedProject=null;stagedProjectRef=null;agentRequest=null;
  clearRepairDraft();
  $('kiResult').value='';$('kiFiles').replaceChildren();$('kiDiff').hidden=true;$('kiApply').disabled=true;$('kiDirect').disabled=true;
  $('kiReview').hidden=true;$('kiReviewFindings').replaceChildren();
@@ -578,6 +579,7 @@ function analyse(){
  $('kiDiff').hidden=true;
  parsed=core.parse($('kiResult').value,S.aktiv,currentFiles());
  stagedProject=S.p?S.p.name:null;
+ stagedProjectRef=S.p;
  stagedSnapshot=currentFiles();
  validateProposalPreview();
  renderPlan();
@@ -600,6 +602,16 @@ async function uniqueName(base){
  while(await projLesen(name))name=p+'-'+n++;
  return name;
 }
+function importStand(selected){
+ const proposal=parsed, project=S.p, answer=$('kiResult').value;
+ const files=selected.map(f=>[f.path,f.content]);
+ return ()=>{
+  const now=selectedFiles();
+  if(parsed!==proposal||S.p!==project||S.p!==stagedProjectRef||$('kiResult').value!==answer||now.length!==files.length||
+   now.some((f,i)=>f.path!==files[i][0]||f.content!==files[i][1]))
+   throw Error('KI-Antwort, Dateiauswahl oder Projekt geändert. Bitte erneut analysieren.');
+ };
+}
 async function applyDirect(){
  if(busy||!parsed||parsed.errors.length||!parsed.files.length){status('Bitte zuerst den KI-Code analysieren.',true);return}
  if(!S.gestartet||!S.p){status('Bitte zuerst ein Projekt im Code-Studio öffnen.',true);return}
@@ -611,6 +623,7 @@ async function applyDirect(){
  for(const f of selected)if((latest[f.path]??null)!==(stagedSnapshot[f.path]??null)){
   status('Datei „'+f.path+'“ wurde inzwischen verändert. Bitte erneut analysieren.',true);return;
  }
+ const verify=importStand(selected);
  const changes=selected.filter(f=>latest[f.path]!==f.content);
  const risk=window.SDStudioQualitaet?.preflight(
    Object.fromEntries(changes.map(f=>[f.path,f.content])),null)||[];
@@ -622,10 +635,12 @@ async function applyDirect(){
   if(changes.length){
    if(!window.SDKIAendern?.vergleichFreigeben)throw Error('Dateivergleich nicht verfügbar.');
    if(!await window.SDKIAendern.vergleichFreigeben(changes,{files:latest}))return;
+   verify();
    if(S.p!==project)throw Error('Projekt wurde während der Prüfung gewechselt.');
    const reviewed=currentFiles();
    for(const f of selected)if(reviewed[f.path]!==latest[f.path])throw Error('Datei wurde während der Prüfung geändert: '+f.path);
    await versionNeu('Vor direktem KI-Code-Import',true);
+   verify();
    if(S.p!==project)throw Error('Projekt wurde während des Imports gewechselt');
    const now=currentFiles();
    for(const f of selected)if((now[f.path]??null)!==(latest[f.path]??null))
@@ -656,22 +671,26 @@ async function applyDirect(){
 }
 /* KI-Code als NEUES, LEERES Projekt: nur die ausgewählten KI-Dateien, nichts aus dem offenen Projekt. */
 async function applyNew(){
+ if(S.p!==stagedProjectRef){status('Projekt gewechselt. Bitte KI-Code neu analysieren.',true);return;}
  if(busy||!parsed||parsed.errors.length||!parsed.files.length){status('Zuerst Code ohne Fehler analysieren.',true);return}
  const chosen=new Set([...$('kiFiles').querySelectorAll('input[type=checkbox]:checked')].map(x=>x.dataset.path));
  const selected=parsed.files.filter(f=>chosen.has(f.path));
  if(!selected.length){status('Wähle mindestens eine Datei aus.',true);return}
  if(!checkSelectedCodeReview())return;
+ const verify=importStand(selected);
+ busy=true;updateActions();
+ try{
  const ziel=($('kiGoal').value||'').trim().split(/\s+/).slice(0,4).join(' ');
- const vorschlag=await uniqueName(ziel||'ki-projekt');
+ const vorschlag=await uniqueName(ziel||'ki-projekt');verify();
  const eingabe=window.prompt('Name für das NEUE Projekt (nur der KI-Code, kein alter Code):',vorschlag);
  if(eingabe===null)return;
  const name=await uniqueName(eingabe.trim()||vorschlag);
- busy=true;updateActions();status('Neues Projekt wird angelegt …');
- try{
+ verify();status('Neues Projekt wird angelegt …');
   if(S.p&&S.geaendert)await speichernJetzt();
+  verify();
   const files={};for(const file of selected)files[file.path]=file.content;
   const haupt=selected.find(f=>/(^|\/)index\.html$/i.test(f.path))?.path||selected.find(f=>/(^|\/)(main|app)\.(py|js|ts)$/i.test(f.path))?.path||selected[0].path;
-  await projSchreiben({name,dateien:files,haupt,versionen:[],erstellt:Date.now(),kiQuelle:null});
+  await dbTx('readwrite',os=>os.add({name,dateien:files,haupt,versionen:[],erstellt:Date.now(),t:Date.now(),kiQuelle:null}));
   await projektOeffnen(name,haupt,{keineAutoVorschau:true});
   if(S.p?.name!==name)throw Error('Neues Projekt konnte nicht geöffnet werden');
   closeDialog();
@@ -693,20 +712,26 @@ async function apply(){
  for(const file of selected)if((latest[file.path]??null)!==(stagedSnapshot[file.path]??null)){
   status('Datei '+file.path+' wurde inzwischen bearbeitet. Bitte erneut analysieren.',true);return;
  }
- const original=S.p;
+ const original=S.p,verify=importStand(selected);
+ busy=true;updateActions();
+ try{
  const name=await uniqueName((original?original.name:'mein-projekt')+'-ki-'+Date.now().toString(36));
+ verify();
  const overwrite=core.buildPlan({files:selected},latest).filter(f=>f.status==='ersetzt in Kopie').length;
  const list=selected.map(f=>'• '+f.path).join('\n');
  if(!window.confirm('KI-Code in NEUE PROJEKTKOPIE übernehmen?\n\n'+name+
    '\n'+selected.length+' Datei(en), '+overwrite+' vorhandene Datei(en) werden NUR in der Kopie geändert.\n\n'+list+
    '\n\nDas Original bleibt unverändert. Bitte KI-Code prüfen.'))return;
- busy=true;$('kiApply').disabled=true;status('Neue Projektkopie wird angelegt …');
- try{
+ status('Neue Projektkopie wird angelegt …');
   if(original){await speichernJetzt();if(S.p!==original)throw Error('Projektwechsel während Speichern');}
+  verify();
+  const current=currentFiles();
+  if(Object.keys(current).length!==Object.keys(latest).length||Object.keys(latest).some(p=>!Object.prototype.hasOwnProperty.call(current,p)||current[p]!==latest[p]))throw Error('Quelldateien geändert. Bitte erneut analysieren.');
   const files={...latest};for(const file of selected)files[file.path]=file.content;
   const project={name,dateien:files,haupt:original?.haupt||selected.find(f=>/(^|\/)index\.html$/i.test(f.path))?.path||selected[0].path,
    versionen:[],erstellt:Date.now(),kiQuelle:original?.name||null};
-  await projSchreiben(project);
+  project.t=Date.now();
+  await dbTx('readwrite',os=>os.add(project));
   await projektOeffnen(name,selected[0].path,{keineAutoVorschau:true});
   if(S.p?.name!==name)throw Error('Neue Projektkopie konnte nicht geöffnet werden');
   closeDialog();
