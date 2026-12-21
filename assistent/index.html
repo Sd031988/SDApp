@@ -1514,8 +1514,8 @@
     </footer>
 
     <script src="../gemini-modelle.js?v=1"></script>
-    <script src="../sd-lotse-modelle.js?v=3"></script>
-    <script src="../sd-ki.js?v=23"></script>
+    <script src="../sd-lotse-modelle.js?v=4"></script>
+    <script src="../sd-ki.js?v=24"></script>
     <script src="../sd-chats.js?v=1"></script>
     <script src="../i18n-mehr/assistent.js?v=1"></script>
     <script src="../i18n.js?v=1"></script>
@@ -3345,16 +3345,22 @@
 
         const llama = { lib: null, engine: null, modellId: null, laedt: false, generiert: false, gpu: null, autoVersucht: false, ladeVersprechen: null };
 
+        // One owner for both the standalone assistant and shared SD Lotse dialogs.
+        if (window.sdKi && window.sdKi.aufLokaleInvalidierung) {
+            window.sdKi.aufLokaleInvalidierung((engine, gpu) => {
+                if (engine && llama.engine === engine) { llama.engine = null; llama.modellId = null; }
+                if (gpu && !gpu.ok) {
+                    llama.gpu = gpu;
+                    llama.engine = null; llama.modellId = null;
+                    const notice = $('llamaNotice');
+                    if (notice) { notice.textContent = gpu.grund; notice.hidden = false; }
+                }
+            });
+        }
+
         async function pruefeWebGpu() {
-            if (llama.gpu) return llama.gpu;
-            try {
-                if (!('gpu' in navigator) || !navigator.gpu) return (llama.gpu = { ok: false, grund: 'WebGPU fehlt im Browser' });
-                const adapter = await navigator.gpu.requestAdapter();
-                if (!adapter) return (llama.gpu = { ok: false, grund: 'WebGPU vorhanden, aber keine passende Grafikeinheit' });
-                return (llama.gpu = { ok: true, f16: adapter.features.has('shader-f16') });
-            } catch (e) {
-                return (llama.gpu = { ok: false, grund: 'WebGPU-Fehler: ' + ((e && e.message) || e) });
-            }
+            if (!window.sdKi || !window.sdKi.pruefeGeraet) return { ok: false, grund: 'SD-KI fehlt. Bitte Seite neu laden.' };
+            return (llama.gpu = await window.sdKi.pruefeGeraet());
         }
 
         // Kurzer technischer Steckbrief (Browser/Version/System), damit man
@@ -3578,42 +3584,20 @@
             };
             const id = llamaModellId();
             try {
-                const lib = await ladeWebLlm();
-                if (llama.engine) {
-                    const alt = llama.engine;
-                    // Keine entladene Instanz im gemeinsamen KI-Zustand behalten.
-                    const geteilt = window.sdKi && window.sdKi._intern && window.sdKi._intern.lotse;
-                    if (geteilt && geteilt.engine === alt) {
-                        geteilt.engine = null;
-                        geteilt.modellId = null;
-                    }
-                    llama.engine = null;
-                    llama.modellId = null;
-                    try { await alt.unload(); } catch (e) { /* egal */ }
-                }
+                if (!window.sdKi || !window.sdKi.modellIdFuerEngine) throw new Error('SD-KI aktualisieren: Seite neu laden.');
                 llama.absturzText = '';
-                LM.startBeginnt(id);
-                let engine = null;
-                // Hat der Lebenslauf-Dialog (sd-ki.js) dasselbe Modell schon geladen? Dann mitbenutzen.
-                const geteilt = window.sdKi && window.sdKi._intern && window.sdKi._intern.lotse;
-                if (!neuErzeugen && geteilt && geteilt.engine && geteilt.modellId === id) engine = geteilt.engine;
-                if (!engine) try {
-                    // Bevorzugt im Hintergrund-Thread, damit die Seite fluessig bleibt.
-                    const worker = new Worker(new URL('llama-worker.js', location.href), { type: 'module' });
-                    engine = await lib.CreateWebWorkerMLCEngine(worker, id, { initProgressCallback: fortschritt });
-                } catch (workerFehler) {
-                    engine = await lib.CreateMLCEngine(id, { initProgressCallback: fortschritt });
-                }
+                const engine = await window.sdKi.bereitmachen({ id, neu: neuErzeugen, nurCache: automatisch || neuErzeugen, onProgress: fortschritt });
+                if (!(await pruefeWebGpu()).ok) throw new Error(llama.gpu.grund);
+                if (window.sdKi.modellIdFuerEngine(engine) !== id) throw new Error(t('llama_not_started'));
+                // The shared owner has already installed and protected the engine.
                 llama.engine = engine;
                 llama.modellId = id;
-                LM.startFertig(id, true);
                 await sichereSpeicher();
                 zeigeSpeicherInfo(true);
                 $('llamaProgress').hidden = true;
                 $('llamaReady').hidden = false;
                 setTimeout(() => zeigeLlamaKarte(false), 2500);
             } catch (err) {
-                LM.startFertig(id, false);
                 $('llamaProgress').hidden = true;
                 $('llamaSetup').hidden = false;
                 $('llamaStartRow').hidden = false;
@@ -3764,7 +3748,7 @@
                     }
                     return;
                 } catch (err) {
-                    const nichtGeladen = /ModelNotLoadedError|model not loaded before trying to complete/i
+                    const nichtGeladen = /ModelNotLoadedError|model not loaded before trying to complete|object has already been disposed|object already disposed/i
                         .test(String(err && err.name) + ' ' + String(err && err.message) + ' ' + String(err));
                     if (!nichtGeladen || hatText) throw err;
                     if (versuch !== 0 || !(await modellImSpeicher(llamaModellId()))) {
@@ -3909,23 +3893,15 @@
         async function loescheLlamaModell() {
             const status = $('llamaDeleteStatus');
             try {
+                if (window.sdKi && window.sdKi.lokalesModellEntladen) await window.sdKi.lokalesModellEntladen();
                 const lib = await ladeWebLlm();
                 let geloescht = false;
                 for (const id of LM.alleIds()) {
                     if (await lib.hasModelInCache(id)) { await lib.deleteModelAllInfoInCache(id); geloescht = true; }
                 }
                 LM.sperrenZuruecksetzen();
-                if (llama.engine) {
-                    const alt = llama.engine;
-                    const geteilt = window.sdKi && window.sdKi._intern && window.sdKi._intern.lotse;
-                    if (geteilt && geteilt.engine === alt) {
-                        geteilt.engine = null;
-                        geteilt.modellId = null;
-                    }
-                    llama.engine = null;
-                    llama.modellId = null;
-                    try { await alt.unload(); } catch (e) { /* egal */ }
-                }
+                llama.engine = null;
+                llama.modellId = null;
                 status.textContent = geloescht ? t('llama_deleted') : t('llama_delete_none');
                 aktualisiereLlamaKarte();
             } catch (err) {
