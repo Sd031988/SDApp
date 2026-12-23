@@ -7,7 +7,7 @@
   const STIMMEN = ["de-DE-KatjaNeural", "de-DE-ConradNeural", "de-DE-AmalaNeural", "de-DE-KillianNeural"];
   const server = () => (window.SDLernAPI && window.SDLernAPI.SERVER) ||
     (function () { try { return localStorage.getItem("sdLearnServer") || ""; } catch (e) { return ""; } })() || "https://sd-maschinen-kenner.onrender.com";
-  let audio = null, lauf = 0, serverFehler = 0, letzterFehler = 0, geraetGenutzt = false;
+  let audio = null, lauf = 0, serverFehler = 0, letzterFehler = 0, geraetGenutzt = false, gehoert = false, ausfall = false;
   const el = () => { if (!audio) { audio = new Audio(); audio.preload = "auto"; audio.setAttribute("playsinline", ""); } return audio; };
 
   // Text in Stücke von höchstens ~350 Zeichen an Satzgrenzen teilen
@@ -21,30 +21,58 @@
 
   function geraetSprich(t, stimme, langsam, nr) {
     return new Promise(fertig => {
-      if (!("speechSynthesis" in window)) { fertig(); return; }
-      geraetGenutzt = true;
+      // Abgebrochene Wiedergabe darf eine neuere Sprachausgabe nicht abbrechen.
+      if (nr !== lauf || !("speechSynthesis" in window)) { fertig(false); return; }
       const ss = window.speechSynthesis, u = new SpeechSynthesisUtterance(t);
       u.lang = "de-DE"; u.rate = langsam ? 0.8 : 0.9;
       const de = ss.getVoices().filter(v => (v.lang || "").toLowerCase().startsWith("de"));
       if (de.length > 1) u.voice = de[stimme % de.length]; else u.pitch = stimme % 2 ? 0.88 : 1.06;
-      let ende = false; const fin = () => { if (!ende) { ende = true; clearTimeout(wd); fertig(); } };
-      u.onend = fin; u.onerror = fin;
-      const wd = setTimeout(fin, 5000 + t.length * 110);
+      let ende = false, gestartet = false;
+      const fin = ok => { if (!ende) { ende = true; clearTimeout(wd); fertig(!!ok); } };
+      // Gehört gilt erst, wenn die Stimme wirklich beginnt. Ein Fehler davor bleibt stumm.
+      u.onstart = () => { gestartet = true; gehoert = true; geraetGenutzt = true; };
+      u.onend = () => fin(gestartet);
+      u.onerror = () => fin(gestartet);
+      const wd = setTimeout(() => fin(gestartet), 5000 + t.length * 110);
+      const sprechen = () => {
+        if (nr !== lauf) { fin(false); return; }
+        try { if (ss.paused) ss.resume(); } catch (e) {}
+        ss.speak(u);
+      };
       // Safari verschluckt ein speak() direkt nach cancel() manchmal – darum kurz warten
-      const los = () => { if (nr !== lauf) { fin(); return; } try { if (ss.paused) ss.resume(); } catch (e) {} ss.speak(u); };
-      if (ss.speaking || ss.pending) { ss.cancel(); setTimeout(los, 120); } else los();
+      if (ss.speaking || ss.pending) { ss.cancel(); setTimeout(sprechen, 120); } else sprechen();
     });
   }
 
   function serverSprich(t, stimme, langsam, nr) {
     return new Promise(fertig => {
-      if (serverFehler >= 2 && Date.now() - letzterFehler < 120000) { geraetSprich(t, stimme, langsam, nr).then(fertig); return; }
-      const a = el(); let ende = false;
-      const fin = () => { if (!ende) { ende = true; clearTimeout(wd); a.onended = a.onerror = a.onplaying = null; fertig(); } };
-      const fehler = () => { if (ende) return; ende = true; clearTimeout(wd); serverFehler++; letzterFehler = Date.now(); geraetSprich(t, stimme, langsam, nr).then(fertig); };
-      let wd = setTimeout(fehler, 9000);
-      a.onended = fin; a.onerror = fehler;
-      a.onplaying = () => { serverFehler = 0; clearTimeout(wd); wd = setTimeout(fin, (isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 : 4000 + t.length * 110) + 2000); };
+      if (nr !== lauf) { fertig(); return; }
+      const fehlt = () => { if (nr === lauf) ausfall = true; };
+      if (serverFehler >= 2 && Date.now() - letzterFehler < 120000) {
+        geraetSprich(t, stimme, langsam, nr).then(ok => { if (!ok) fehlt(); fertig(); });
+        return;
+      }
+      const a = el(); let ende = false, beitrag = false, wd;
+      const eigene = () => a.onended === beiEnde || a.onerror === beiFehler || a.onplaying === beiStart;
+      const loslassen = () => { if (eigene()) a.onended = a.onerror = a.onplaying = null; };
+      const fin = () => { if (ende) return; ende = true; clearTimeout(wd); loslassen(); if (!beitrag) fehlt(); fertig(); };
+      // Stopp oder ein neuer Dialog macht diese Anfrage ungültig: kein Geräte-Fallback und kein Fehlerzähler.
+      const fehler = () => {
+        if (ende) return;
+        if (nr !== lauf) { fin(); return; }
+        ende = true; clearTimeout(wd); loslassen();
+        serverFehler++; letzterFehler = Date.now();
+        geraetSprich(t, stimme, langsam, nr).then(ok => { if (ok) beitrag = true; if (!beitrag) fehlt(); fertig(); });
+      };
+      function beiEnde() { fin(); }
+      function beiFehler() { fehler(); }
+      function beiStart() {
+        if (nr !== lauf) return;
+        beitrag = true; gehoert = true; serverFehler = 0; clearTimeout(wd);
+        wd = setTimeout(fin, (isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 : 4000 + t.length * 110) + 2000);
+      }
+      wd = setTimeout(fehler, 9000);
+      a.onended = beiEnde; a.onerror = beiFehler; a.onplaying = beiStart;
       a.src = server() + "/hub/tts?text=" + encodeURIComponent(t) + "&voice=" + encodeURIComponent(STIMMEN[stimme % STIMMEN.length]) + "&rate=" + encodeURIComponent(langsam ? "-20%" : "-8%");
       const p = a.play(); if (p && p.catch) p.catch(fehler);
     });
@@ -52,13 +80,13 @@
 
   // teile: [[sprecherIndex, text], …]; muss im Antippen aufgerufen werden
   async function abspielen(teile, opt) {
-    stopp(); const nr = ++lauf; geraetGenutzt = false;
+    stopp(); const nr = ++lauf; geraetGenutzt = false; gehoert = false; ausfall = false;
     const langsam = !!(opt && opt.langsam);
     for (const [stimme, text] of teile) for (const s of stuecke(text)) {
       if (nr !== lauf) return;
       await serverSprich(s, stimme, langsam, nr);
     }
-    if (nr === lauf && opt && opt.fertig) opt.fertig({geraet: geraetGenutzt});
+    if (nr === lauf && opt && opt.fertig) opt.fertig({geraet: geraetGenutzt, stumm: !gehoert, ausfall});
   }
   function sprich(text, opt) { return abspielen([[0, text]], opt); }
   // Feste Stimmnamen (Katja, Conrad, …) bleiben bei ihrer Stimme, auch wenn die andere Person zuerst spricht.
