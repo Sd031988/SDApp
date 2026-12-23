@@ -16,7 +16,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/fireba
 import {
   getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
   signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
-  updateProfile, GoogleAuthProvider, signInWithCredential
+  updateProfile, GoogleAuthProvider, signInWithPopup
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 import {
   getFirestore, doc, setDoc, getDoc
@@ -25,6 +25,7 @@ import {
   getStorage, ref, uploadString, uploadBytes, getBlob, listAll, deleteObject, getMetadata
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-storage.js";
 
+const DATENSCHUTZ_URL = new URL('./datenschutz.html', import.meta.url).href;
 const firebaseConfig = {
   apiKey: "AIzaSyD6oWe7zveRGwkJbbtJ_BFR3bywxqwxRJQ",
   authDomain: "sd-suite-2de37.firebaseapp.com",
@@ -46,6 +47,7 @@ const db = getFirestore(app);
 const storage = getStorage(app);
 
 let currentUser = null;
+let isInitialized = false;
 const listeners = [];
 
 // Nutzer OHNE Google-Anmeldung (nur E-Mail/Passwort) speichern ihre Dateien in
@@ -101,107 +103,105 @@ function loadGis() {
   return gisReadyPromise;
 }
 
-let tokenClient = null;
-let driveAccessToken = null;
-let driveTokenExpiry = 0; // ms epoch
+let driveConnection = null;
+let driveEpoch = 0;
+let connecting = false;
 
-function requestGoogleToken(promptMode) {
-  return new Promise((resolve, reject) => {
-    tokenClient.callback = (resp) => {
-      if (resp && resp.access_token) {
-        driveAccessToken = resp.access_token;
-        driveTokenExpiry = Date.now() + (Number(resp.expires_in || 3600) * 1000);
-        resolve(resp.access_token);
-      } else {
-        reject(new Error((resp && resp.error) || 'Google-Anmeldung wurde nicht abgeschlossen.'));
-      }
-    };
-    tokenClient.error_callback = (err) => {
-      reject(new Error((err && err.type) || 'Google-Anmeldung wurde abgebrochen.'));
-    };
-    tokenClient.requestAccessToken({ prompt: promptMode === undefined ? '' : promptMode });
-  });
+function clearDrive() {
+  const previous = driveConnection;
+  driveConnection = null;
+  driveEpoch++;
+  previous?.controller.abort();
+  return previous;
 }
 
-// Meldet den Nutzer über sein Google-Konto an (Firebase-Identität) UND holt im
-// selben Schritt die Erlaubnis, in seine eigene Google Drive zu schreiben.
 async function signInWithGoogle() {
-  await loadGis();
-  if (!tokenClient) {
-    tokenClient = window.google.accounts.oauth2.initTokenClient({
-      client_id: GOOGLE_CLIENT_ID,
-      scope: 'openid email profile ' + DRIVE_SCOPE,
-      callback: () => {},
-    });
-  }
-  const accessToken = await requestGoogleToken('consent');
-  // Mit dem Google-Access-Token bei Firebase anmelden, damit wir wie gewohnt
-  // ein Firebase-Nutzerkonto (uid, E-Mail) für Profil/Einstellungen haben.
-  const credential = GoogleAuthProvider.credential(null, accessToken);
-  const result = await signInWithCredential(auth, credential);
+  const provider = new GoogleAuthProvider();
+  const result = await signInWithPopup(auth, provider);
   return result.user;
 }
 
-// Liefert ein gültiges Drive-Zugriffstoken, holt bei Bedarf (Ablauf nach ca.
-// 1 Stunde) im Hintergrund ein neues - falls das nicht stillschweigend klappt,
-// muss der Nutzer die Verbindung einmal neu bestätigen (Pop-up).
-async function ensureDriveToken() {
-  if (driveAccessToken && Date.now() < driveTokenExpiry - 30000) return driveAccessToken;
-  await loadGis();
-  if (!tokenClient) {
-    tokenClient = window.google.accounts.oauth2.initTokenClient({
-      client_id: GOOGLE_CLIENT_ID,
-      scope: 'openid email profile ' + DRIVE_SCOPE,
-      callback: () => {},
-    });
-  }
+async function connectDrive() {
+  const user = auth.currentUser;
+  if (!user || !user.email) throw new Error('Das Konto benötigt eine E-Mail-Adresse.');
+  if (connecting) throw new Error('Eine Drive-Verbindung wird bereits hergestellt.');
+  clearDrive();
+  const epoch = driveEpoch;
+  connecting = true;
   try {
-    return await requestGoogleToken('');
-  } catch (e) {
-    throw new Error('Die Verbindung zu deiner Google Drive ist abgelaufen. Bitte klicke auf "Google Drive erneut verbinden".');
-  }
+    await loadGis();
+    if (driveEpoch !== epoch || auth.currentUser?.uid !== user.uid) throw new Error('Konto wurde gewechselt.');
+    const response = await new Promise((resolve, reject) => {
+      const client = window.google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: DRIVE_SCOPE,
+        include_granted_scopes: false,
+        callback: value => value?.access_token ? resolve(value) : reject(new Error('Google Drive wurde nicht verbunden.')),
+        error_callback: () => reject(new Error('Google Drive wurde nicht verbunden.')),
+      });
+      client.requestAccessToken({ prompt: 'select_account consent' });
+    });
+    if (driveEpoch !== epoch || auth.currentUser?.uid !== user.uid) throw new Error('Konto wurde gewechselt.');
+    // Check the Drive identity before any access to files.
+    const result = await fetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)', {
+      headers: { Authorization: 'Bearer ' + response.access_token },
+      cache: 'no-store',
+    });
+    const details = result.ok ? await result.json() : null;
+    if (driveEpoch !== epoch || auth.currentUser?.uid !== user.uid) throw new Error('Konto wurde gewechselt.');
+    if (details?.user?.emailAddress?.toLowerCase() !== user.email.toLowerCase()) {
+      throw new Error('Bitte dasselbe Google-Konto verbinden wie im SD Hub.');
+    }
+    const lifetime = Number(response.expires_in);
+    if (!Number.isFinite(lifetime) || lifetime <= 0) throw new Error('Google Drive wurde nicht verbunden.');
+    driveConnection = { uid: user.uid, token: response.access_token, expiry: Date.now() + lifetime * 1000, controller: new AbortController(), folder: null };
+  } finally { connecting = false; }
 }
 
-// ---------------- Google Drive: kleine Hilfsfunktionen ----------------
-let appFolderIdCache = null;
-
-async function driveFetch(url, options) {
-  const token = await ensureDriveToken();
+function checkDrive(ctx) {
+  if (!ctx || ctx !== driveConnection || ctx.uid !== auth.currentUser?.uid || Date.now() >= ctx.expiry - 30000) {
+    throw new Error('Bitte Google Drive ausdrücklich verbinden oder erneut verbinden.');
+  }
+}
+async function driveFetch(ctx, url, options) {
+  checkDrive(ctx);
   const res = await fetch(url, {
     ...options,
-    headers: { ...(options && options.headers), Authorization: 'Bearer ' + token },
+    headers: { ...(options && options.headers), Authorization: 'Bearer ' + ctx.token },
+    signal: ctx.controller.signal, cache: 'no-store',
   });
-  if (!res.ok) {
-    let msg = 'Google Drive: Fehler ' + res.status;
-    try { const j = await res.json(); if (j && j.error && j.error.message) msg = j.error.message; } catch (e) {}
-    throw new Error(msg);
-  }
+  checkDrive(ctx);
+  if (!res.ok) throw new Error('Google Drive: Fehler ' + res.status);
   return res;
 }
 
-async function findOrCreateAppFolder() {
-  if (appFolderIdCache) return appFolderIdCache;
+async function findOrCreateAppFolder(ctx) {
+  checkDrive(ctx);
+  if (ctx.folder) return ctx.folder;
   const q = encodeURIComponent(`name='${DRIVE_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
-  const listRes = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`);
+  const listRes = await driveFetch(ctx, `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`);
   const listJson = await listRes.json();
+  checkDrive(ctx);
   if (listJson.files && listJson.files.length) {
-    appFolderIdCache = listJson.files[0].id;
-    return appFolderIdCache;
+    ctx.folder = listJson.files[0].id;
+    return ctx.folder;
   }
-  const createRes = await driveFetch('https://www.googleapis.com/drive/v3/files?fields=id', {
+  const createRes = await driveFetch(ctx, 'https://www.googleapis.com/drive/v3/files?fields=id', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name: DRIVE_FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' }),
   });
   const createJson = await createRes.json();
-  appFolderIdCache = createJson.id;
-  return appFolderIdCache;
+  checkDrive(ctx);
+  ctx.folder = createJson.id;
+  return ctx.folder;
 }
 
-async function findDriveFileByPath(path) {
+async function findDriveFileByPath(ctx, path) {
   const q = encodeURIComponent(`appProperties has { key='sdPath' and value='${path.replace(/'/g, "\\'")}' } and trashed=false`);
-  const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,size,appProperties)`);
+  const res = await driveFetch(ctx, `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,size,appProperties)`);
   const json = await res.json();
+  checkDrive(ctx);
   return (json.files && json.files[0]) || null;
 }
 
@@ -214,7 +214,7 @@ function dataUrlToBlob(dataUrl) {
   return new Blob([bytes], { type: mime });
 }
 
-async function driveUploadMultipart(path, blob, existingFileId, folderId) {
+async function driveUploadMultipart(ctx, path, blob, existingFileId, folderId) {
   const metadata = { name: path.split('/').pop() || path, appProperties: { sdPath: path } };
   if (!existingFileId) metadata.parents = [folderId];
   const boundary = 'sdsuite-' + Math.random().toString(36).slice(2);
@@ -225,7 +225,7 @@ async function driveUploadMultipart(path, blob, existingFileId, folderId) {
   const url = existingFileId
     ? `https://www.googleapis.com/upload/drive/v3/files/${existingFileId}?uploadType=multipart&fields=id`
     : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id`;
-  const res = await driveFetch(url, {
+  const res = await driveFetch(ctx, url, {
     method: existingFileId ? 'PATCH' : 'POST',
     headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
     body,
@@ -233,9 +233,13 @@ async function driveUploadMultipart(path, blob, existingFileId, folderId) {
   return res.json();
 }
 
+let authGeneration = 0;
 onAuthStateChanged(auth, (user) => {
+  authGeneration++;
+  if (currentUser?.uid !== user?.uid) clearDrive();
   currentUser = user;
-  listeners.forEach(cb => { try { cb(user); } catch (e) { console.error(e); } });
+  isInitialized = true;
+  listeners.forEach(cb => { try { cb(user, true); } catch (e) { console.error(e); } });
   renderAccountButton();
 });
 
@@ -256,8 +260,30 @@ function friendlyError(err) {
 // ---------------- Öffentliche API ----------------
 const SD_AUTH = {
   get user() { return currentUser; },
-  get hasDriveAccess() { return !!driveAccessToken; },
-  onChange(cb) { listeners.push(cb); if (currentUser !== undefined) cb(currentUser); },
+  get hasDriveAccess() { try { checkDrive(driveConnection); return true; } catch { return false; } },
+  onChange(cb) { listeners.push(cb); cb(currentUser, isInitialized); },
+
+  beginCloudOperation() {
+    const uid = currentUser?.uid, epoch = authGeneration, drive = driveConnection;
+    function assertCurrent() {
+      if (!uid || authGeneration !== epoch || currentUser?.uid !== uid ||
+          auth.currentUser?.uid !== uid || driveConnection !== drive) {
+        throw new Error('Das Konto oder der Speicherort wurde gewechselt.');
+      }
+      if (drive) checkDrive(drive);
+    }
+    function bind(method) {
+      return async (...args) => {
+        assertCurrent();
+        const value = await SD_AUTH[method](...args);
+        assertCurrent();
+        return value;
+      };
+    }
+    assertCurrent();
+    return Object.freeze({assertCurrent, saveJSON:bind('saveJSON'), loadJSON:bind('loadJSON'),
+      saveFile:bind('saveFile'), loadFileAsDataUrl:bind('loadFileAsDataUrl')});
+  },
 
   async signUp(email, password, displayName) {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
@@ -271,19 +297,19 @@ const SD_AUTH = {
     return cred.user;
   },
   async signInWithGoogle() { return await signInWithGoogle(); },
-  async connectGoogleDrive() {
-    await loadGis();
-    if (!tokenClient) {
-      tokenClient = window.google.accounts.oauth2.initTokenClient({
-        client_id: GOOGLE_CLIENT_ID,
-        scope: 'openid email profile ' + DRIVE_SCOPE,
-        callback: () => {},
+  async connectGoogleDrive() { await connectDrive(); },
+  async disconnectGoogleDrive() {
+    const previous = clearDrive();
+    if (!previous) return;
+    await new Promise((resolve, reject) => {
+      window.google.accounts.oauth2.revoke(previous.token, response => {
+        if (response?.successful) resolve();
+        else reject(new Error('Lokal getrennt. Bitte widerrufe den Zugriff gegebenenfalls in deinem Google-Konto.'));
       });
-    }
-    return await requestGoogleToken('consent');
+    });
   },
   async signOutNow() {
-    driveAccessToken = null; driveTokenExpiry = 0; appFolderIdCache = null;
+    clearDrive();
     await signOut(auth);
   },
   async resetPassword(email) { await sendPasswordResetEmail(auth, email); },
@@ -297,22 +323,28 @@ const SD_AUTH = {
   },
   async loadJSON(path) {
     if (!currentUser) throw new Error('Nicht angemeldet');
-    const ref_ = doc(db, 'users', currentUser.uid, ...path.split('/'));
+    const uid = currentUser.uid;
+    if (auth.currentUser?.uid !== uid) throw new Error('Konto wurde gewechselt.');
+    const ref_ = doc(db, 'users', uid, ...path.split('/'));
     const snap = await getDoc(ref_);
+    if (auth.currentUser?.uid !== uid) throw new Error('Konto wurde gewechselt.');
     return snap.exists() ? snap.data() : null;
   },
 
   // ---- Cloud-Speicher: Dateien/Bilder ----
-  // Mit Google angemeldet -> eigene Google Drive des Nutzers (praktisch unbegrenzt).
-  // Nur mit E-Mail/Passwort angemeldet -> unser gemeinsamer Firebase-Speicher (klein begrenzt).
-  async saveFile(path, blobOrDataUrl) {
-    if (!currentUser) throw new Error('Nicht angemeldet');
-    if (driveAccessToken) {
+  // Mit ausdrücklich verbundener Google Drive: Ablage dort; sonst Firebase.
+  async saveFile(path, blobOrDataUrl, { requireDrive = false } = {}) {
+    if (requireDrive) checkDrive(driveConnection);
+    const uid = auth.currentUser?.uid;
+    if (!uid || currentUser?.uid !== uid) throw new Error('Nicht angemeldet');
+    if (driveConnection) {
+      const ctx = driveConnection;
+      checkDrive(ctx);
       const blob = (typeof blobOrDataUrl === 'string' && blobOrDataUrl.startsWith('data:'))
         ? dataUrlToBlob(blobOrDataUrl) : blobOrDataUrl;
-      const folderId = await findOrCreateAppFolder();
-      const existing = await findDriveFileByPath(path);
-      const json = await driveUploadMultipart(path, blob, existing && existing.id, folderId);
+      const folderId = await findOrCreateAppFolder(ctx);
+      const existing = await findDriveFileByPath(ctx, path);
+      const json = await driveUploadMultipart(ctx, path, blob, existing && existing.id, folderId);
       return json.id;
     }
     const isDataUrl = typeof blobOrDataUrl === 'string' && blobOrDataUrl.startsWith('data:');
@@ -323,64 +355,79 @@ const SD_AUTH = {
     if (newBytes >= MAX_USER_BYTES) throw new Error('Die Datei ist zu groß (höchstens 10 MB).');
     if (!/^[\w\-./]+$/.test(path) || path.split('/').includes('..')) throw new Error('Ungültiger Dateiname.');
     const used = await getFirebaseUserUsageBytes();
+    if (!uid || auth.currentUser?.uid !== uid) throw new Error('Konto wurde gewechselt.');
     if (used + newBytes > MAX_USER_BYTES) {
       const usedMb = (used / (1024 * 1024)).toFixed(1);
       const maxMb = (MAX_USER_BYTES / (1024 * 1024)).toFixed(0);
       throw new Error(
         'Dein Cloud-Speicher ist voll (' + usedMb + ' von ' + maxMb + ' MB genutzt). ' +
-        'Melde dich stattdessen mit Google an, um deine eigene, viel größere Google Drive zu nutzen ' +
+        'Verbinde bei Bedarf deine eigene Google Drive ' +
         '- oder lösche alte Dateien in deinem Konto, um Platz zu schaffen.'
       );
     }
-    const fileRef = ref(storage, 'users/' + currentUser.uid + '/' + path);
+    const fileRef = ref(storage, 'users/' + uid + '/' + path);
     if (isDataUrl) { await uploadString(fileRef, blobOrDataUrl, 'data_url'); }
     else { await uploadBytes(fileRef, blobOrDataUrl); }
     return fileRef.fullPath;
   },
-  async loadFileAsDataUrl(path) {
+  async loadFileAsDataUrl(path, { requireDrive = false } = {}) {
+    if (requireDrive) checkDrive(driveConnection);
     if (!currentUser) throw new Error('Nicht angemeldet');
-    if (driveAccessToken) {
-      const file = await findDriveFileByPath(path);
+    if (driveConnection) {
+      const ctx = driveConnection;
+      checkDrive(ctx);
+      const file = await findDriveFileByPath(ctx, path);
       if (!file) throw new Error('Datei nicht gefunden: ' + path);
-      const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`);
+      const res = await driveFetch(ctx, `https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`);
       const blob = await res.blob();
+      checkDrive(ctx);
       return await new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
+        reader.onload = () => { try { checkDrive(ctx); resolve(reader.result); } catch (e) { reject(e); } };
         reader.onerror = reject;
         reader.readAsDataURL(blob);
       });
     }
-    const fileRef = ref(storage, 'users/' + currentUser.uid + '/' + path);
+    const uid = currentUser.uid;
+    if (auth.currentUser?.uid !== uid) throw new Error('Konto wurde gewechselt.');
+    const fileRef = ref(storage, 'users/' + uid + '/' + path);
     const blob = await getBlob(fileRef);
+    if (auth.currentUser?.uid !== uid) throw new Error('Konto wurde gewechselt.');
     return await new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
+      reader.onload = () => auth.currentUser?.uid === uid ? resolve(reader.result) : reject(new Error('Konto wurde gewechselt.'));
       reader.onerror = reject;
       reader.readAsDataURL(blob);
     });
   },
   async listFiles(folderPath) {
-    if (!currentUser) throw new Error('Nicht angemeldet');
-    if (driveAccessToken) {
-      const folderId = await findOrCreateAppFolder();
-      const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(`'${folderId}' in parents and trashed=false`)}&fields=files(id,name,size,appProperties)&pageSize=1000`);
+    const uid = currentUser?.uid;
+    if (!uid || auth.currentUser?.uid !== uid) throw new Error('Nicht angemeldet');
+    if (driveConnection) {
+      const ctx = driveConnection;
+      checkDrive(ctx);
+      const folderId = await findOrCreateAppFolder(ctx);
+      const res = await driveFetch(ctx, `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(`'${folderId}' in parents and trashed=false`)}&fields=files(id,name,size,appProperties)&pageSize=1000`);
       const json = await res.json();
+      checkDrive(ctx);
       const prefix = folderPath ? folderPath.replace(/\/$/, '') + '/' : '';
       return (json.files || [])
         .map(f => (f.appProperties && f.appProperties.sdPath) || f.name)
         .filter(p => !prefix || p.startsWith(prefix));
     }
-    const folderRef = ref(storage, 'users/' + currentUser.uid + '/' + folderPath);
+    const folderRef = ref(storage, 'users/' + uid + '/' + folderPath);
     const res = await listAll(folderRef);
+    if (auth.currentUser?.uid !== uid) throw new Error('Konto wurde gewechselt.');
     return res.items.map(it => it.fullPath);
   },
   async deleteFile(path) {
     if (!currentUser) throw new Error('Nicht angemeldet');
-    if (driveAccessToken) {
-      const file = await findDriveFileByPath(path);
+    if (driveConnection) {
+      const ctx = driveConnection;
+      checkDrive(ctx);
+      const file = await findDriveFileByPath(ctx, path);
       if (!file) return;
-      await driveFetch(`https://www.googleapis.com/drive/v3/files/${file.id}`, { method: 'DELETE' });
+      await driveFetch(ctx, `https://www.googleapis.com/drive/v3/files/${file.id}`, { method: 'DELETE' });
       return;
     }
     const fileRef = ref(storage, 'users/' + currentUser.uid + '/' + path);
@@ -389,10 +436,12 @@ const SD_AUTH = {
   // ---- Speicherplatz-Info ----
   async getUsage() {
     if (!currentUser) return { usedBytes: 0, usedMb: 0 };
-    if (driveAccessToken) {
+    if (driveConnection) {
+      const ctx = driveConnection;
+      checkDrive(ctx);
       try {
-        const folderId = await findOrCreateAppFolder();
-        const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(`'${folderId}' in parents and trashed=false`)}&fields=files(size)&pageSize=1000`);
+        const folderId = await findOrCreateAppFolder(ctx);
+        const res = await driveFetch(ctx, `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(`'${folderId}' in parents and trashed=false`)}&fields=files(size)&pageSize=1000`);
         const json = await res.json();
         const used = (json.files || []).reduce((sum, f) => sum + (Number(f.size) || 0), 0);
         return { usedBytes: used, usedMb: +(used / (1024 * 1024)).toFixed(1), isOwnDrive: true };
@@ -482,12 +531,8 @@ function buildModal() {
           ausschließlich auf diesem Gerät, nichts wird irgendwohin übertragen.
         </p>
         <p class="sub">
-          Meldest du dich mit <strong>Google</strong> an, werden deine Dateien in deiner <strong>eigenen
-          Google Drive</strong> gespeichert (in einem eigenen Ordner "${DRIVE_FOLDER_NAME}") – nicht auf
-          unseren Servern, und ohne festes Limit von uns. Bei Anmeldung per E-Mail/Passwort speichern wir
-          deine Dateien stattdessen in unserem eigenen, kleinen Kontingent bei
-          <strong>Google (Firebase)</strong> (bis 10&nbsp;MB pro Konto). Details dazu in unserer
-          <a href="datenschutz.html" target="_blank" rel="noopener" style="color:#3366ff;">Datenschutzerklärung</a>.
+          Die Anmeldung gibt keinen Zugriff auf Google Drive. Ohne Drive-Verbindung nutzt die Cloud-Dateifunktion <strong>Google Firebase</strong>. Erst nach freiwilliger Drive-Verbindung nutzt sie den Ordner "${DRIVE_FOLDER_NAME}" in deiner Google Drive. Details dazu in unserer
+          <a href="${DATENSCHUTZ_URL}" target="_blank" rel="noopener" style="color:#3366ff;">Datenschutzerklärung</a>.
         </p>
         <button class="sd-primary" id="sdAuthConsentContinue">Trotzdem anmelden</button>
         <button class="sd-link" id="sdAuthConsentCancel">Ohne Anmeldung weiter nutzen</button>
@@ -500,7 +545,7 @@ function buildModal() {
 
         <button class="sd-google" id="sdAuthGoogleBtn">${GOOGLE_G_SVG} Mit Google anmelden</button>
         <p style="font-size:0.72rem;color:#888;text-align:center;margin:8px 0 0;">
-          Speichert deine Dateien in deiner eigenen Google Drive.
+          Google Drive kannst du später freiwillig verbinden.
         </p>
 
         <div class="sd-divider">oder mit E-Mail</div>
@@ -515,8 +560,8 @@ function buildModal() {
         <button class="sd-primary" id="sdAuthSubmit">Anmelden</button>
         <button class="sd-link" id="sdAuthForgot">Passwort vergessen?</button>
         <p style="font-size:0.72rem;color:#888;text-align:center;margin:14px 0 0;line-height:1.4;">
-          Mit Anmeldung/Registrierung akzeptierst du unsere
-          <a href="datenschutz.html" target="_blank" rel="noopener" style="color:#3366ff;">Datenschutzerklärung</a>.
+          Informationen zur Verarbeitung findest du in unserer
+          <a href="${DATENSCHUTZ_URL}" target="_blank" rel="noopener" style="color:#3366ff;">Datenschutzerklärung</a>.
         </p>
       </div>
     </div>
@@ -646,7 +691,8 @@ function renderAccountButton() {
     const menu = document.createElement('div');
     menu.id = 'sdAuthUserMenu';
     menu.innerHTML = `<div class="sd-um-email" id="sdAuthUmEmail"></div>
-      <button id="sdAuthUmReconnect" style="display:none;">🔄 Google Drive erneut verbinden</button>
+      <button id="sdAuthUmReconnect" style="display:none;">Google Drive verbinden</button>
+      <button id="sdAuthUmDisconnect" style="display:none;">Google Drive trennen</button>
       <button id="sdAuthUmLogout">🚪 Abmelden</button>`;
     (host.parentElement || document.body).style.position = (host.parentElement || document.body).style.position || 'relative';
     document.body.appendChild(menu);
@@ -656,6 +702,10 @@ function renderAccountButton() {
     };
     menu.querySelector('#sdAuthUmReconnect').onclick = async () => {
       try { await SD_AUTH.connectGoogleDrive(); } catch (e) { alert(friendlyError(e)); }
+      menu.classList.remove('open');
+    };
+    menu.querySelector('#sdAuthUmDisconnect').onclick = async () => {
+      try { await SD_AUTH.disconnectGoogleDrive(); } catch (e) { alert(friendlyError(e)); }
       menu.classList.remove('open');
     };
     document.addEventListener('click', (e) => {
@@ -671,6 +721,7 @@ function renderAccountButton() {
       document.getElementById('sdAuthUmEmail').textContent = currentUser.email;
       const reconnectBtn = menu.querySelector('#sdAuthUmReconnect');
       reconnectBtn.style.display = SD_AUTH.hasDriveAccess ? 'none' : 'block';
+      menu.querySelector('#sdAuthUmDisconnect').style.display = driveConnection ? 'block' : 'none';
       const r = btn.getBoundingClientRect();
       menu.style.top = (r.bottom + window.scrollY + 6) + 'px';
       menu.style.left = Math.max(10, r.right - 220) + 'px';

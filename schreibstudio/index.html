@@ -1564,7 +1564,8 @@
                 gemini_speicher_sitzung: 'Nur für diese Sitzung merken (empfohlen)',
                 gemini_speicher_dauerhaft: 'Dauerhaft in diesem Browser merken (praktisch, wenn du die App öfter nutzt)',
                 btn_save_key: 'Schlüssel speichern',
-                ki_privacy_note: '🔒 Je nach deiner Auswahl oben wird dein Schlüssel entweder nur für diese eine Browser-Sitzung gespeichert (weg, sobald du den Browser/Tab schließt) oder dauerhaft in diesem Browser gemerkt, bis du ihn selbst löschst. In beiden Fällen bleibt er ausschließlich auf deinem eigenen Gerät – Anfragen gehen direkt von deinem Gerät an Google; wir sehen, speichern oder verarbeiten nichts davon.',
+                btn_gemini_clear: 'Schlüssel löschen',
+                ki_privacy_note: 'Der Schlüssel wird nur für diesen Browser-Tab gespeichert. Bei Benutzung geht er an Google.',
                 design_h2: 'Design anpassen', label_akzentfarbe: 'Akzentfarbe', label_papierfarbe: 'Papierfarbe',
                 btn_reset_design: '↺ Muster-Design zurücksetzen',
                 kuendigung_h2_muster: 'Kündigungs-Muster', tpl_menu_toggle: 'Muster auswählen',
@@ -1707,7 +1708,8 @@
                 gemini_speicher_sitzung: 'Remember only for this session (recommended)',
                 gemini_speicher_dauerhaft: 'Remember permanently in this browser (handy if you use the app often)',
                 btn_save_key: 'Save key',
-                ki_privacy_note: '🔒 Depending on your choice above, your key is either stored only for this one browser session (gone once you close the browser/tab) or remembered permanently in this browser until you delete it yourself. Either way it stays solely on your own device – requests go directly from your device to Google; we never see, store or process any of it.',
+                btn_gemini_clear: 'Clear key',
+                ki_privacy_note: 'The key is stored for this browser tab only. When used, it is sent to Google.',
                 design_h2: 'Customize design', label_akzentfarbe: 'Accent color', label_papierfarbe: 'Paper color',
                 btn_reset_design: '↺ Reset to template design',
                 kuendigung_h2_muster: 'Termination templates', tpl_menu_toggle: 'Choose a template',
@@ -1950,22 +1952,11 @@
                     <input type="password" id="gemini-api-key" placeholder="Schlüssel hier einfügen ..."
                         data-i18n-placeholder="ph_gemini_key" autocomplete="off">
                 </div>
-                <label class="privacy-note"><input type="radio" name="gemini-speicher-modus"
-                        id="gemini-speicher-sitzung" value="sitzung" checked onchange="wechsleGeminiSpeicherModus()">
-                    <span data-i18n="gemini_speicher_sitzung">Nur für diese Sitzung merken (empfohlen)</span></label>
-                <label class="privacy-note"><input type="radio" name="gemini-speicher-modus"
-                        id="gemini-speicher-dauerhaft" value="dauerhaft" onchange="wechsleGeminiSpeicherModus()">
-                    <span data-i18n="gemini_speicher_dauerhaft">Dauerhaft in diesem Browser merken (praktisch, wenn du die App öfter nutzt)</span></label>
                 <button class="action-btn secondary-btn" style="margin-top:4px;"
                     onclick="speichereGeminiKey()" data-i18n="btn_save_key">Schlüssel speichern</button>
+                <button type="button" class="action-btn secondary-btn" onclick="speichereGeminiKey(true)" data-i18n="btn_gemini_clear">Schlüssel löschen</button>
                 <div id="ki-key-status" class="success" aria-live="polite"></div>
-                <p class="ki-privacy-note" data-i18n="ki_privacy_note">
-                    🔒 Je nach deiner Auswahl oben wird dein Schlüssel entweder nur für diese eine
-                    Browser-Sitzung gespeichert (weg, sobald du den Browser/Tab schließt) oder dauerhaft in
-                    diesem Browser gemerkt, bis du ihn selbst löschst. In beiden Fällen bleibt er ausschließlich
-                    auf deinem eigenen Gerät – Anfragen gehen direkt von deinem Gerät an Google; wir sehen,
-                    speichern oder verarbeiten nichts davon.
-                </p>
+                <p class="ki-privacy-note" data-i18n="ki_privacy_note">Der Schlüssel wird nur für diesen Browser-Tab gespeichert. Bei Benutzung geht er an Google.</p>
             </div>
         </div>
         <script>if (window.sdKi) window.sdKi.verbindeKiPanel(document.getElementById('ki-panel-body'), document.querySelector('#ki-panel .ki-panel-toggle'));</script>
@@ -2214,15 +2205,29 @@
         </div>
     </div>
     <script>
-        const NICHT_ALS_DATEN_SPEICHERN = ['gemini-api-key'];
+        const DOKUMENTFELDER = new Set("vorname nachname position email adresse telefon akzentfarbe papierfarbe kuendigung-empfaenger vertragsnummer kuendigung-text entschuldigung-empfaenger entschuldigung-anrede entschuldigung-custom-anrede entschuldigung-kind entschuldigung-klasse entschuldigung-zeitraum entschuldigung-attest entschuldigung-text brief-empfaenger brief-betreff brief-anrede brief-custom-anrede brief-text".split(' '));
+        function dokumentfelderLesen() {
+            const daten = {};
+            for (const id of DOKUMENTFELDER) {
+                const feld = document.getElementById(id);
+                if (feld && feld.type !== 'password' && feld.type !== 'file')
+                    daten[id] = feld.type === 'checkbox' ? feld.checked : feld.value;
+            }
+            return daten;
+        }
+        function dokumentfelderSetzen(daten) {
+            if (!daten || typeof daten !== 'object') return;
+            for (const id of DOKUMENTFELDER) {
+                if (!Object.hasOwn(daten, id)) continue;
+                const feld = document.getElementById(id);
+                if (!feld || feld.type === 'password' || feld.type === 'file') continue;
+                if (feld.type === 'checkbox') feld.checked = daten[id] === true || daten[id] === 'true';
+                else if (typeof daten[id] === 'string') feld.value = daten[id];
+            }
+        }
 
         function speichereDaten() {
-            const daten = {};
-            document.querySelectorAll('input, textarea, select').forEach(feld => {
-                if (feld.type === 'file' || !feld.id || NICHT_ALS_DATEN_SPEICHERN.includes(feld.id)) return;
-                if (feld.type === 'radio' && feld.name) return; // Radios (Speicher-Einstellungen) haben eigene Speicherung
-                daten[feld.id] = (feld.type === 'checkbox') ? feld.checked : feld.value;
-            });
+            const daten = dokumentfelderLesen();
             const modus = aktuellerSpeicherModus();
             if (modus === 'sitzung') {
                 sessionStorage.setItem('schreibstudioDaten', JSON.stringify(daten));
@@ -2254,8 +2259,7 @@
         }
 
         function downloadDaten() {
-            const daten = {};
-            document.querySelectorAll('input:not([type="file"]), textarea, select').forEach(feld => daten[feld.id] = feld.value);
+            const daten = dokumentfelderLesen();
             const datei = new Blob([JSON.stringify(daten, null, 2)], { type: 'application/json' });
             const link = document.createElement('a');
             link.href = URL.createObjectURL(datei);
@@ -2313,12 +2317,7 @@
         function archiviereBewerbung() {
             const name = (document.getElementById('archiv-name').value || '').trim() || 'Vorlage ohne Namen';
             const tage = parseInt(document.getElementById('archiv-dauer').value, 10);
-            const daten = {};
-            document.querySelectorAll('input, textarea, select').forEach(feld => {
-                if (feld.type === 'file' || !feld.id || NICHT_ALS_DATEN_SPEICHERN.includes(feld.id)) return;
-                if (feld.type === 'radio' && feld.name) return;
-                daten[feld.id] = (feld.type === 'checkbox') ? feld.checked : feld.value;
-            });
+            const daten = dokumentfelderLesen();
             const jetzt = Date.now();
             const liste = ladeArchiv();
             liste.push({
@@ -2338,12 +2337,7 @@
         function ladeAusArchiv(id) {
             const eintrag = ladeArchiv().find(e => e.id === id);
             if (!eintrag) return;
-            Object.keys(eintrag.daten).forEach(feldId => {
-                const feld = document.getElementById(feldId);
-                if (!feld) return;
-                if (feld.type === 'checkbox') feld.checked = !!eintrag.daten[feldId];
-                else feld.value = eintrag.daten[feldId];
-            });
+            dokumentfelderSetzen(eintrag.daten);
             schliesseArchivDialog();
             updateVorschau();
             speichereDaten();
@@ -2483,54 +2477,29 @@
         }
 
         const GEMINI_KEY_STORAGE = 'biGeminiApiKey';
-        const GEMINI_MODUS_STORAGE = 'biGeminiSpeicherModus';
+
         // Modelle: siehe gemini-modelle.js (Flash, bei leerem Kontingent Flash-Lite).
 
-        function geminiSpeicherOrt() {
-            const dauerhaft = document.getElementById('gemini-speicher-dauerhaft');
-            return (dauerhaft && dauerhaft.checked) ? localStorage : sessionStorage;
-        }
-
         function ladeGeminiKey() {
-            const feld = document.getElementById('gemini-api-key');
-            if (localStorage.getItem(GEMINI_MODUS_STORAGE) === 'dauerhaft') {
-                const radio = document.getElementById('gemini-speicher-dauerhaft');
-                if (radio) radio.checked = true;
-            }
-            const ort = geminiSpeicherOrt();
-            const gespeichert = ort.getItem(GEMINI_KEY_STORAGE) || (ort === localStorage ? sessionStorage.getItem(GEMINI_KEY_STORAGE) : localStorage.getItem(GEMINI_KEY_STORAGE));
-            if (gespeichert && feld) {
-                feld.value = gespeichert;
-                zeigeKiKeyStatus(ort === localStorage
-                    ? '✅ Schlüssel dauerhaft in diesem Browser gespeichert.'
-                    : '✅ Schlüssel für diese Sitzung gespeichert (weg, sobald du den Browser schließt).');
-            }
+            try { if (sessionStorage.getItem(GEMINI_KEY_STORAGE)) zeigeKiKeyStatus((document.documentElement.lang === 'en' ? 'Key saved for this tab.' : 'Schlüssel für diesen Tab gespeichert.')); }
+            catch (_) { /* Speicher ist deaktiviert. */ }
         }
 
-        function wechsleGeminiSpeicherModus() {
-            const ort = geminiSpeicherOrt();
-            const modus = (ort === localStorage) ? 'dauerhaft' : 'sitzung';
-            localStorage.setItem(GEMINI_MODUS_STORAGE, modus);
-            // Bereits eingetragenen Schluessel gleich an den neuen Ort
-            // umziehen, damit die Auswahl sofort wirkt.
-            speichereGeminiKey();
-        }
-
-        function speichereGeminiKey() {
+        function speichereGeminiKey(loeschen = false) {
             const feld = document.getElementById('gemini-api-key');
-            const wert = (feld.value || '').trim();
-            const ort = geminiSpeicherOrt();
-            const andererOrt = (ort === localStorage) ? sessionStorage : localStorage;
-            andererOrt.removeItem(GEMINI_KEY_STORAGE);
-            if (!wert) {
-                ort.removeItem(GEMINI_KEY_STORAGE);
-                zeigeKiKeyStatus('Schlüssel entfernt.');
-                return;
+            if (!feld) return;
+            const wert = feld.value.trim();
+            if (!wert && !loeschen) return;
+            try {
+                localStorage.removeItem(GEMINI_KEY_STORAGE);
+                if (loeschen) sessionStorage.removeItem(GEMINI_KEY_STORAGE);
+                else sessionStorage.setItem(GEMINI_KEY_STORAGE, wert);
+                feld.value = '';
+                zeigeKiKeyStatus(loeschen ? (document.documentElement.lang === 'en' ? 'Key removed.' : 'Schlüssel entfernt.') : (document.documentElement.lang === 'en' ? 'Key saved for this tab.' : 'Schlüssel für diesen Tab gespeichert.'));
+            } catch (_) {
+                zeigeKiKeyStatus(document.documentElement.lang === 'en' ?
+                    'The browser could not update the key.' : 'Der Browser konnte den Schlüssel nicht aktualisieren.');
             }
-            ort.setItem(GEMINI_KEY_STORAGE, wert);
-            zeigeKiKeyStatus(ort === localStorage
-                ? '✅ Schlüssel dauerhaft in diesem Browser gespeichert.'
-                : '✅ Schlüssel für diese Sitzung gespeichert (weg, sobald du den Browser schließt).');
         }
 
         function zeigeKiKeyStatus(text) {
@@ -2647,7 +2616,7 @@
             if (window.sdKi && (window.sdKi.anbieter() === 'openai' || window.sdKi.anbieter() === 'claude')) {
                 return await window.sdKi.onlineSchreibe(prompt, { maxTokens: 1200 });
             }
-            const key = sessionStorage.getItem(GEMINI_KEY_STORAGE) || localStorage.getItem(GEMINI_KEY_STORAGE);
+            const key = sessionStorage.getItem(GEMINI_KEY_STORAGE);
             if (!key) {
                 throw new Error('Kein Gemini-API-Schlüssel hinterlegt. Bitte zuerst oben unter "🤖 KI-Schreibhilfe" deinen kostenlosen Schlüssel eintragen und speichern.');
             }
@@ -2872,12 +2841,7 @@
             const rohdaten = quelle.getItem('schreibstudioDaten') || localStorage.getItem('schreibstudioDaten') || sessionStorage.getItem('schreibstudioDaten');
             const daten = JSON.parse(rohdaten || 'null');
             if (daten) {
-                Object.keys(daten).forEach(id => {
-                    const feld = document.getElementById(id);
-                    if (!feld) return;
-                    if (feld.type === 'checkbox') feld.checked = !!daten[id];
-                    else feld.value = daten[id];
-                });
+                dokumentfelderSetzen(daten);
             }
         }
 
@@ -2907,13 +2871,9 @@
             const status = document.getElementById('speicher-status');
             if (status) status.innerText = t('cloud_save_wird');
             try {
-                const daten = {};
-                document.querySelectorAll('input, textarea, select').forEach(feld => {
-                    if (feld.type === 'file' || !feld.id || NICHT_ALS_DATEN_SPEICHERN.includes(feld.id)) return;
-                    if (feld.type === 'radio' && feld.name) return;
-                    daten[feld.id] = (feld.type === 'checkbox') ? feld.checked : feld.value;
-                });
-                await window.SD_AUTH.saveJSON('schreibstudio/daten', { felder: daten });
+                const daten = dokumentfelderLesen();
+                const operation = window.SD_AUTH.beginCloudOperation();
+                await operation.saveJSON('schreibstudio/daten', { felder: daten });
                 if (status) status.innerText = t('cloud_save_ok');
             } catch (err) {
                 console.error(err);
@@ -2928,18 +2888,15 @@
             const status = document.getElementById('speicher-status');
             if (status) status.innerText = t('cloud_load_wird');
             try {
-                const data = await window.SD_AUTH.loadJSON('schreibstudio/daten');
+                const operation = window.SD_AUTH.beginCloudOperation();
+                const data = await operation.loadJSON('schreibstudio/daten');
                 if (!data || !data.felder) {
                     if (status) status.innerText = '';
                     alert(t('cloud_load_leer'));
                     return;
                 }
-                Object.keys(data.felder).forEach(id => {
-                    const feld = document.getElementById(id);
-                    if (!feld) return;
-                    if (feld.type === 'checkbox') feld.checked = !!data.felder[id];
-                    else feld.value = data.felder[id];
-                });
+                operation.assertCurrent();
+                dokumentfelderSetzen(data.felder);
                 speichereDaten();
                 if (typeof updateVorschau === 'function') updateVorschau();
                 if (status) status.innerText = t('cloud_load_ok');
@@ -3216,7 +3173,7 @@
     <script src="../i18n-mehr/sprachwahl.js?v=2"></script>
 
     <!-- Konto & Cloud-Synchronisierung (optional - App funktioniert weiter auch ohne Login) -->
-    <script type="module" src="./sd-auth.js?v=5"></script>
+    <script type="module" src="./sd-auth.js?v=8"></script>
 </body>
 
 </html>

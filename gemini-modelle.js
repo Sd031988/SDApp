@@ -77,6 +77,7 @@
       const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + modell + ':generateContent';
       const senden = (b) => fetch(url, {
         method: 'POST',
+        redirect: 'error',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify(b)
       });
