@@ -1468,8 +1468,17 @@ async function ersetzenAlle() { const q = $('suchQ').value, n = $('ersetzQ').val
   const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), gross ? 'g' : 'gi');
   for (const [pfad, inhalt] of Object.entries(S.p.dateien)) { if (istBinaer(inhalt)) continue; const neu = inhalt.replace(re, () => { z++; return n; }); if (neu !== inhalt) { S.p.dateien[pfad] = neu; if (S.docs[pfad] && S.docs[pfad].setValue) S.docs[pfad].setValue(neu); } }
   await projSchreiben(S.p); sucheLaufen(); toast('↻ ' + z + '× ersetzt (Version davor gespeichert)'); if (istWebProjekt() && !$('vorschau').hidden) vorschau(false); }
-async function versionNeu(text, still) { if (!S.p) return; await speichernJetzt(); S.p.versionen = S.p.versionen || []; S.p.versionen.unshift({ t: Date.now(), text: text || 'Version', dateien: JSON.parse(JSON.stringify(S.p.dateien)) });
-  S.p.versionen = S.p.versionen.slice(0, 30); try { await projSchreiben(S.p); } catch (e) { S.p.versionen = S.p.versionen.slice(0, 5); await projSchreiben(S.p); } if (!still) { toast('🕘 Version gespeichert'); versionenZeigen(); } }
+async function versionNeu(text, still) {
+  const projekt=S.p;if(!projekt)return;
+  await speichernJetzt();
+  if(S.p!==projekt)throw Error('Projektwechsel während Versionssicherung');
+  const vorher=projekt.versionen;
+  projekt.versionen=[{t:Date.now(),text:text||'Version',dateien:JSON.parse(JSON.stringify(projekt.dateien))},...(vorher||[])].slice(0,30);
+  try{await projSchreiben(projekt);}
+  catch(e){if(S.p!==projekt){projekt.versionen=vorher;throw e;}projekt.versionen=projekt.versionen.slice(0,5);try{await projSchreiben(projekt);}catch(err){projekt.versionen=vorher;throw err;}}
+  if(S.p!==projekt)throw Error('Projektwechsel während Versionssicherung');
+  if(!still){toast('🕘 Version gespeichert');versionenZeigen();}
+}
 function versionenZeigen() { const box = $('versListe'); box.innerHTML = ''; const l = (S.p && S.p.versionen) || [];
   if (!l.length) box.innerHTML = '<div class="hinweis">Noch keine Versionen. Speichere einen Stand, bevor du größere Änderungen machst.</div>';
   l.forEach((v, i) => { const r = document.createElement('div'); r.className = 'vz'; r.innerHTML = '<b></b><small></small><button>↺ Zurückholen</button>'; r.querySelector('b').textContent = '● ' + v.text; r.querySelector('small').textContent = new Date(v.t).toLocaleString('de-DE') + ' · ' + Object.keys(v.dateien).length + ' Dateien';
