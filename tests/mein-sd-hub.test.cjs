@@ -533,14 +533,15 @@ assert a(lambda _: {"role":"assistant", "tool_calls":[{"function":{"name":"preis
 assert a(lambda _: {"role":"assistant", "tool_calls":[{"function":{"name":"preis","arguments":{"menge":3}}}]*4})["status"] == "zu viele oder ungültige Werkzeugaufrufe"
 # Simulator als API-Ersatz: kein localhost und kein Netz werden tatsächlich kontaktiert.
 def api(pfad, payload=None):
-    if pfad == "/api/tags": return {"models":[{"name":"test:1","size":1}]}
+    if pfad == "/api/tags": return {"models":[{"name":"test:1","size":1},{"name":"user/test:1","size":1},{"name":"user/remote:1","size":1,"remote_model":"remote"}]}
     if pfad == "/api/show": return {"capabilities":["tools"]}
     if pfad == "/api/chat": return {"message":fake(payload["messages"])}
     raise AssertionError(pfad)
 f = m["lokales_modell"]
 with patch.dict(f.__globals__, {"ollama_json": api}):
     assert a(f("test:1"))["ergebnisse"] == [{"ok":True,"euro":6}]
-    for name in ["test:cloud","fremd:1","http://host"]:
+    assert a(f("user/test:1"))["ergebnisse"] == [{"ok":True,"euro":6}]
+    for name in ["test:cloud","fremd:1","http://host","user/remote:1","user/../test:1"]:
         try: f(name)
         except ValueError: pass
         else: raise AssertionError("Ungültiges Modell akzeptiert")
@@ -548,4 +549,35 @@ print("OK")
 `;
  const r=spawnSync("python3",["-I","-c",program],{encoding:"utf8",timeout:5000});
  assert.equal(r.status,0,r.error?.message||r.stderr);assert.match(r.stdout,/OK/);
+});
+
+test("Agenten-Review: getrennte Fortschrittsdaten überleben alte Tabs sowie Import und Löschung",()=>{
+ const m=new Map(),storage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
+ assert.deepEqual(data.agentAbgleichen(storage,["g-1","agent-1"]),["g-1","agent-1"]);
+ data.agentFertig(storage,"agent-2"); data.agentFertig(storage,"agent-3");
+ // Alter Tab kennt weder die neuen IDs noch den separaten Speicher.
+ storage.setItem(data.storageKey,JSON.stringify({completedLessons:["g-1"]}));
+ assert.deepEqual(data.agentAbgleichen(storage,["g-1"]),["g-1","agent-1","agent-2","agent-3"]);
+ data.agentErsetzen(storage,["agent-8"]);
+ assert.deepEqual(data.agentAbgleichen(storage,["agent-1"]),["agent-8"]);
+ data.agentErsetzen(storage,[]);
+ assert.deepEqual(data.agentAbgleichen(storage,["agent-8"]),[]);
+});
+test("Agenten-Review: alle Musterlösungen bestehen Varianten, Kommentare und feste Ausgabe genügen nicht",()=>{
+ const {spawnSync}=require("node:child_process");
+ const ls=require(path.join(root,"mein-sd-hub/kurse/ki-agenten.js"));
+ const check=require(path.join(root,"mein-sd-hub/agenten-pruefung.js"));
+ const run=(l,code)=>{const r=spawnSync("python3",["-I","-c",check.programm(l.id,code)],{encoding:"utf8",timeout:5000});assert.equal(r.status,0,r.error?.message||r.stderr);return r.stdout};
+ for(const l of ls){
+  assert.ok(check.bestanden(run(l,l.aufgabe.loesung)),l.id);
+  const fake=l.aufgabe.loesung.split("\n").map(line=>"# "+line).join("\n")+"\n"+l.aufgabe.ausgabe.map(line=>"print("+JSON.stringify(line)+")").join("\n");
+  assert.ok(!check.bestanden(run(l,fake)),l.id+" akzeptiert Kommentare");
+ }
+ assert.ok(!check.bestanden(run(ls[1],ls[1].aufgabe.loesung.replace(" and type(wert) is int",""))),"bool muss abgelehnt werden");
+ assert.ok(!check.bestanden(run(ls[7],ls[7].aufgabe.loesung.replace("entscheidungen[:3]","entscheidungen"))),"Schrittlimit");
+});
+test("Agenten-Review: Reihenfolge und übersetzte Bedienelemente",()=>{
+ assert.deepEqual(data.academy.filter(c=>c.bereich==="Python & KI").map(c=>c.id),["python-start","python-aufbau","ki-agenten","ki-python"]);
+ const i18n=require(path.join(root,"mein-sd-hub/akademie-i18n.js"));
+ for(const lang of i18n.languages.filter(l=>l!=="de"))for(const label of ["KI-Agenten selbst bauen","Mini-Agent (.py) herunterladen","Anleitung zum lokalen Modell ↗","Ohne Programmprüfung weiterlernen"])assert.ok(i18n.dictionaries[lang][label]&&i18n.dictionaries[lang][label]!==label,lang+" "+label);
 });
