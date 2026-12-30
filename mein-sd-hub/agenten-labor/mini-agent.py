@@ -92,10 +92,10 @@ def ollama_json(pfad, payload=None):
 
 def lokales_modell(name):
     # Der Lernende wählt ausdrücklich ein vorhandenes lokales Modell.
-    if not re.fullmatch(r"[a-zA-Z0-9._-]+(?::[a-zA-Z0-9._-]+)?", name) or "cloud" in name.lower():
+    if not re.fullmatch(r"[a-zA-Z0-9_-][a-zA-Z0-9._-]*(?:/[a-zA-Z0-9_-][a-zA-Z0-9._-]*)*(?::[a-zA-Z0-9._-]+)?", name) or "cloud" in name.lower():
         raise ValueError("Nur ausdrücklich lokale, bereits installierte Modellnamen verwenden")
     modelle = ollama_json("/api/tags").get("models", [])
-    if not any(m.get("name") == name and m.get("size", 0) > 0 and not m.get("remote_host")
+    if not any(m.get("name") == name and m.get("size", 0) > 0 and not m.get("remote_host") and not m.get("remote_model")
                for m in modelle if isinstance(m, dict)):
         raise ValueError("Dieses lokale Modell ist nicht in der Modellliste vorhanden")
     info = ollama_json("/api/show", {"model": name})

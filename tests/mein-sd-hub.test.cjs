@@ -6,6 +6,7 @@ const vm=require("node:vm");
 const path=require("node:path");
 const root=path.resolve(__dirname,"..");
 const data=require(path.join(root,"mein-sd-hub/data.js"));
+const speicher=require(path.join(root,"mein-sd-hub/agenten-speicher.js"));
 const load=rel=>fs.readFileSync(path.join(root,rel),"utf8");
 const index=load("mein-sd-hub/index.html");
 const homepage=load("index.html");
@@ -432,6 +433,8 @@ test("D3: vollständiger B1-Kurs, stabile IDs und auswertbare Übungen",()=>{
   }
  }
  assert.match(load("sw.js"),/kurse\/deutsch-b1\.js/);
+ assert.match(load("sw.js"),/agenten-pruefung\.js/);
+ assert.match(load("sw.js"),/kurse\/ki-agenten\.js/);
  assert.match(js,/b1-pruefung\.html/);
 });
 
@@ -533,14 +536,21 @@ assert a(lambda _: {"role":"assistant", "tool_calls":[{"function":{"name":"preis
 assert a(lambda _: {"role":"assistant", "tool_calls":[{"function":{"name":"preis","arguments":{"menge":3}}}]*4})["status"] == "zu viele oder ungültige Werkzeugaufrufe"
 # Simulator als API-Ersatz: kein localhost und kein Netz werden tatsächlich kontaktiert.
 def api(pfad, payload=None):
-    if pfad == "/api/tags": return {"models":[{"name":"test:1","size":1}]}
-    if pfad == "/api/show": return {"capabilities":["tools"]}
-    if pfad == "/api/chat": return {"message":fake(payload["messages"])}
+    if pfad == "/api/tags": return {"models":[{"name":"test:1","size":1},{"name":"user/test:1","size":1},{"name":"user/remote:1","size":1,"remote_model":"remote"}]}
+    if pfad == "/api/show":
+        assert payload["model"] == erwartet
+        return {"capabilities":["tools"]}
+    if pfad == "/api/chat":
+        assert payload["model"] == erwartet
+        return {"message":fake(payload["messages"])}
     raise AssertionError(pfad)
 f = m["lokales_modell"]
 with patch.dict(f.__globals__, {"ollama_json": api}):
+    erwartet = "test:1"
     assert a(f("test:1"))["ergebnisse"] == [{"ok":True,"euro":6}]
-    for name in ["test:cloud","fremd:1","http://host"]:
+    erwartet = "user/test:1"
+    assert a(f("user/test:1"))["ergebnisse"] == [{"ok":True,"euro":6}]
+    for name in ["test:cloud","fremd:1","http://host","user/remote:1","user/../test:1"]:
         try: f(name)
         except ValueError: pass
         else: raise AssertionError("Ungültiges Modell akzeptiert")
@@ -548,4 +558,145 @@ print("OK")
 `;
  const r=spawnSync("python3",["-I","-c",program],{encoding:"utf8",timeout:5000});
  assert.equal(r.status,0,r.error?.message||r.stderr);assert.match(r.stdout,/OK/);
+});
+
+test("Agenten-Review: atomarer Fortschritt, alte Tabs, konkurrierende IDs, Import und Löschung",async()=>{
+ const m=new Map(),storage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
+ let queue=Promise.resolve();const locks={request:(_,fn)=>{const job=queue.then(fn);queue=job.catch(()=>{});return job}};
+ storage.setItem(data.storageKey,JSON.stringify({completedLessons:["g-1","agent-1"]}));
+ const initial=await speicher.agentAktion(storage,locks);assert.deepEqual(initial.ids,["agent-1"]);
+ await Promise.all(["agent-2","agent-3"].map(id=>speicher.agentAktion(storage,locks,"fertig",{id,epoch:initial.epoch})));
+ storage.setItem(data.storageKey,JSON.stringify({completedLessons:["g-1","agent-4"]}));
+ assert.deepEqual((await speicher.agentAktion(storage,locks)).ids,["agent-1","agent-2","agent-3","agent-4"]);
+ storage.setItem(data.storageKey,JSON.stringify({completedLessons:["g-1"]}));
+ assert.deepEqual(speicher.agentAktuell(storage).ids,["agent-1","agent-2","agent-3","agent-4"]);
+ const imported=await speicher.agentAktion(storage,locks,"ersetzen",{ids:["agent-8"]});
+ assert.deepEqual(imported.ids,["agent-8"]);
+ await assert.rejects(speicher.agentAktion(storage,locks,"fertig",{id:"agent-1",epoch:initial.epoch}));
+ const reset=await speicher.agentAktion(storage,locks,"ersetzen",{ids:[]});
+ assert.deepEqual((await speicher.agentAktion(storage,locks,"lesen",{legacy:["agent-8","agent-1"]})).ids,[]);
+ assert.deepEqual((await speicher.agentAktion(storage,locks,"fertig",{id:"agent-2",epoch:reset.epoch})).ids,["agent-2"]);
+ const vorher=storage.getItem(speicher.agentKey),kaputt={...storage,setItem(){throw Error("Quota")}};
+ await assert.rejects(speicher.agentAktion(kaputt,locks,"ersetzen",{ids:["agent-8"]}),/Quota/);
+ await assert.rejects(speicher.agentAktion(kaputt,locks,"fertig",{id:"agent-3",epoch:reset.epoch}),/Quota/);
+ assert.equal(storage.getItem(speicher.agentKey),vorher);
+ m.clear();
+ // Nach vollständigem Browser-Clear wird kein alter Arbeitsspeicher migriert.
+ assert.deepEqual((await speicher.agentAktion(storage,locks,"ersetzen",{ids:[]})).ids,[]);
+ assert.deepEqual((await speicher.agentAktion(storage,locks,"lesen",{legacy:["agent-2"]})).ids,[]);
+});
+test("Agenten-Review: alle Musterlösungen bestehen Varianten, Kommentare und feste Ausgabe genügen nicht",()=>{
+ const {spawnSync}=require("node:child_process");
+ const ls=require(path.join(root,"mein-sd-hub/kurse/ki-agenten.js"));
+ const check=require(path.join(root,"mein-sd-hub/agenten-pruefung.js"));
+ const run=(l,code)=>{const r=spawnSync("python3",["-I","-c",check.programm(l.id,code)],{encoding:"utf8",timeout:5000});assert.equal(r.status,0,r.error?.message||r.stderr);return r.stdout};
+ for(const l of ls){
+  assert.ok(check.bestanden(run(l,l.aufgabe.loesung)),l.id);
+  const fake=l.aufgabe.loesung.split("\n").map(line=>"# "+line).join("\n")+"\n"+l.aufgabe.ausgabe.map(line=>"print("+JSON.stringify(line)+")").join("\n");
+  assert.ok(!check.bestanden(run(l,fake)),l.id+" akzeptiert Kommentare");
+ }
+ assert.ok(!check.bestanden(run(ls[1],ls[1].aufgabe.loesung.replace(" and type(wert) is int",""))),"bool muss abgelehnt werden");
+ assert.ok(!check.bestanden(run(ls[7],ls[7].aufgabe.loesung.replace("entscheidungen[:3]","entscheidungen"))),"Schrittlimit");
+});
+test("Agenten-Review: Reihenfolge und übersetzte Bedienelemente",()=>{
+ assert.deepEqual(data.academy.filter(c=>c.bereich==="Python & KI").map(c=>c.id),["python-start","python-aufbau","ki-agenten","ki-python"]);
+ const i18n=require(path.join(root,"mein-sd-hub/akademie-i18n.js"));
+ for(const lang of i18n.languages.filter(l=>l!=="de"))for(const label of ["KI-Agenten selbst bauen","Mini-Agent (.py) herunterladen","Anleitung zum lokalen Modell ↗","Ohne Programmprüfung weiterlernen"])assert.ok(i18n.dictionaries[lang][label]&&i18n.dictionaries[lang][label]!==label,lang+" "+label);
+});
+test("Agenten-Review: kompletter Import ist autoritativ, auch bei veralteter v1-Kopie und defektem Snapshot",async()=>{
+ const mem=new Map(),storage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
+ const locks={request:(_,fn)=>Promise.resolve().then(fn)};
+ storage.setItem(data.storageKey,JSON.stringify({completedLessons:["g-1"],nickname:"Alt"}));
+ storage.setItem(speicher.agentKey,"defekt");
+ const neu=await speicher.agentAktion(storage,locks,"ersetzen",{state:{completedLessons:["agent-2"],nickname:"Import"}});
+ assert.deepEqual(speicher.agentLesenState(storage).completedLessons,["agent-2"]);
+ assert.equal(speicher.agentLesenState(storage).nickname,"Import");
+ storage.setItem(data.storageKey,JSON.stringify({completedLessons:["g-1","agent-8"],nickname:"Alter Tab"}));
+ assert.equal(speicher.agentLesenState(storage).nickname,"Import");
+ assert.deepEqual((await speicher.agentAktion(storage,locks)).ids,["agent-2"]);
+ await speicher.agentAktion(storage,locks,"fertig",{id:"agent-3",epoch:neu.epoch,tag:20000,xp:50});
+ assert.deepEqual(speicher.agentSnapshot(storage).belege,{"agent-3":{tag:20000,xp:50}});
+ const leer=await speicher.agentAktion(storage,locks,"ersetzen",{state:data.initial(),reset:true});
+ assert.equal(leer.loeschEpoch,leer.epoch);assert.deepEqual(leer.belege,{});
+ assert.deepEqual(speicher.agentLesenState(storage).completedLessons,[]);assert.equal(speicher.agentLesenState(storage).nickname,"");
+});
+test("Agenten-Review: Typannotation in gültiger Python-Lösung wird bei Varianten berücksichtigt",()=>{
+ const {spawnSync}=require("node:child_process"),l=require(path.join(root,"mein-sd-hub/kurse/ki-agenten.js"))[0],check=require(path.join(root,"mein-sd-hub/agenten-pruefung.js"));
+ const r=spawnSync("python3",["-I","-c",check.programm(l.id,l.aufgabe.loesung.replace('ziel =','ziel: str ='))],{encoding:"utf8",timeout:5000});
+ assert.equal(r.status,0,r.stderr);assert.ok(check.bestanden(r.stdout),r.stdout);
+});
+test("Agenten-Review: spätere Änderungen nach Import bleiben atomar und alte v1-Tabs können sie nicht überschreiben",async()=>{
+ const mem=new Map(),storage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
+ let q=Promise.resolve();const locks={request:(_,fn)=>{const job=q.then(fn);q=job.catch(()=>{});return job}};
+ const start=await speicher.agentAktion(storage,locks,"ersetzen",{state:{nickname:"Neu",completedLessons:["agent-1"]}});
+ const before=speicher.agentLesenState(storage);
+ await Promise.all([
+  speicher.agentAktion(storage,locks,"speichern",{epoch:start.epoch,vorher:before,state:{...before,nickname:"Neuer Name"}}),
+  speicher.agentAktion(storage,locks,"speichern",{epoch:start.epoch,vorher:before,state:{...before,completedLessons:[...before.completedLessons,"g-1"]}})
+ ]);
+ storage.setItem(data.storageKey,JSON.stringify({nickname:"Alt",completedLessons:["agent-8"]}));
+ const nach=speicher.agentLesenState(storage);assert.equal(nach.nickname,"Neuer Name");assert.deepEqual(nach.completedLessons,["g-1","agent-1"]);
+ const reset=await speicher.agentAktion(storage,locks,"ersetzen",{state:data.initial(),reset:true});
+ await assert.rejects(speicher.agentAktion(storage,locks,"speichern",{epoch:start.epoch,vorher:before,state:nach}));
+ assert.deepEqual(speicher.agentLesenState(storage).completedLessons,[]);assert.equal(reset.loeschEpoch,reset.epoch);
+});
+
+test("Agenten-Review: verspätetes Browser-Clear löscht keinen neueren Import; v1-Key allein ist kein Reset",async()=>{
+ const mem=new Map(),storage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
+ const locks={request:(_,fn)=>Promise.resolve().then(fn)};
+ const imported=await speicher.agentAktion(storage,locks,"ersetzen",{state:{nickname:"Neu",completedLessons:["agent-4"]}});
+ assert.equal((await speicher.agentAktion(storage,locks,"browser-clear")).epoch,imported.epoch);
+ assert.equal(speicher.agentLesenState(storage).nickname,"Neu");
+ storage.removeItem(data.storageKey);
+ assert.deepEqual(speicher.agentLesenState(storage).completedLessons,["agent-4"]);
+ await speicher.agentReset(storage,locks);assert.deepEqual(speicher.agentLesenState(storage).completedLessons,[]);
+ mem.clear();const reset=await speicher.agentAktion(storage,locks,"browser-clear");assert.equal(reset.loeschEpoch,reset.epoch);
+});
+
+test("Agenten-Review: v1-Profiländerungen werden unter gemeinsamem Mutex zusammengeführt",async()=>{
+ const mem=new Map(),storage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
+ let q=Promise.resolve();const locks={request:(_,fn)=>{const job=q.then(fn);q=job.catch(()=>{});return job}};
+ const start=await speicher.agentAktion(storage,locks),vorher=speicher.agentLesenState(storage);
+ await Promise.all([
+  speicher.agentAktion(storage,locks,"speichern",{epoch:start.epoch,vorher,state:{...vorher,nickname:"Neu"}}),
+  speicher.agentAktion(storage,locks,"speichern",{epoch:start.epoch,vorher,state:{...vorher,completedLessons:["g-1"]}})
+ ]);
+ const state=speicher.agentLesenState(storage);assert.equal(state.nickname,"Neu");assert.deepEqual(state.completedLessons,["g-1"]);
+});
+test("Agenten-Review: verspätetes Browser-Clear verwirft neu migrierte alte v1-Daten",async()=>{
+ const mem=new Map(),storage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
+ const locks={request:(_,fn)=>Promise.resolve().then(fn)};
+ await speicher.agentAktion(storage,locks);
+ mem.clear();storage.setItem(data.storageKey,JSON.stringify({completedLessons:["agent-1"],nickname:"Alt"}));
+ const stale=await speicher.agentAktion(storage,locks);assert.deepEqual(stale.ids,["agent-1"]);
+ const clear=await speicher.agentAktion(storage,locks,"browser-clear");assert.deepEqual(clear.ids,[]);assert.equal(speicher.agentLesenState(storage).nickname,"");
+});
+test("Agenten-Review: korrupter autoritativer Snapshot wird nicht durch alte private Daten ersetzt; Import erhält XP-Belege",async()=>{
+ const mem=new Map(),storage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
+ const locks={request:(_,fn)=>Promise.resolve().then(fn)};
+ storage.setItem(data.storageKey,JSON.stringify({completedLessons:["agent-8"],nickname:"Alt"}));
+ storage.setItem(speicher.agentKey,"defekt");assert.throws(()=>speicher.agentLesenState(storage));
+ const restored=await speicher.agentAktion(storage,locks,"ersetzen",{state:{completedLessons:["agent-2"]},belege:{"agent-2":{tag:20000,xp:50},"agent-8":{tag:20000,xp:100}}});
+ assert.deepEqual(restored.belege,{"agent-2":{tag:20000,xp:50}});
+ assert.deepEqual(speicher.agentSnapshot(storage).belege,restored.belege);
+});
+
+test("Agenten-Review: Sicherung enthält aktuelle Belege und lokale ausstehende Änderungen",async()=>{
+ const mem=new Map(),storage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
+ const locks={request:(_,fn)=>Promise.resolve().then(fn)};
+ const stand=await speicher.agentAktion(storage,locks,"ersetzen",{state:{nickname:"Alt"}});
+ const vorher=speicher.agentLesenState(storage);
+ await speicher.agentAktion(storage,locks,"fertig",{id:"agent-1",epoch:stand.epoch,tag:20000,xp:50});
+ const backup=await speicher.agentSicherung(storage,locks,{ungespeichert:true,epoch:stand.epoch,vorher,state:{...vorher,nickname:"Neu"}});
+ assert.equal(backup.nickname,"Neu");assert.deepEqual(backup.completedLessons,["agent-1"]);assert.deepEqual(backup.agentenBelege,{"agent-1":{tag:20000,xp:50}});
+ const reset=await speicher.agentReset(storage,locks);assert.notEqual(reset.epoch,stand.epoch);
+ await assert.rejects(speicher.agentSicherung(storage,locks,{ungespeichert:true,epoch:stand.epoch,vorher,state:backup}));
+});
+test("Agenten-Review: fehlerhafte Ersatzstruktur wird als beschädigt erkannt",()=>{
+ const memory=new Map(),storage={getItem:k=>memory.get(k)??null};
+ memory.set(data.storageKey,JSON.stringify({nickname:"Nicht verlieren"}));
+ for(const ersatz of ["kaputt",[],{},true,{completedLessons:[]}]){
+  memory.set(speicher.agentKey,JSON.stringify({epoch:"a",ids:[],blockiert:[],ersatz}));
+  assert.throws(()=>speicher.agentLesenState(storage));
+ }
 });

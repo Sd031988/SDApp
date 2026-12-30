@@ -45,3 +45,16 @@ test("Entfernte Kurse: ihre Fragen sind nicht mehr fällig, andere bleiben",()=>
  assert.equal(L.anzahlFaellig(),2);assert.equal(L.bereinigen(["german","code"]),true);
  assert.deepEqual(Object.keys(T.roh().k),["g-1:0"]);assert.deepEqual(T.roh().p,{"g-2":"german"});assert.equal(L.anzahlFaellig(),1);
  assert.equal(L.bereinigen(["german","code"]),false)});
+test("Agenten-XP ist aus mehreren atomaren Belegen wiederherstellbar und wird nicht doppelt gezählt",()=>{
+ T.setzen({});
+ const belege={"agent-1":{tag:heute,xp:100},"agent-2":{tag:heute,xp:50}};
+ L.agentBelege(belege);assert.equal(L.heuteXp(),150);assert.equal(L.serie().heute,true);
+ L.agentBelege(belege);assert.equal(L.heuteXp(),150);
+ L.abgleichen(["agent-1","agent-2"],()=>"ki-agenten");assert.equal(L.wartet("ki-agenten"),true);
+ L.ausklappen("ki-agenten",["agent-1","agent-2"].map(id=>({id,quiz:[{},{},{}]})));
+ assert.equal(T.roh().k["agent-1:0"].d,heute+1);assert.equal(T.roh().k["agent-2:2"].d,heute+1);
+ // interrupted or stale learning data: cards can be repaired from the receipt, XP remains unchanged
+ T.setzen({l:{"agent-1":{h:0,g:1}}});L.agentBelege(belege);L.abgleichen(["agent-1","agent-2"],()=>"ki-agenten");
+ assert.equal(L.wartet("ki-agenten"),true);assert.equal(L.heuteXp(),150);
+ L.agentBelege({},"new-reset",[]);assert.equal(L.heuteXp(),0);assert.deepEqual(T.roh().k,{});
+});

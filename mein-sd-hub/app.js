@@ -1,7 +1,7 @@
 /* Mein SD Hub – on-device dashboard, tasks, lessons, projects and speech. */
-(function(){
+(async function(){
 "use strict";
-const D=window.SDPersonalData;
+const D=window.SDPersonalData,S=window.SDAgentSpeicher;
 /* Text mit `Code` sicher als Textknoten und <code> einsetzen (kein innerHTML). */
 function mitCode(el,text){String(text||"").split("`").forEach((teil,i)=>{if(!teil)return;if(i%2){const c=document.createElement("code");c.textContent=teil;el.appendChild(c)}else el.appendChild(document.createTextNode(teil))});return el}
 if(!D){document.body.insertAdjacentText("afterbegin","SD Hub konnte die Lerninhalte nicht laden. Bitte die Seite neu laden.");return}
@@ -18,11 +18,81 @@ const findProject=id=>D.projects.find(x=>x.id===id);
 const REC=window.SpeechRecognition||window.webkitSpeechRecognition;
 let recognizer=null,storageWorks=true;
 let appFilter="Alle",appSearch="";
-function readState(){try{const value=localStorage.getItem(D.storageKey);return value?D.sanitizeState(JSON.parse(value)):D.initial()}catch(e){storageWorks=false;return D.initial()}}
-let state=readState();
+function readState(){try{if(S)return S.agentLesenState(localStorage);if(localStorage.getItem(D.storageKey+".agenten.v2"))throw Error("Fortschrittsspeicher fehlt");return D.sanitizeState(JSON.parse(localStorage.getItem(D.storageKey)||"null"))}catch(e){storageWorks=false;return D.initial()}}
+let state=readState(),agentStand=null,agentSpeicherFehler=false,loeschungOffen=false,speicherKette=Promise.resolve(),speicherNr=0,speicherOffen=0,ungespeichert=false,agentStandVerlaesslich=false;
+let saveBase=D.sanitizeState(state);
+const agentLock=()=>S.agentKoordination(window.indexedDB);
+function agentStandAnwenden(neu){
+ const ersetzt=agentStand&&agentStand.epoch!==neu.epoch;
+ const vorher=JSON.stringify(state);
+ if(ersetzt)ungespeichert=false;
+ if(ersetzt||speicherOffen===0&&!ungespeichert)state=S.agentLesenState(localStorage);
+ agentStand=neu;agentStandVerlaesslich=true;state.completedLessons=S.agentAnwenden(state.completedLessons,neu);
+ if(ersetzt||speicherOffen===0&&!ungespeichert)saveBase=D.sanitizeState(state);
+ return vorher!==JSON.stringify(state)||ersetzt;
+}
+function agentFehler(){
+ agentSpeicherFehler=true;storageWorks=false;agentStandVerlaesslich=false;
+ flash("Agenten-Fortschritt konnte nicht sicher gespeichert werden. Bitte erneut versuchen oder Browser-Tabs aktualisieren.");
+}
+try{agentStandAnwenden(await S.agentAktion(localStorage,agentLock()))}catch(e){agentFehler()}
+window.addEventListener("storage",async e=>{
+ if(loeschungOffen||!S||e.storageArea!==localStorage)return;
+ try{
+ if(e.key===null){
+  try{
+   const neu=await S.agentAktion(localStorage,agentLock(),"browser-clear");
+   if(agentStandAnwenden(neu))refreshAgentFortschritt(true);
+  }catch(err){agentFehler()}
+  return;
+ }
+ // A removed legacy key is not a full reset of the authoritative snapshot.
+ if(e.key===S.agentKey||e.key===D.storageKey){
+  try{
+   const neu=await S.agentAktion(localStorage,agentLock(),"lesen",{legacy:e.key===D.storageKey?S.agentAusLegacy(e.newValue):[]});
+   const ersetzt=agentStand?.epoch!==neu.epoch;if(agentStandAnwenden(neu)){refreshAgentFortschritt(ersetzt);renderPaths();renderWayResults()}
+  }catch(err){agentFehler()}
+ }
+ }finally{window.dispatchEvent(new CustomEvent("sdhub:storage-synced",{detail:{key:e.key}}))}
+});
 function flash(message){$("storageStatus").textContent=message}
-function save(){state.updatedAt=new Date().toISOString();try{localStorage.setItem(D.storageKey,JSON.stringify(state));storageWorks=true}catch(e){storageWorks=false;flash("Speichern ist in diesem Browser nicht möglich. Fortschritt ist nur bis zum Schließen dieser Seite verfügbar.")}renderDashboard()}
-function track(id){if(!findItem(id))return;state.recent=[id,...state.recent.filter(x=>x!==id)].slice(0,8);save()}
+function save(){
+ state.updatedAt=new Date().toISOString();
+ try{
+  if(loeschungOffen||!agentStand&&(S||localStorage.getItem(D.storageKey+".agenten.v2")))throw Error("Lernstand nicht verfügbar");
+  if(agentStand){
+   const snapshot=S.agentAktuell(localStorage);
+   if(snapshot.epoch!==agentStand.epoch){
+    state=S.agentLesenState(localStorage);agentStandAnwenden(snapshot);
+    flash("Ein anderer Tab hat den Lernstand zurückgesetzt oder importiert. Bitte wiederhole deine Änderung.");renderDashboard();return false;
+   }
+   {
+    const danach=D.sanitizeState(state),epoch=snapshot.epoch,nr=++speicherNr;
+    ungespeichert=true;speicherOffen++;
+    speicherKette=speicherKette.catch(()=>{}).then(async()=>{
+     try{
+      // Read the baseline at queue execution, after the previous commit (not at enqueue).
+      const neu=await S.agentAktion(localStorage,agentLock(),"speichern",{epoch,vorher:saveBase,state:danach});
+      saveBase=danach;agentStand=neu;agentStandVerlaesslich=true;const warFehler=agentSpeicherFehler;agentSpeicherFehler=false;storageWorks=true;
+      if(warFehler&&nr===speicherNr)flash("Die Änderungen wurden gespeichert.");
+      if(nr===speicherNr)ungespeichert=false;
+     }catch(e){agentFehler()}
+     finally{
+      speicherOffen--;
+      if(nr===speicherNr&&!loeschungOffen&&!ungespeichert){
+       try{const neu=S.agentAktuell(localStorage);agentStandAnwenden(neu);refreshAgentFortschritt(false);renderPaths();renderWayResults()}catch(e){agentFehler()}
+      }
+     }
+    });
+    renderDashboard();return true;
+   }
+  }
+  localStorage.setItem(D.storageKey,JSON.stringify(state));saveBase=D.sanitizeState(state);
+  storageWorks=!agentSpeicherFehler;
+ }catch(e){storageWorks=false;flash("Speichern ist in diesem Browser nicht möglich. Fortschritt ist nur bis zum Schließen dieser Seite verfügbar.")}
+ renderDashboard();return storageWorks;
+}
+function track(id){if(!findItem(id))return Promise.resolve();state.recent=[id,...state.recent.filter(x=>x!==id)].slice(0,8);save();return speicherKette}
 function toggleFavorite(id){if(!findItem(id))return;state.favorites=state.favorites.includes(id)?state.favorites.filter(x=>x!==id):[id,...state.favorites];save();renderWayResults()}
 function itemLink(it, label, cls){const a=mk("a",cls||"",label||it.title+" ↗");a.href=it.href;a.dataset.track=it.id;return a}
 function setTab(id,scroll){if(!["uebersicht","wegweiser","akademie","leben","projekte","sprache"].includes(id))id="uebersicht";try{if(id!=="akademie"&&kursOffen){kursOffen=false;$("akademie").classList.remove("kurs-offen");document.body.classList.remove("ak-raum")}}catch(e){}
@@ -44,7 +114,16 @@ mobileMenu?.querySelectorAll("[data-mobile-tab]").forEach(b=>b.addEventListener(
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mobileMenu&&!mobileMenu.hidden){mobileMenu.hidden=true;mobileMore.setAttribute("aria-expanded","false");mobileMore.focus()}});
 document.addEventListener("click",e=>{if(mobileMenu&&!mobileMenu.hidden&&!e.target.closest(".tabs-shell")){mobileMenu.hidden=true;mobileMore.setAttribute("aria-expanded","false")}});
 document.querySelectorAll("[data-tablink]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();setTab(a.dataset.tablink,true)}));
-document.addEventListener("click",e=>{const b=e.target.closest("[data-goto]");if(b)setTab(b.dataset.goto,true);const a=e.target.closest("a[data-track]");if(a)track(a.dataset.track)});
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-goto]");if(b)setTab(b.dataset.goto,true);
+ const a=e.target.closest("a[data-track]");if(!a)return;
+ // Keep modified clicks, downloads and new tabs native; only same-tab links unload this page.
+ const gleichesFenster=!a.target||a.target==="_self";
+ if(!e.defaultPrevented&&gleichesFenster&&!a.hasAttribute("download")&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
+  e.preventDefault();const href=a.href;
+  try{await Promise.race([track(a.dataset.track),new Promise(resolve=>setTimeout(resolve,2000))])}finally{location.href=href}
+ }else track(a.dataset.track);
+});
 window.addEventListener("hashchange",()=>{if(!kursAusHash())setTab(location.hash.slice(1),false)});
 function clearChildren(id){$(id).replaceChildren()}
 function simpleLink(item){const a=itemLink(item,null,"simple-link");a.replaceChildren();node("span","",item.icon+"  "+item.title,a);node("span","","↗",a);return a}
@@ -94,13 +173,47 @@ else recent.forEach(it=>$("recentList").append(simpleLink(it)));
 renderApps();
 }
 $("nickname").addEventListener("input",e=>{state.nickname=e.target.value.slice(0,40).replace(/[<>]/g,"");save()});
-$("exportState").addEventListener("click",()=>downloadText("mein-sd-hub-sicherung.json",JSON.stringify({...state,version:1},null,2),"application/json;charset=utf-8"));
+$("exportState").addEventListener("click",async()=>{
+ try{
+  await speicherKette;
+  let backup;
+  if(S){
+   const optionen={ungespeichert,epoch:agentStand?.epoch,vorher:saveBase,state};
+   try{backup=await S.agentSicherung(localStorage,agentLock(),optionen)}
+   catch(e){
+    // Read-only rescue export, never a fallback for writes; malformed data still throws.
+    backup=S.agentSicherungLesen(localStorage,optionen);
+    flash("Sicherung ohne Tab-Abgleich: zuletzt lesbarer Lernstand. Bitte Browser-Einstellungen prüfen.");
+   }
+  }
+  else if(!localStorage.getItem(D.storageKey+".agenten.v2")&&storageWorks)backup={...state,version:1};
+  else throw Error("Lernstand nicht verfügbar");
+  downloadText("mein-sd-hub-sicherung.json",JSON.stringify(backup,null,2),"application/json;charset=utf-8");
+ }catch(e){flash("Der Lernstand konnte nicht sicher gelesen werden. Die Sicherung wurde nicht erstellt. Bitte Browser-Einstellungen prüfen oder Tabs aktualisieren.")}
+});
 $("importState").addEventListener("click",()=>$("importFile").click());
 $("importFile").addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];e.target.value="";if(!file)return;
 if(file.size>256000){flash("Diese Datei ist zu groß. Bitte wähle eine gültige SD-Hub-Sicherung.");return}
-try{const raw=JSON.parse(await file.text());if(raw===null||typeof raw!=="object"||Array.isArray(raw)||raw.version!==1)throw Error("invalid");if(!confirm("Die gespeicherten Fortschritte und Favoriten auf diesem Gerät durch die Sicherung ersetzen?"))return;state=D.sanitizeState(raw);save();renderCourses();renderPaths();renderWayResults();flash("Die Sicherung wurde importiert.")}catch(err){flash("Die Datei ist keine gültige SD-Hub-Sicherung.")}});
-$("clearState").addEventListener("click",()=>{if(!confirm("Wirklich alle persönlichen Fortschritte und Favoriten dieses SD-Hub-Bereichs auf diesem Gerät löschen?"))return;state={...D.initial(),favorites:[]};try{localStorage.removeItem(D.storageKey)}catch(e){}renderDashboard();renderCourses();renderPaths();renderWayResults();flash("Die lokalen SD-Hub-Daten wurden gelöscht.")});
-if(!storageWorks)flash("Private Browser-Einstellungen können die lokale Speicherung verhindern.");
+let raw;try{raw=JSON.parse(await file.text());if(raw===null||typeof raw!=="object"||Array.isArray(raw)||raw.version!==1)throw Error("invalid")}catch(err){flash("Die Datei ist keine gültige SD-Hub-Sicherung.");return}
+if(!confirm("Die gespeicherten Fortschritte und Favoriten auf diesem Gerät durch die Sicherung ersetzen?"))return;
+const neu=D.sanitizeState(raw);
+try{
+ await speicherKette;const snapshot=await S.agentAktion(localStorage,agentLock(),"ersetzen",{state:neu,belege:raw.agentenBelege});
+ // The entire replacement was committed in one snapshot. The old v1 value is not authoritative.
+ state=neu;ungespeichert=false;agentStand=snapshot;agentStandAnwenden(snapshot);agentSpeicherFehler=false;loeschungOffen=false;
+ refreshAgentFortschritt(true);renderPaths();renderWayResults();flash("Die Sicherung wurde importiert.");
+}catch(err){agentFehler()}});
+$("clearState").addEventListener("click",async()=>{
+ if(!confirm("Wirklich alle persönlichen Fortschritte und Favoriten dieses SD-Hub-Bereichs auf diesem Gerät löschen?"))return;
+ state=D.initial();loeschungOffen=true;ungespeichert=false;agentStand=null;L?.lokalLeeren?.();
+ refreshAgentFortschritt(true);renderPaths();renderWayResults();
+ try{
+  await speicherKette;const snapshot=await S.agentReset(localStorage,agentLock());
+  agentStand=snapshot;agentStandAnwenden(snapshot);agentSpeicherFehler=false;loeschungOffen=false;
+  refreshAgentFortschritt(true);flash("Die lokalen SD-Hub-Daten wurden gelöscht.");
+ }catch(e){loeschungOffen=true;agentFehler();flash("Lernstand auf dieser Seite geleert. Die Löschung im Browserspeicher konnte nicht vollständig gespeichert werden; bitte erneut versuchen.")}
+});
+if(!storageWorks&&!agentSpeicherFehler)flash("Private Browser-Einstellungen können die lokale Speicherung verhindern.");
 function downloadText(filename,text,type){const blob=new Blob([text],{type:type||"text/html;charset=utf-8"}),url=URL.createObjectURL(blob),a=mk("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 // Wayfinder: deterministic, private, no network requests.
 let activeGoal="lernen",wayItems=[];
@@ -177,7 +290,12 @@ const EINSTIEG_TEXTE={
  uk:{overline:"Знайдіть свій старт",title:"З чого ви хочете почати?",intro:"Оберіть мету — і ми запропонуємо відповідний перший курс.",hint:"Вибір можна змінити будь-коли",group:"Оберіть навчальну мету",recommend:"Рекомендований початок",path:"Можливий шлях навчання",start:"Почати цей курс",germanStart:"Відкрити вивчення німецької",hours:"годин",minutes:"хвилин",lessons:"уроків",goals:["Вивчати програмування","Покращити німецьку","Комп’ютер та інтернет","Робота і професія"],reasons:{programmieren:"Вдалий початок, якщо ви ще не програмували.",deutsch:"Розділ німецької веде від абетки до B1 та охоплює повсякденне життя, роботу й підготовку до іспиту.",computer:"Почніть з основ і крок за кроком розвивайте впевненість.",arbeit:"Спершу зміцніть рівень німецької B1, а потім вивчайте мову робочих зустрічей, електронних листів і процесів."}},
  ti:{overline:"ናይ መጀመርታ ነጥብኻ ርኸብ",title:"ካበይ ክትጅምር ትደሊ?",intro:"ሓደ ዕላማ ምረጽ፤ ንመጀመርታ ዝምችእ ኮርስ ክንምክረልካ ኢና።",hint:"ምርጫኻ ኣብ ዝኾነ ግዜ ክትቅይር ትኽእል",group:"ዕላማ ትምህርቲ ምረጽ",recommend:"ንመጀመርታ ዝምከር",path:"ዝከኣል መንገዲ ትምህርቲ",start:"ነዚ ኮርስ ጀምር",germanStart:"ትምህርቲ ጀርመን ክፈት",hours:"ሰዓታት",minutes:"ደቓይቕ",lessons:"ትምህርትታት",goals:["ፕሮግራሚንግ ተማሃር","ጀርመንኛ ኣመሓይሽ","ኮምፒዩተርን ኢንተርነትን","ስራሕን ሞያን"],reasons:{programmieren:"ቅድሚ ሕጂ ፕሮግራሚንግ እንተዘይገይርካ፡ ጽቡቕ መጀመርታ እዩ።",deutsch:"እቲ ናይ ጀርመንኛ ክፍሊ ካብ ፊደላት ክሳብ B1 ይሽፍን፤ ናይ መዓልታዊ ህይወት፣ ስራሕን ፈተናን ልምምድ የጠቓልል።",computer:"ብመሰረታት ጀምር እሞ ብደረጃ እምነትካ ኣዕብዮ።",arbeit:"ቅድም ጽኑዕ መሰረት ጀርመንኛ B1 ኣጥርዮ፣ ድሕሪኡ ናይ ኣኼባታት፣ ኢመይላትን ስራሕን ቋንቋ ተማሃር።"}}
 };
-const EINSTIEG_PFADE={agenten:["ki-agenten","ki-python"],programmieren:["code","webdesign","javascript"],computer:["digital","internet-email","sicher-im-netz"],arbeit:["deutsch-b1","deutsch-beruf"]};
+const EINSTIEG_PFADE={agenten:["python-start","python-aufbau","ki-agenten","ki-python"],programmieren:["code","webdesign","javascript"],computer:["digital","internet-email","sicher-im-netz"],arbeit:["deutsch-b1","deutsch-beruf"]};
+function einstiegPfad(ziel){
+ const pfad=EINSTIEG_PFADE[ziel]||EINSTIEG_PFADE.programmieren;
+ if(ziel!=="agenten")return pfad;
+ const offen=pfad.filter(kurs=>!D.academyLessonIds[kurs].every(id=>state.completedLessons.includes(id)));return offen.length?offen:pfad.slice(-1);
+}
 function renderAkEinstieg(){
  const box=$("akEinstieg");if(!box)return;
  const lang=(A&&A.lang&&A.lang())||"de",t=EINSTIEG_TEXTE[lang]||EINSTIEG_TEXTE.de;
@@ -186,17 +304,17 @@ function renderAkEinstieg(){
  $("akEinstiegZiele").setAttribute("aria-label",t.group);
  [...box.querySelectorAll("[data-ak-ziel]")].forEach((b,i)=>{b.setAttribute("aria-pressed",String(b.dataset.akZiel===(box.dataset.ziel||"programmieren")));b.lastElementChild.textContent=b.dataset.akZiel==="agenten"?A.t("KI-Agenten selbst bauen"):t.goals[i]});
  const ziel=box.dataset.ziel||"programmieren",deutsch=ziel==="deutsch";
- const deutschItem=findItem("deutsch"),course=deutsch?null:findCourse((EINSTIEG_PFADE[ziel]||EINSTIEG_PFADE.programmieren)[0]);
+ const deutschItem=findItem("deutsch"),course=deutsch?null:findCourse(einstiegPfad(ziel)[0]);
  const ids=course?(D.academyLessonIds[course.id]||[]):[];
  const name=course?A.t(course.name):A.t(deutschItem?.title||"Deutsch lernen");
  const summary=course?A.t(course.summary):A.t(deutschItem?.description||"Vom Alphabet bis B1 lernen.");
  $("akEinstiegKurs").textContent=name;
  $("akEinstiegKurz").textContent=summary;
- $("akEinstiegGrund").textContent=ziel==="agenten"?A.t("Du kennst die Python-Grundlagen? Dann starte hier. Sonst beginne mit Python für Einsteiger in der Fakultät Python & KI."):t.reasons[ziel]||t.reasons.programmieren;
+ $("akEinstiegGrund").textContent=ziel==="agenten"?A.t("Beginne mit Python für Einsteiger und Python Aufbau. Wenn du beides bereits beherrschst, kannst du den Agentenkurs direkt in der Fakultät Python & KI öffnen."):t.reasons[ziel]||t.reasons.programmieren;
  const meta=$("akEinstiegMeta");meta.replaceChildren();
  const badges=deutsch?["A1–B1","Alltag & Beruf"]:[A.t(course.stufe),String(ids.length)+" "+t.lessons,(course.dauer>=60?Math.round(course.dauer/30)/2+" "+t.hours:course.dauer+" "+t.minutes)];
  badges.forEach(value=>akNode("span","",value,meta));
- const path=deutsch?["deutsch-a2","deutsch-b1"]:(EINSTIEG_PFADE[ziel]||EINSTIEG_PFADE.programmieren).slice(1);
+ const path=deutsch?["deutsch-a2","deutsch-b1"]:einstiegPfad(ziel).slice(1);
  const pathNames=deutsch?[name,...path.map(id=>{const c=findCourse(id);return c?A.t(c.name):id})]:[name,...path.map(id=>{const c=findCourse(id);return c?A.t(c.name):id})];
  const list=$("akEinstiegPfad");list.replaceChildren();pathNames.forEach(text=>akNode("li","",text,list));
  const start=$("akEinstiegStart");start.textContent=deutsch?t.germanStart:t.start;start.dataset.akZielAktiv=ziel;
@@ -205,7 +323,7 @@ $("akEinstiegZiele")?.addEventListener("click",e=>{const b=e.target.closest("[da
 $("akEinstiegStart")?.addEventListener("click",()=>{
  const ziel=$("akEinstieg").dataset.ziel||"programmieren";
  if(ziel==="deutsch"){location.href="/deutsch/";return}
- const course=findCourse((EINSTIEG_PFADE[ziel]||EINSTIEG_PFADE.programmieren)[0]);if(!course)return;
+ const course=findCourse(einstiegPfad(ziel)[0]);if(!course)return;
  const chips=$("akBereiche");akFilter.text="";akFilter.bereich="";akFilter.stufe="";$("akSuche").value="";$("akStufe").value="";
  if(chips)[...chips.children].forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.wert==="")));
  setTab("akademie",false);const ids=D.academyLessonIds[course.id]||[];
@@ -265,6 +383,8 @@ function lektionKurs(id){for(const [k,ids] of Object.entries(D.academyLessonIds)
 function datumText(d){return d.toLocaleDateString(document.documentElement.lang||"de-DE",{weekday:"long",day:"numeric",month:"long"})}
 function renderLernplatz(){
  const box=$("akLernplatz");if(!box||!L)return;box.replaceChildren();
+ if((!agentStandVerlaesslich&&(S||!storageWorks))||loeschungOffen){akNode("p","message","Lernstand vorübergehend nicht verfügbar. Wiederholungsdaten bleiben unverändert.",box);return;}
+ L.agentBelege?.(agentStand?.belege||{},agentStand?.loeschEpoch||"",state.completedLessons);
  L.bereinigen(Object.keys(D.academyLessonIds));
  L.abgleichen(state.completedLessons,lektionKurs);
  // Lektionen von früher: Fragen erst aus den Kursdateien holen, dann neu zeichnen (keine geschätzte Zahl anzeigen)
@@ -272,7 +392,7 @@ function renderLernplatz(){
  if(offen.length){Promise.all(offen.map(k=>ladeKurs(k).then(c=>L.ausklappen(k,c.lessons)).catch(()=>L.verwerfen(k)))).then(()=>renderLernplatz());}
  const kopf=akNode("h3","","Dein Lernplatz",box);kopf.id="akLernplatzTitel";
  const grid=node("div","ak-lp-grid",undefined,box);
- const xp=state.completedLessons.length*100;let rang=RAENGE[0],next=null;
+ const xp=state.completedLessons.length*100-Object.values(agentStand?.belege||{}).reduce((n,b)=>n+100-b.xp,0);let rang=RAENGE[0],next=null;
  RAENGE.forEach((r,i)=>{if(xp>=r[0]){rang=r;next=RAENGE[i+1]||null}});
  // Lernausweis
  const aus=node("div","ak-lp ak-lp-ausweis",undefined,grid);akNode("span","ak-lp-label","Lernausweis",aus);
@@ -367,6 +487,26 @@ function deutschWeg(entries){
   const vs=w.videos();if(vs.length&&window.SDKursVideos){const d=node("details","ak-weg-videos",undefined,k);akNode("summary","",A.t("Videos ({n})").replace("{n}",vs.length),d);
    d.addEventListener("toggle",()=>{if(d.open&&!d.dataset.fertig){d.dataset.fertig="1";vs.forEach(v=>window.SDKursVideos.karte(d,v,x=>A.t(x)))}})}
  });
+}
+function refreshAgentFortschritt(ersetzt=false){
+ renderDashboard();renderAkEinstieg();renderAkStats();renderLernplatz();
+ if(ersetzt){for(const id of D.academyLessonIds["ki-agenten"])lektionsStand.delete(id);renderCourses();return}
+ if(!kursOffen){renderCourses();return}
+ const card=document.querySelector('[data-kurs="ki-agenten"]');
+ const ids=D.academyLessonIds["ki-agenten"],anzahl=ids.filter(id=>state.completedLessons.includes(id)).length;
+ if(card){
+  const ring=card.querySelector(".ak-ring");if(ring)ring.replaceWith(fortschrittsRing(anzahl/ids.length));
+  const label=card.querySelector(".progress-label");if(label)A.set(label,anzahl+" / "+ids.length+" Lektionen");
+  const cta=card.querySelector(".ak-cta");if(cta)A.set(cta,anzahl===ids.length?"✓ Abgeschlossen – wiederholen":anzahl?"Weiterlernen →":"Kurs starten →");
+ }
+ if(courseId==="ki-agenten"){
+  $("lessonList").querySelectorAll(".lesson-btn").forEach((btn,i)=>{
+   const tag=btn.lastElementChild,id=ids[i],st=stufenText(id);
+   if(tag&&id){tag.className=st?"done-tag ak-stufe-"+(L?L.stufe(id,true):1):"panel-sub";A.set(tag,st||"Öffnen ↗")}
+  });
+  const final=$("lessonDetail").querySelector(".ak-course-final");
+  if(final){final.remove();const course=findCourse(courseId);if(course?.lessons)renderCourseFinal(course)}
+ }
 }
 function renderCourses(){
  renderAkStats();renderAkToolbar();renderUniKatalog();renderLernplatz();
@@ -523,7 +663,7 @@ function academySourceUrl(raw){
  const hosts=["github.com","huggingface.co","academy.openai.com","docs.ollama.com","docs.python.org","doc.rust-lang.org","www.learncpp.com","en.cppreference.com","cs50.harvard.edu","ocw.mit.edu","programming-26.mooc.fi","open.hpi.de","ki-campus.org","www.elementsofai.com","www.freecodecamp.org","developers.google.com","course.fast.ai","www.khanacademy.org","www.rust-lang.org","www.python.org","numpy.org","www.gesetze-im-internet.de","www.bmas.de","www.arbeitsagentur.de","www.anerkennung-in-deutschland.de","www.kfw.de","www.existenzgruendungsportal.de","www.verbraucherzentrale.de","www.make-it-in-germany.com","desy.zoll-portal.de","www.dinmedia.de","ubuntu.com","help.ubuntu.com","man7.org","www.sudo.ws","www.virtualbox.org","www.bsi.bund.de","owasp.org","portswigger.net","tryhackme.com"];
  return url.protocol==="https:"&&!url.username&&!url.password&&hosts.includes(url.hostname)?url:null;
 }
-function renderLesson(){clearChildren("lessonDetail");const l=findCourse(courseId).lessons.find(x=>x.id===lessonId);if(!l)return;try{if(L)L.zuletzt(courseId,l.id)}catch(e){}A.notice($("lessonDetail"));if(l.sprache){renderProgrammLektion(l);return}if(l.terminal&&l.schritte){renderTerminalLektion(l);return}if(l.schritte){renderCodeLesson(l);return}const q=akNode("div","quiz",undefined,$("lessonDetail"));akNode("span","badge","LEKTION · "+l.minutes+" MIN",q);akNode("h4","",l.title,q);akNode("p","",l.explanation,q);
+function renderLesson(){clearChildren("lessonDetail");const l=findCourse(courseId).lessons.find(x=>x.id===lessonId);if(!l)return;try{if(L&&(agentStandVerlaesslich&&!loeschungOffen||!S&&storageWorks))L.zuletzt(courseId,l.id)}catch(e){}A.notice($("lessonDetail"));if(l.sprache){renderProgrammLektion(l);return}if(l.terminal&&l.schritte){renderTerminalLektion(l);return}if(l.schritte){renderCodeLesson(l);return}const q=akNode("div","quiz",undefined,$("lessonDetail"));akNode("span","badge","LEKTION · "+l.minutes+" MIN",q);akNode("h4","",l.title,q);akNode("p","",l.explanation,q);
 if(l.standHinweis&&l.standQuelle){
  const url=academySourceUrl(l.standQuelle.url);
  if(url){
@@ -624,13 +764,13 @@ function academyToStudio(baseName,code){
    Der Stand bleibt beim Neuzeichnen erhalten (nur im Speicher dieser Seite). */
 const lektionsStand=new Map();
 function lektionsStepper(wrap,l){
- const gelernt=state.completedLessons.includes(l.id);
+ const merk=lektionsStand.get(l.id)||{pos:0,frei:0};lektionsStand.set(l.id,merk);
+ let gelernt=state.completedLessons.includes(l.id)&&!merk.neuPruefen;
  const kopf=node("div","ak-step-kopf",undefined,wrap),balken=node("ol","ak-step-balken",undefined,kopf),zahl=akNode("span","ak-step-zahl","Schritt 1 von 1",kopf);
  A.attr(balken,"aria-label","Fortschritt in dieser Lektion");
  const inhalt=node("div","ak-step-inhalt",undefined,wrap),nav=node("div","ak-step-nav",undefined,wrap);
  const zur=akNode("button","btn outline small ak-zurueck","← Zurück",nav),wei=akNode("button","btn primary small ak-weiter","Weiter →",nav);zur.type="button";wei.type="button";
  const sperrHinweis=akNode("span","ak-step-sperre","",nav);
- const merk=lektionsStand.get(l.id)||{pos:0,frei:0};lektionsStand.set(l.id,merk);
  const seiten=[];
  function zeige(i,scroll){
   i=Math.max(0,Math.min(i,seiten.length-1));merk.pos=i;if(gelernt)merk.frei=seiten.length-1;
@@ -646,13 +786,13 @@ function lektionsStepper(wrap,l){
   const li=node("li","",undefined,balken),seg=node("button","",undefined,li);seg.type="button";A.attr(seg,"aria-label",name);A.attr(seg,"title",name);
   const s={el,seg,name,sperrText:sperrText||"",offen:!sperrText||gelernt};
   s.freigeben=()=>{if(s.offen)return;s.offen=true;if(seiten[merk.pos]===s){wei.disabled=false;wei.classList.add("ak-puls");A.set(sperrHinweis,"")}};
-  s.sperren=()=>{if(gelernt)return;s.offen=false;const k=seiten.indexOf(s);merk.frei=Math.min(merk.frei,k);zeige(Math.min(merk.pos,k),false)};
+  s.sperren=(erneut=false)=>{if(gelernt&&!erneut)return;if(erneut){gelernt=false;merk.neuPruefen=true}s.offen=false;const k=seiten.indexOf(s);merk.frei=Math.min(merk.frei,k);zeige(Math.min(merk.pos,k),false)};
   seg.onclick=()=>{const k=seiten.indexOf(s);if(k<=merk.frei)zeige(k,true)};
   seiten.push(s);return s;
  }
  wei.onclick=()=>{const i=merk.pos;if(!seiten[i].offen)return;merk.frei=Math.max(merk.frei,i+1);zeige(i+1,true)};
  zur.onclick=()=>zeige(merk.pos-1,true);
- return {seite,start(){zeige(merk.pos,false)}};
+ return {seite,geprueft(){merk.neuPruefen=false},start(){zeige(merk.pos,false)}};
 }
 function lektionsUeberblick(st,l,label){
  const w=st.seite("Übersicht").el;
@@ -676,18 +816,19 @@ function lektionsFehler(st,l){
  const ul=node("ul","ak-fehler-liste",undefined,w);
  l.fehler.forEach(f=>{const li=akNode("li","",undefined,ul);akNode("b","",f.titel+": ",li);mitCode(li,f.text)});
 }
-function lektionsQuiz(st,l,beiFertig){
+function lektionsQuiz(st,l,beiFertig,gewertet=()=>true,automatischeWiederholung=true){
  const s=st.seite("Wissen prüfen","Beantworte alle Fragen richtig, dann geht es weiter."),w=s.el;
  akNode("h5","","Wissen prüfen",w);let richtig=0;
  l.quiz.forEach((q,qi)=>{const box=akNode("section","code-quiz",undefined,w);akNode("h5","",(qi+1)+". "+q.frage,box);const answers=akNode("div","answers",undefined,box),fb=akNode("p","feedback",undefined,box);fb.hidden=true;
   q.antworten.forEach((a,i)=>{const b=akNode("button","",a,answers);b.type="button";b.onclick=()=>{if(box.dataset.done)return;
    if(i!==q.richtig){fb.hidden=false;fb.className="feedback error";A.set(fb,"Noch nicht richtig. "+(q.begruendungen?.[i]||"Lies die Erklärung oben noch einmal."));b.classList.add("falsch");return}
    box.dataset.done="1";[...answers.children].forEach(x=>x.disabled=true);b.classList.add("correct");fb.hidden=false;fb.className="feedback";A.set(fb,"✓ Richtig. "+q.erklaerung);richtig++;
-   if(richtig===l.quiz.length){s.freigeben();try{if(L)L.geschafft(courseId,l)}catch(e){}beiFertig()}}})});
+   if(richtig===l.quiz.length){s.freigeben();if(gewertet()){try{if(L&&automatischeWiederholung)L.geschafft(courseId,l)}catch(e){}beiFertig()}}}})});
+ return ()=>richtig===l.quiz.length;
 }
 function lektionsAbschluss(st,l,extra){
  const w=st.seite("Das merkst du dir").el;
- if(state.completedLessons.includes(l.id)){const b=akNode("p","ak-xp",L&&L.hilfeStufe(l.id)>=3?"🏆 Lektion geschafft · +50 XP (mit Lösung)":"🏆 Lektion geschafft · +100 XP",w);b.setAttribute("role","status");akNode("p","hint","Dein Stand: "+(state.completedLessons.length*100)+" XP",w)}
+ if(state.completedLessons.includes(l.id)){const b=akNode("p","ak-xp",(agentStand?.belege?.[l.id]?.xp===50||!agentStand?.belege?.[l.id]&&L&&L.hilfeStufe(l.id)>=3)?"🏆 Lektion geschafft · +50 XP (mit Lösung)":"🏆 Lektion geschafft · +100 XP",w);b.setAttribute("role","status");akNode("p","hint","Dein Stand: "+(state.completedLessons.length*100)+" XP",w)}
  akNode("h5","","Das merkst du dir",w);const ul=akNode("ul","",undefined,w);l.merke.forEach(x=>mitCode(akNode("li","",undefined,ul),x));
  if(Array.isArray(l.quellen)&&l.quellen.length){akNode("h5","","Weiterlernen (kostenlos)",w);const ql=akNode("ul","",undefined,w);
   for(const q of l.quellen){const url=academySourceUrl(q.url);if(!url)continue;const li=akNode("li","",undefined,ql),a=akNode("a","",q.titel+" ↗",li);a.href=url.href;a.target="_blank";a.rel="noopener noreferrer";if(q.info)akNode("small",""," · "+q.info,li)}}
@@ -726,14 +867,19 @@ function renderTerminalLektion(l){
  lektionsAbschluss(st,l,()=>{});
  st.start();
 }
-let pythonNichtVerfuegbar=false;
-async function pythonLauf(code,stdin,out){
+let pythonWarteschlange=Promise.resolve();
+function pythonLauf(code,stdin,out){
+ const lauf=pythonWarteschlange.then(()=>pythonLaufDirekt(code,stdin,out));
+ pythonWarteschlange=lauf.catch(()=>{});
+ return lauf;
+}
+async function pythonLaufDirekt(code,stdin,out){
  out.hidden=false;out.textContent=A.t("Python wird geladen …");
- try{await pythonBereit()}catch(e){pythonNichtVerfuegbar=true;throw e}
+ try{await pythonBereit()}catch(e){out.textContent=A.t("Python lässt sich gerade nicht im Browser starten (z. B. offline). Öffne die Lektion im Code-Studio.");return {ausgabe:null,nichtVerfuegbar:true}}
  const vorher=window.ausgabe;let text="";window.ausgabe=t=>{text=String(t);out.textContent=text};
  try{const r=await window.SDPython.starten({dateien:{"main.py":code},haupt:"main.py",stdin:stdin||"",zeitlimit:30000});
-  if(r==="fallback"){pythonNichtVerfuegbar=true;out.textContent=A.t("Python lässt sich gerade nicht im Browser starten (z. B. offline). Öffne die Lektion im Code-Studio.");return null}
-  return r==="ok"?text.split("\n").slice(2).join("\n"):null}
+  if(r==="fallback"){out.textContent=A.t("Python lässt sich gerade nicht im Browser starten (z. B. offline). Öffne die Lektion im Code-Studio.");return {ausgabe:null,nichtVerfuegbar:true}}
+  return {ausgabe:r==="ok"?text.split("\n").slice(2).join("\n"):null,nichtVerfuegbar:false}}
  finally{window.ausgabe=vorher}
 }
 function schrittSeiten(st,l,python){
@@ -792,7 +938,7 @@ const SPRACHEN={python:{name:"Python",datei:"main.py"},cpp:{name:"C++",datei:"ma
 let pythonLaden=null;
 function pythonBereit(){
  if(window.SDPython)return Promise.resolve();
- if(!pythonLaden)pythonLaden=new Promise((ok,nein)=>{const s=document.createElement("script");s.src="/studio/python-browser.js";s.onload=()=>window.SDPython?ok():nein(new Error("Python fehlt"));s.onerror=()=>{pythonLaden=null;nein(new Error("Python konnte nicht geladen werden"))};document.head.appendChild(s)});
+ if(!pythonLaden)pythonLaden=new Promise((ok,nein)=>{const s=document.createElement("script");s.src="/studio/python-browser.js";s.onload=()=>{if(window.SDPython)ok();else{pythonLaden=null;nein(new Error("Python fehlt"))}};s.onerror=()=>{pythonLaden=null;nein(new Error("Python konnte nicht geladen werden"))};document.head.appendChild(s)});
  return pythonLaden;
 }
 function programmZuStudio(baseName,datei,code){
@@ -821,19 +967,31 @@ function renderProgrammLektion(l){
  ta.addEventListener("keydown",e=>{if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();const s=ta.selectionStart;ta.setRangeText("    ",s,ta.selectionEnd,"end");d.code=ta.value}});
  if(l.sprache==="python"&&/input\(/.test(l.start+(l.aufgabe.loesung||""))){akNode("label","","Eingaben für das Programm (eine pro Zeile)",rechts);const eingabe=akNode("textarea","code-textarea",undefined,rechts);eingabe.style.minHeight="60px";eingabe.value=d.eingabe;eingabe.oninput=()=>{d.eingabe=eingabe.value}}
  const leiste=akNode("div","code-tabs",undefined,rechts),out=akNode("pre","code-example prog-ausgabe",undefined,rechts);out.hidden=true;out.setAttribute("aria-live","polite");
- let letzteAusgabe=null,letzterCode=null;
- const agentenKurs=courseId==="ki-agenten";
- const entwerteAgentenLauf=()=>{if(agentenKurs){letzteAusgabe=null;letzterCode=null;auf.sperren()}};
+ let letzteAusgabe=null,letzterCode=null,nichtVerfuegbar=false,agentGeprueft=false,generation=0,quizFertig=()=>false;
+ const agentenKurs=courseId==="ki-agenten";let gepruefterEpoch=null,speichertAgent=false;
+ const entwerteAgentenLauf=()=>{if(agentenKurs){generation++;agentGeprueft=false;gepruefterEpoch=null;nichtVerfuegbar=false;letzteAusgabe=null;letzterCode=null;auf.sperren(true)}};
  if(agentenKurs){ta.addEventListener("input",entwerteAgentenLauf);ta.addEventListener("keydown",e=>{if(e.key==="Tab"&&!e.shiftKey)entwerteAgentenLauf()})}
  if(l.sprache==="python"){const run=akNode("button","btn primary small","▶ Ausführen",leiste);run.type="button";
-  run.onclick=async()=>{run.disabled=true;entwerteAgentenLauf();const code=d.code;letzteAusgabe=null;letzterCode=null;try{letzteAusgabe=await pythonLauf(code,d.eingabe,out);letzterCode=code}catch(e){out.textContent=e.message}finally{run.disabled=false}}}
+  run.onclick=async()=>{run.disabled=true;entwerteAgentenLauf();const code=d.code,gen=generation;letzteAusgabe=null;letzterCode=null;
+   try{if(agentenKurs&&!window.SDAgentPruefung){nichtVerfuegbar=true;letzterCode=code;out.hidden=false;out.textContent=A.t("Python lässt sich gerade nicht im Browser starten (z. B. offline). Öffne die Lektion im Code-Studio.");return}const source=agentenKurs?window.SDAgentPruefung.programm(l.id,code):code;const result=await pythonLauf(source,d.eingabe,out);
+    if(gen===generation&&code===d.code){letzteAusgabe=result.ausgabe;nichtVerfuegbar=result.nichtVerfuegbar;letzterCode=code}
+   }catch(e){out.hidden=false;out.textContent=e.message;if(agentenKurs&&gen===generation&&code===d.code){nichtVerfuegbar=true;letzterCode=code;letzteAusgabe=null}}finally{run.disabled=false}}}
  const pruef=akNode("button","btn outline small code-pruefen","Prüfen",leiste);pruef.type="button";
  const checks=akNode("div","code-checks",undefined,links),hint=akNode("p","hint","Tipp: "+l.aufgabe.tipp,links);hint.hidden=true;
  const loes=akNode("button","btn outline small","Lösung zeigen",links);loes.type="button";loes.hidden=true;let fehlversuche=0;
  hilfeLeiter(links,l,()=>{const m=l.aufgabe.muster.find(m=>{try{return !new RegExp(m.regex,m.flags||"").test(d.code)}catch(e){return true}});return m?m.beschreibung:""},hint,loes);
  pruef.onclick=()=>{checks.replaceChildren();
+  if(agentenKurs){
+   const ok=letzterCode===d.code&&Boolean(window.SDAgentPruefung?.bestanden(letzteAusgabe));
+   if(ok){agentGeprueft=true;gepruefterEpoch=agentStand?.epoch;st.geprueft();akNode("p","code-ok","✓ Alle Verhaltensprüfungen bestanden. Weiter geht es mit dem Quiz.",checks);auf.freigeben();if(quizFertig()&&!state.completedLessons.includes(l.id))lektionSpeichern();return}
+   if(!window.SDAgentPruefung||(nichtVerfuegbar&&letzterCode===d.code)){
+    akNode("p","hint","Python ist gerade nicht verfügbar. Du kannst weiterlesen und das Quiz üben; die Lektion zählt erst nach einem erfolgreichen Programmtest als abgeschlossen.",checks);
+    const weiter=akNode("button","btn outline small","Ohne Programmprüfung weiterlernen",checks);weiter.type="button";weiter.onclick=()=>{if(!window.SDAgentPruefung||(nichtVerfuegbar&&letzterCode===d.code)){agentGeprueft=false;auf.freigeben()}};
+   }else akNode("p","code-error","✗ Führe deinen aktuellen Code aus und bestehe alle Testfälle. Die Ausgabe zeigt, welche Probe noch fehlt.",checks);
+   fehlversuche++;hint.hidden=false;loes.hidden=fehlversuche<2;return;
+  }
   const erg=l.aufgabe.muster.map(m=>{let ok=false;try{ok=new RegExp(m.regex,m.flags||"").test(d.code)}catch(e){ok=false}akNode("p",ok?"code-ok":"code-error",(ok?"✓ ":"✗ ")+m.beschreibung,checks);return ok});
-  if(!agentenKurs&&l.sprache==="python"&&Array.isArray(l.aufgabe.ausgabe)&&l.aufgabe.ausgabe.length&&pythonNichtVerfuegbar&&letzteAusgabe===null)akNode("p","hint","Python läuft auf diesem Gerät gerade nicht. Die Ausgabe wird deshalb nicht geprüft.",checks);
+  if(!agentenKurs&&l.sprache==="python"&&Array.isArray(l.aufgabe.ausgabe)&&l.aufgabe.ausgabe.length&&nichtVerfuegbar&&letzteAusgabe===null)akNode("p","hint","Python läuft auf diesem Gerät gerade nicht. Die Ausgabe wird deshalb nicht geprüft.",checks);
   else if(l.sprache==="python"&&Array.isArray(l.aufgabe.ausgabe)&&l.aufgabe.ausgabe.length){
    const ok=letzteAusgabe!==null&&(!agentenKurs||letzterCode===d.code)&&l.aufgabe.ausgabe.every(s=>agentenKurs?letzteAusgabe.split(/\r?\n/).some(line=>line.trim()===s):letzteAusgabe.includes(s));
    akNode("p",ok?"code-ok":"code-error",(ok?"✓ ":"✗ ")+(letzteAusgabe===null||(agentenKurs&&letzterCode!==d.code)?"Führe dein aktuelles Programm zuerst mit ▶ Ausführen aus.":"Erwartete Ausgabe: "+l.aufgabe.ausgabe.join(" · ")),checks);erg.push(ok)}
@@ -841,7 +999,21 @@ function renderProgrammLektion(l){
   const alle=erg.every(Boolean);if(!alle)fehlversuche++;hint.hidden=fehlversuche<1;loes.hidden=fehlversuche<2;
   if(alle){akNode("p","code-ok","Sehr gut! Weiter geht es mit dem Quiz.",checks);auf.freigeben()}};
  loes.onclick=()=>{d.code=l.aufgabe.loesung;ta.value=d.code;entwerteAgentenLauf();checks.replaceChildren()};
- lektionsQuiz(st,l,()=>{if(!state.completedLessons.includes(l.id)){state.completedLessons.push(l.id);save();renderCourses()}});
+ async function lektionSpeichern(){
+  if(state.completedLessons.includes(l.id)||speichertAgent)return;
+  if(agentenKurs){
+   if(!agentGeprueft||!quizFertig())return;
+   speichertAgent=true;const gen=generation;
+   try{
+    const neu=await S.agentAktion(localStorage,agentLock(),"fertig",{id:l.id,epoch:gepruefterEpoch,tag:L?.lerntag?.()??Math.floor(Date.now()/86400000),xp:L&&L.hilfeStufe(l.id)>=3?50:100,gueltig:()=>gen===generation&&agentGeprueft&&!loeschungOffen});
+    agentStandAnwenden(neu);agentSpeicherFehler=false;
+    // XP receipts are persisted atomically with the completion and derived on every render.
+    if(!neu.ersatz)save();else renderDashboard();renderCourses();
+   }catch(e){agentFehler();akNode("p","code-error","Fortschritt nicht gespeichert. Bitte erneut ausführen und prüfen.",checks);auf.sperren(true)}
+   finally{speichertAgent=false}
+  }else{state.completedLessons.push(l.id);save();renderCourses()}
+ }
+ quizFertig=lektionsQuiz(st,l,lektionSpeichern,()=>!agentenKurs||agentGeprueft,!agentenKurs);
  lektionsAbschluss(st,l,w=>{
   const studio=akNode("button","btn primary","Im Code-Studio öffnen ↗",w);studio.type="button";const status=akNode("p","message","",w);
   studio.onclick=async()=>{studio.disabled=true;try{const name=await programmZuStudio("Akademie – "+l.title,sp.datei,d.code);location.href="/studio/index.html?projekt="+encodeURIComponent(name)}catch(e){A.set(status,"Projekt konnte nicht gespeichert werden: "+e.message);studio.disabled=false}}});

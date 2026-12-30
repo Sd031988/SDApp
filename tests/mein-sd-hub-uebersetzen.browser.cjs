@@ -79,6 +79,15 @@ async function zuSeite(page,name){for(let i=0;i<40;i++){if(await page.evaluate(n
   assert.match(await p3.locator("#akUeHinweis").textContent(),/Edge|Chrome/);
   assert.equal(await p3.locator(".code-step p").first().getAttribute("data-ak-ue"),null);
   await ctx3.close();
+  // Rendered English controls, not just entries in the dictionary.
+  const agentCtx=await browser.newContext({locale:"en",viewport:{width:390,height:844}});
+  await agentCtx.addInitScript(ohneKI);await agentCtx.addInitScript(()=>localStorage.setItem("sdSprache","en"));
+  const ap=await agentCtx.newPage();await ap.goto(base+"/mein-sd-hub/#kurs=ki-agenten",{waitUntil:"load"});
+  const mini=ap.locator('a[href="./agenten-labor/mini-agent.py"]'),guide=ap.locator('a[href="./agenten-labor/README.md"]');
+  await mini.waitFor();await guide.waitFor();
+  assert.equal(await mini.textContent(),"Download mini-agent (.py)");
+  assert.equal(await guide.textContent(),"Local model guide ↗");
+  await agentCtx.close();
   console.log("Akademie-Übersetzung: OK");
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

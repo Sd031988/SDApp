@@ -24,11 +24,14 @@ async function raumZu(page){if(await page.evaluate(()=>document.body.classList.c
   assert.equal(await page.locator("#courses button.course").count(),0,"Eingang ohne Kursliste");
   assert.equal(await page.locator("#akUni").isVisible(),false,"Eingang ohne Uni-Liste");
   await page.locator('[data-ak-ziel="agenten"]').click();
-  assert.equal(await page.locator("#akEinstiegKurs").innerText(),"KI-Agenten selbst bauen");
+  assert.equal(await page.locator("#akEinstiegKurs").innerText(),"Python für Einsteiger");
+  assert.deepEqual(await page.locator("#akEinstiegPfad li").allInnerTexts(),["Python für Einsteiger","Python Aufbau","KI-Agenten selbst bauen","KI mit Python"]);
   await page.locator("#akEinstiegStart").click();
+  await page.locator("#courseHeading",{hasText:"Python für Einsteiger"}).waitFor();
+  await page.goto(base+"/mein-sd-hub/#kurs=ki-agenten",{waitUntil:"load"});
   await page.locator("#courseHeading",{hasText:"KI-Agenten selbst bauen"}).waitFor();
   assert.equal(await page.locator('a[download="mini-agent.py"]').getAttribute("href"),"./agenten-labor/mini-agent.py");
-  await raumZu(page);
+  await page.goto(base+"/mein-sd-hub/?review=1#akademie",{waitUntil:"load"});
   await page.locator('[data-ak-ziel="programmieren"]').click();
 
   // Profi-Katalog: Kennzahlen, Suche, Universitätskurse mit Kostenhinweis
@@ -134,10 +137,168 @@ async function raumZu(page){if(await page.evaluate(()=>document.body.classList.c
    await page.locator(".ak-step-nav .ak-weiter:not([disabled])").click();
    await quizLoesen(page,"ki-agenten",0);await zuSeite(page,"Das merkst du dir");
    await page.locator(".ak-xp").waitFor();
+   // Vorher abgeschlossene Lektion: neue Bearbeitung verlangt erneut einen Test.
+   await page.locator('.ak-step-balken button[data-ak-title="Jetzt selbst schreiben"]').click();
+   await page.locator(".ak-seite:not([hidden]) textarea.code-textarea").fill('print(12)');
+   assert.equal(await page.locator(".ak-step-nav .ak-weiter").isDisabled(),true);
+   await page.locator(".ak-seite:not([hidden]) textarea.code-textarea").fill(answer);
+   await page.locator(".ak-seite:not([hidden]) button",{hasText:"Ausführen"}).click();
+   await page.locator(".ak-seite:not([hidden]) button",{hasText:"Ausführen"}).waitFor();
+   await page.waitForFunction(()=>/SD-AGENT-TESTS: OK/.test(document.querySelector(".ak-seite:not([hidden]) .prog-ausgabe")?.textContent||""),null,{timeout:180000});
+   await page.locator(".ak-seite:not([hidden]) .code-pruefen").click();
+   await page.locator(".ak-step-nav .ak-weiter:not([disabled])").click();
+   await zuSeite(page,"Das merkst du dir");
    await Promise.all([page.waitForURL(/studio\/index\.html\?projekt=/,{timeout:20000}),page.locator(".code-lesson button",{hasText:"Im Code-Studio öffnen"}).click()]);
    const agentProjekt=await page.evaluate(()=>new Promise(r=>{const q=indexedDB.open("sdCodeStudio",1);q.onsuccess=()=>{const g=q.result.transaction("projekte").objectStore("projekte").getAll();g.onsuccess=()=>r(g.result.find(p=>p.name.includes("Was macht einen Agenten aus?")))}}));
    assert.ok(agentProjekt&&agentProjekt.haupt==="main.py");assert.equal(agentProjekt.dateien["main.py"],answer);
   }
+  const offline=await browser.newPage({locale:"de-DE"});
+  await offline.addInitScript(()=>{window.SDPython={starten:async()=>"fallback"}});
+  await offline.goto(base+"/mein-sd-hub/#kurs=ki-agenten",{waitUntil:"load"});
+  await offline.locator(".code-lesson h4",{hasText:"Was macht einen Agenten aus?"}).waitFor();
+  await zuSeite(offline,"Jetzt selbst schreiben");
+  await offline.locator(".ak-seite:not([hidden]) button",{hasText:"Ausführen"}).click();
+  await offline.waitForFunction(()=>/nicht im Browser starten/.test(document.querySelector(".ak-seite:not([hidden]) .prog-ausgabe")?.textContent||""));
+  await offline.locator(".ak-seite:not([hidden]) .code-pruefen").click();
+  await offline.locator("button",{hasText:"Ohne Programmprüfung weiterlernen"}).click();
+  await offline.locator(".ak-step-nav .ak-weiter:not([disabled])").click();
+  await quizLoesen(offline,"ki-agenten",0);await zuSeite(offline,"Das merkst du dir");
+  assert.equal(await offline.locator(".ak-xp").count(),0);
+  assert.ok(!(await offline.evaluate(()=>JSON.parse(localStorage.getItem("sdhub.personal.v1.agenten.v2")||"{\"ids\":[]}"))).ids.includes("agent-1"));
+  await offline.close();
+  const workerFehler=await browser.newPage({locale:"de-DE"});
+  await workerFehler.addInitScript(()=>{window.SDPython={starten:async()=>{throw Error("Worker nicht verfügbar")}}});
+  await workerFehler.goto(base+"/mein-sd-hub/#kurs=ki-agenten",{waitUntil:"load"});await workerFehler.locator(".code-lesson h4").first().waitFor();
+  await zuSeite(workerFehler,"Jetzt selbst schreiben");await workerFehler.locator(".ak-seite:not([hidden]) button",{hasText:"Ausführen"}).click();
+  await workerFehler.waitForFunction(()=>document.querySelector(".ak-seite:not([hidden]) .prog-ausgabe")?.textContent.includes("Worker nicht verfügbar"));
+  await workerFehler.locator(".ak-seite:not([hidden]) .code-pruefen").click();await workerFehler.locator("button",{hasText:"Ohne Programmprüfung weiterlernen"}).click();
+  await workerFehler.locator(".ak-step-nav .ak-weiter:not([disabled])").click();await quizLoesen(workerFehler,"ki-agenten",0);await zuSeite(workerFehler,"Das merkst du dir");
+  assert.equal(await workerFehler.locator(".ak-xp").count(),0);
+  assert.ok(!(await workerFehler.evaluate(()=>SDAgentSpeicher.agentLesenState(localStorage))).completedLessons.includes("agent-1"));
+  await workerFehler.close();
+  // Zwei Lektionen teilen sich einen Python-Worker. Ein zweiter Start wartet auf den ersten.
+  const concurrent=await browser.newPage({locale:"de-DE"});
+  await concurrent.addInitScript(()=>{
+   window.testRuns=[];
+   window.SDPython={starten:()=>new Promise(resolve=>{
+    window.testRuns.push(text=>{window.ausgabe("✅ Ausgeführt\n\n"+text+"\nSD-AGENT-TESTS: OK");resolve("ok")});
+   })};
+  });
+  await concurrent.goto(base+"/mein-sd-hub/#kurs=ki-agenten",{waitUntil:"load"});
+  await concurrent.locator(".code-lesson h4",{hasText:"Was macht einen Agenten aus?"}).waitFor();
+  await zuSeite(concurrent,"Jetzt selbst schreiben");
+  await concurrent.locator(".ak-seite:not([hidden]) button",{hasText:"Ausführen"}).click();
+  await concurrent.waitForFunction(()=>window.testRuns.length===1);
+  await concurrent.locator("#lessonList button").nth(1).click();
+  await zuSeite(concurrent,"Jetzt selbst schreiben");
+  await concurrent.locator(".ak-seite:not([hidden]) button",{hasText:"Ausführen"}).click();
+  assert.equal(await concurrent.evaluate(()=>window.testRuns.length),1);
+  await concurrent.evaluate(()=>window.testRuns[0]("12"));
+  await concurrent.waitForFunction(()=>window.testRuns.length===2);
+  await concurrent.evaluate(()=>window.testRuns[1]("7"));
+  await concurrent.waitForFunction(()=>document.querySelector(".ak-seite:not([hidden]) .prog-ausgabe")?.textContent.includes("\n7\n"));
+  assert.ok(!(await concurrent.locator(".ak-seite:not([hidden]) .prog-ausgabe").textContent()).includes("\n12\n"));
+  await concurrent.close();
+  // Real browser tabs: legacy completion, stale overwrite, explicit clearing.
+  const share=await browser.newContext({locale:"de-DE"});
+  await share.addInitScript(()=>Object.defineProperty(navigator,"locks",{value:undefined}));
+  const aktuell=await share.newPage(),alt=await share.newPage();
+  await aktuell.goto(base+"/mein-sd-hub/#akademie",{waitUntil:"load"});
+  await aktuell.locator('#akBereiche [data-wert="Python & KI"]').click();
+  await alt.goto(base+"/mein-sd-hub/agenten-pruefung.js",{waitUntil:"load"});
+  await alt.evaluate(()=>localStorage.setItem("sdhub.personal.v1",JSON.stringify({completedLessons:["agent-1"]})));
+  await aktuell.waitForFunction(()=>document.querySelector('[data-kurs="ki-agenten"] .progress-label')?.textContent.includes("1 / 8"));
+  const watchLegacy=()=>aktuell.evaluate(()=>{window.legacySync=false;const f=e=>{if(e.detail.key==="sdhub.personal.v1"){window.legacySync=true;window.removeEventListener("sdhub:storage-synced",f)}};window.addEventListener("sdhub:storage-synced",f)});
+  await watchLegacy();
+  await alt.evaluate(()=>localStorage.setItem("sdhub.personal.v1",JSON.stringify({completedLessons:[]})));
+  await aktuell.waitForFunction(()=>window.legacySync);
+  await aktuell.waitForFunction(()=>JSON.parse(localStorage.getItem("sdhub.personal.v1.agenten.v2")||"{}").ids?.includes("agent-1"));
+  // Legacy-mode progress would be reset by a misclassified sessionStorage event.
+  await aktuell.evaluate(()=>window.dispatchEvent(new StorageEvent("storage",{key:null,storageArea:sessionStorage})));
+  const afterSession=await aktuell.evaluate(()=>SDAgentSpeicher.agentSicherung(localStorage,SDAgentSpeicher.agentKoordination(indexedDB)));
+  assert.ok(afterSession.completedLessons.includes("agent-1"));
+  await alt.evaluate(()=>localStorage.clear());
+  await aktuell.waitForFunction(()=>document.querySelector('[data-kurs="ki-agenten"] .progress-label')?.textContent.includes("0 / 8"));
+  await aktuell.reload();await aktuell.locator('#akBereiche [data-wert="Python & KI"]').click();
+  assert.match(await aktuell.locator('[data-kurs="ki-agenten"] .progress-label').innerText(),/0 \/ 8/);
+  // Competing writes use the real production IndexedDB mutex in two tabs.
+  await alt.goto(base+"/mein-sd-hub/#akademie",{waitUntil:"load"});
+  const epoch=await aktuell.evaluate(()=>SDAgentSpeicher.agentSnapshot(localStorage).epoch);
+  await Promise.all([[aktuell,"agent-2"],[alt,"agent-3"]].map(([tab,id])=>tab.evaluate(({id,epoch})=>SDAgentSpeicher.agentAktion(localStorage,SDAgentSpeicher.agentKoordination(indexedDB),"fertig",{id,epoch,tag:20000,xp:100}),{id,epoch})));
+  assert.deepEqual(await aktuell.evaluate(()=>SDAgentSpeicher.agentSnapshot(localStorage).ids),["agent-2","agent-3"]);
+  // Make key removal observable even if full browser clear removed v1 earlier.
+  await watchLegacy();await alt.evaluate(()=>localStorage.setItem("sdhub.personal.v1",JSON.stringify({completedLessons:[]})));
+  await aktuell.waitForFunction(()=>window.legacySync);
+  await watchLegacy();await alt.evaluate(()=>localStorage.removeItem("sdhub.personal.v1"));
+  await aktuell.waitForFunction(()=>window.legacySync);
+  assert.deepEqual(await aktuell.evaluate(()=>SDAgentSpeicher.agentSnapshot(localStorage).ids),["agent-2","agent-3"]);
+  // A queued clear event must not overwrite an import committed in the meantime.
+  await alt.evaluate(()=>SDAgentSpeicher.agentAktion(localStorage,SDAgentSpeicher.agentKoordination(indexedDB),"ersetzen",{state:{nickname:"Import",completedLessons:["agent-4"]}}));
+  await aktuell.evaluate(()=>window.dispatchEvent(new StorageEvent("storage",{key:null,storageArea:localStorage})));
+  await aktuell.waitForFunction(()=>document.querySelector("#greeting")?.textContent.includes("Import"));
+  assert.deepEqual(await aktuell.evaluate(()=>SDAgentSpeicher.agentSnapshot(localStorage).ids),["agent-4"]);
+  // A sessionStorage clear is not a request to delete persistent progress.
+  await aktuell.evaluate(()=>window.dispatchEvent(new StorageEvent("storage",{key:null,storageArea:sessionStorage})));
+  assert.deepEqual(await aktuell.evaluate(()=>SDAgentSpeicher.agentSnapshot(localStorage).ids),["agent-4"]);
+  await aktuell.locator('[data-tab="uebersicht"]').click();
+  await aktuell.evaluate(()=>{window.realSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==="sdhub.personal.v1.agenten.v2")throw Error("Quota");return window.realSet.call(this,k,v)}});
+  await aktuell.locator("#nickname").fill("Nicht verloren");
+  await aktuell.waitForFunction(()=>document.querySelector("#storageStatus")?.textContent.includes("nicht sicher gespeichert"));
+  assert.match(await aktuell.locator("#greeting").innerText(),/Nicht verloren/);
+  await aktuell.evaluate(()=>{Storage.prototype.setItem=window.realSet});
+  // A later unrelated action retries the failed nickname edit as well.
+  await aktuell.locator('[data-tab="wegweiser"]').click();
+  await aktuell.locator("#wayResults .star").first().click();
+  await aktuell.waitForFunction(()=>SDAgentSpeicher.agentLesenState(localStorage).nickname==="Nicht verloren");
+  assert.ok(await aktuell.evaluate(()=>SDAgentSpeicher.agentLesenState(localStorage).favorites.length>0));
+  // Two changes are queued synchronously: second one must undo first after it commits.
+  await aktuell.locator('[data-tab="uebersicht"]').click();
+  await aktuell.evaluate(()=>{
+   const real=SDAgentSpeicher.agentAktion;window.doneSaves=0;
+   SDAgentSpeicher.agentAktion=async(...args)=>{const res=await real(...args);if(args[2]==="speichern")window.doneSaves++;return res};
+   const input=document.querySelector("#nickname");
+   for(const name of ["Zwischenwert","Nicht verloren"]){input.value=name;input.dispatchEvent(new Event("input",{bubbles:true}))}
+  });
+  await aktuell.waitForFunction(()=>window.doneSaves===2);
+  assert.equal(await aktuell.evaluate(()=>SDAgentSpeicher.agentLesenState(localStorage).nickname),"Nicht verloren");
+  await share.close();
+  // Clearing in-memory progress must still work when a storage write fails.
+  const failClear=await browser.newPage({locale:"de-DE"});
+  await failClear.addInitScript(()=>localStorage.setItem("sdhub.personal.v1",JSON.stringify({version:1,completedLessons:["g-1"],nickname:"Test"})));
+  await failClear.goto(base+"/mein-sd-hub/",{waitUntil:"load"});
+  await failClear.locator('[data-tab="uebersicht"]').click();
+  await failClear.waitForFunction(()=>document.querySelector("#statLessons")?.textContent==="1");
+  await failClear.evaluate(()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==="sdhub.personal.v1.agenten.v2")throw Error("Quota");return set.call(this,k,v)}});
+  failClear.once("dialog",d=>d.accept());await failClear.locator("#clearState").click();
+  await failClear.waitForFunction(()=>document.querySelector("#storageStatus")?.textContent.includes("konnte nicht vollständig"));
+  assert.equal(await failClear.locator("#statLessons").innerText(),"0");
+  assert.equal(await failClear.evaluate(()=>JSON.parse(localStorage.getItem("sdhub.personal.v1")).completedLessons[0]),"g-1");
+  await failClear.close();
+  // Corrupt authoritative data must not erase the existing repetition cards.
+  const corrupt=await browser.newPage({locale:"de-DE"});
+  await corrupt.addInitScript(()=>{
+   localStorage.setItem("sdhub.personal.v1.agenten.v2","defekt");
+   const learning={v:1,k:{"agent-1:0":{k:"ki-agenten",b:1,d:20000}},p:{},l:{"agent-1":{h:0,g:1}},t:{},z:null,epoch:""};
+   window.oldLearning=JSON.stringify(learning);localStorage.setItem("sdhub.akademie.lernen.v1",window.oldLearning);
+  });
+  await corrupt.goto(base+"/mein-sd-hub/#akademie",{waitUntil:"load"});
+  await corrupt.waitForFunction(()=>document.querySelector("#akLernplatz")?.textContent.includes("vorübergehend nicht verfügbar"));
+  assert.equal(await corrupt.evaluate(()=>localStorage.getItem("sdhub.akademie.lernen.v1")),await corrupt.evaluate(()=>window.oldLearning));
+  await corrupt.close();
+  // The new script can be missing on an older offline cached page.
+  const fehlend=await browser.newPage({locale:"de-DE"});
+  await fehlend.route("**/agenten-pruefung.js*",route=>route.abort());
+  await fehlend.goto(base+"/mein-sd-hub/#kurs=ki-agenten",{waitUntil:"load"});
+  await fehlend.locator(".code-lesson h4",{hasText:"Was macht einen Agenten aus?"}).waitFor();
+  await zuSeite(fehlend,"Jetzt selbst schreiben");
+  await fehlend.locator(".ak-seite:not([hidden]) .code-pruefen").click();
+  await fehlend.locator("button",{hasText:"Ohne Programmprüfung weiterlernen"}).click();
+  assert.equal(await fehlend.locator(".ak-step-nav .ak-weiter").isDisabled(),false);
+  await fehlend.locator(".ak-step-nav .ak-weiter:not([disabled])").click();
+  await quizLoesen(fehlend,"ki-agenten",0);await zuSeite(fehlend,"Das merkst du dir");
+  assert.equal(await fehlend.locator(".ak-xp").count(),0);
+  assert.ok(!(await fehlend.evaluate(()=>SDAgentSpeicher.agentLesenState(localStorage))).completedLessons.includes("agent-1"));
+  await fehlend.close();
   assert.deepEqual(errors.filter(e=>!/ResizeObserver/.test(e)),[]);
   console.log("Akademie Programmieren: OK"+(process.env.SD_OFFLINE?" (ohne echten Python-Lauf)":""));
  }finally{await browser.close();server.close()}

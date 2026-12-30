@@ -111,10 +111,19 @@ assert.equal(await page.locator("#statLessons").innerText(),"1");
 assert.equal(await page.locator("#statSteps").innerText(),"1");
 page.once("dialog",dialog=>dialog.accept());
 await page.locator("#clearState").click();
+await page.waitForFunction(()=>document.querySelector("#storageStatus")?.textContent.includes("wurden gelöscht"));
 assert.equal(await page.locator("#statLessons").innerText(),"0");
 await page.reload();
 assert.equal(await page.locator("#statFavs").innerText(),"0");
 assert.equal(await page.locator("#statLessons").innerText(),"0");
+const linkTest=await browser.newPage({locale:"de-DE"});
+await linkTest.goto(base+"/mein-sd-hub/#wegweiser",{waitUntil:"load"});
+await linkTest.locator('[data-tab="wegweiser"]').click();
+const tracked=linkTest.locator('#wayResults a[data-track="deutsch"]').first();
+await tracked.waitFor();
+await Promise.all([linkTest.waitForURL(/\/deutsch\//),tracked.click()]);
+assert.ok(await linkTest.evaluate(()=>JSON.parse(localStorage.getItem("sdhub.personal.v1")).recent.includes("deutsch")));
+await linkTest.close();
 const home=await ctx.newPage();await home.goto(base+"/",{waitUntil:"load"});assert.equal(await home.locator("#bento").count(),1);assert.equal(await home.locator("#mein-sd-hub").count(),1);await home.close();
 const mobile=await browser.newPage({locale:"de-DE",reducedMotion:"reduce",viewport:{width:390,height:844},isMobile:true,hasTouch:true});
 await mobile.goto(base+"/mein-sd-hub/",{waitUntil:"load"});
@@ -244,7 +253,12 @@ for(const width of [320,390,1300]){
   assert.equal(await c1.locator(".ak-lesson-quiz .answers button").count(),3);
   await c1.locator(".ak-lesson-quiz .answers button").nth(correctIndex).click();
   await c1.locator(".ak-lesson-quiz button.btn").click();
+  if(questionIndex<2){
+   const backup=await c1.evaluate(()=>SDAgentSpeicher.agentSicherung(localStorage,SDAgentSpeicher.agentKoordination(indexedDB)));
+   assert.ok(!backup.completedLessons.includes("d-1"),"Kein Abschluss vor der dritten Antwort");
+  }
  }
+ await c1.waitForFunction(()=>Array.from({length:localStorage.length},(_,i)=>localStorage.getItem(localStorage.key(i))).some(raw=>{try{return JSON.parse(raw).completedLessons?.includes("d-1")}catch{return false}}));
  assert.equal(await c1.evaluate(()=>Array.from({length:localStorage.length},(_,i)=>localStorage.getItem(localStorage.key(i))).some(raw=>{try{return JSON.parse(raw).completedLessons?.includes("d-1")}catch{return false}})),true,"C1 speichert den Abschluss erst nach allen drei richtigen Antworten");
  for(let i=0;i<8;i++){
   await c1.locator(".lesson-btn").nth(i).click();
