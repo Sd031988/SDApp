@@ -432,6 +432,8 @@ test("D3: vollständiger B1-Kurs, stabile IDs und auswertbare Übungen",()=>{
   }
  }
  assert.match(load("sw.js"),/kurse\/deutsch-b1\.js/);
+ assert.match(load("sw.js"),/agenten-pruefung\.js/);
+ assert.match(load("sw.js"),/kurse\/ki-agenten\.js/);
  assert.match(js,/b1-pruefung\.html/);
 });
 
@@ -551,17 +553,30 @@ print("OK")
  assert.equal(r.status,0,r.error?.message||r.stderr);assert.match(r.stdout,/OK/);
 });
 
-test("Agenten-Review: getrennte Fortschrittsdaten überleben alte Tabs sowie Import und Löschung",()=>{
+test("Agenten-Review: atomarer Fortschritt, alte Tabs, konkurrierende IDs, Import und Löschung",async()=>{
  const m=new Map(),storage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
- assert.deepEqual(data.agentAbgleichen(storage,["g-1","agent-1"]),["g-1","agent-1"]);
- data.agentFertig(storage,"agent-2"); data.agentFertig(storage,"agent-3");
- // Alter Tab kennt weder die neuen IDs noch den separaten Speicher.
+ let queue=Promise.resolve();const locks={request:(_,fn)=>{const job=queue.then(fn);queue=job.catch(()=>{});return job}};
+ storage.setItem(data.storageKey,JSON.stringify({completedLessons:["g-1","agent-1"]}));
+ const initial=await data.agentAktion(storage,locks);assert.deepEqual(initial.ids,["agent-1"]);
+ await Promise.all(["agent-2","agent-3"].map(id=>data.agentAktion(storage,locks,"fertig",{id,epoch:initial.epoch})));
+ storage.setItem(data.storageKey,JSON.stringify({completedLessons:["g-1","agent-4"]}));
+ assert.deepEqual((await data.agentAktion(storage,locks)).ids,["agent-1","agent-2","agent-3","agent-4"]);
  storage.setItem(data.storageKey,JSON.stringify({completedLessons:["g-1"]}));
- assert.deepEqual(data.agentAbgleichen(storage,["g-1"]),["g-1","agent-1","agent-2","agent-3"]);
- data.agentErsetzen(storage,["agent-8"]);
- assert.deepEqual(data.agentAbgleichen(storage,["agent-1"]),["agent-8"]);
- data.agentErsetzen(storage,[]);
- assert.deepEqual(data.agentAbgleichen(storage,["agent-8"]),[]);
+ assert.deepEqual(data.agentAktuell(storage).ids,["agent-1","agent-2","agent-3","agent-4"]);
+ const imported=await data.agentAktion(storage,locks,"ersetzen",{ids:["agent-8"]});
+ assert.deepEqual(imported.ids,["agent-8"]);
+ await assert.rejects(data.agentAktion(storage,locks,"fertig",{id:"agent-1",epoch:initial.epoch}));
+ const reset=await data.agentAktion(storage,locks,"ersetzen",{ids:[]});
+ assert.deepEqual((await data.agentAktion(storage,locks,"lesen",{legacy:["agent-8","agent-1"]})).ids,[]);
+ assert.deepEqual((await data.agentAktion(storage,locks,"fertig",{id:"agent-2",epoch:reset.epoch})).ids,["agent-2"]);
+ const vorher=storage.getItem(data.agentKey),kaputt={...storage,setItem(){throw Error("Quota")}};
+ await assert.rejects(data.agentAktion(kaputt,locks,"ersetzen",{ids:["agent-8"]}),/Quota/);
+ await assert.rejects(data.agentAktion(kaputt,locks,"fertig",{id:"agent-3",epoch:reset.epoch}),/Quota/);
+ assert.equal(storage.getItem(data.agentKey),vorher);
+ m.clear();
+ // Nach vollständigem Browser-Clear wird kein alter Arbeitsspeicher migriert.
+ assert.deepEqual((await data.agentAktion(storage,locks,"ersetzen",{ids:[]})).ids,[]);
+ assert.deepEqual((await data.agentAktion(storage,locks,"lesen",{legacy:["agent-2"]})).ids,[]);
 });
 test("Agenten-Review: alle Musterlösungen bestehen Varianten, Kommentare und feste Ausgabe genügen nicht",()=>{
  const {spawnSync}=require("node:child_process");

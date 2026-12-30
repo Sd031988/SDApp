@@ -111,6 +111,7 @@ assert.equal(await page.locator("#statLessons").innerText(),"1");
 assert.equal(await page.locator("#statSteps").innerText(),"1");
 page.once("dialog",dialog=>dialog.accept());
 await page.locator("#clearState").click();
+await page.waitForFunction(()=>document.querySelector("#statLessons")?.textContent==="0");
 assert.equal(await page.locator("#statLessons").innerText(),"0");
 await page.reload();
 assert.equal(await page.locator("#statFavs").innerText(),"0");

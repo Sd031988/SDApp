@@ -1,5 +1,5 @@
 /* Mein SD Hub – on-device dashboard, tasks, lessons, projects and speech. */
-(function(){
+(async function(){
 "use strict";
 const D=window.SDPersonalData;
 /* Text mit `Code` sicher als Textknoten und <code> einsetzen (kein innerHTML). */
@@ -19,19 +19,43 @@ const REC=window.SpeechRecognition||window.webkitSpeechRecognition;
 let recognizer=null,storageWorks=true;
 let appFilter="Alle",appSearch="";
 function readState(){try{const value=localStorage.getItem(D.storageKey);return value?D.sanitizeState(JSON.parse(value)):D.initial()}catch(e){storageWorks=false;return D.initial()}}
-let state=readState();
-try{state.completedLessons=D.agentAbgleichen(localStorage,state.completedLessons)}catch(e){storageWorks=false}
-window.addEventListener("storage",e=>{
- if(e.key===null){
-  // Ein bewusst gelöschter Browserspeicher darf nicht aus einem offenen Tab wiederhergestellt werden.
-  state=D.initial();renderDashboard();return;
+let state=readState(),agentStand=null,agentSpeicherFehler=false;
+const agentLock=()=>navigator.locks;
+function agentStandAnwenden(neu){
+ const anders=state.completedLessons.join("|")!==D.agentAnwenden(state.completedLessons,neu).join("|");
+ const ersetzt=agentStand&&agentStand.epoch!==neu.epoch;
+ agentStand=neu;state.completedLessons=D.agentAnwenden(state.completedLessons,neu);
+ return anders||ersetzt;
+}
+function agentFehler(){
+ agentSpeicherFehler=true;storageWorks=false;
+ flash("Agenten-Fortschritt konnte nicht sicher gespeichert werden. Bitte erneut versuchen oder Browser-Tabs aktualisieren.");
+}
+try{agentStandAnwenden(await D.agentAktion(localStorage,agentLock()))}catch(e){agentFehler()}
+window.addEventListener("storage",async e=>{
+ if(e.key===null||e.key===D.storageKey&&e.newValue===null){
+  state=D.initial();agentStand=null;
+  try{agentStandAnwenden(await D.agentAktion(localStorage,agentLock(),"ersetzen",{ids:[]}));}catch(err){agentFehler()}
+  refreshAgentFortschritt(true);return;
  }
- if(e.key?.startsWith(D.agentKey)){
-  try{state.completedLessons=D.agentAbgleichen(localStorage,state.completedLessons);renderDashboard()}catch(err){storageWorks=false}
+ if(e.key===D.agentKey||e.key===D.storageKey){
+  try{
+   const neu=await D.agentAktion(localStorage,agentLock(),"lesen",{legacy:e.key===D.storageKey?D.agentAusLegacy(e.newValue):[]});
+   const ersetzt=agentStand?.epoch!==neu.epoch;if(agentStandAnwenden(neu))refreshAgentFortschritt(ersetzt);
+  }catch(err){agentFehler()}
  }
 });
 function flash(message){$("storageStatus").textContent=message}
-function save(){state.updatedAt=new Date().toISOString();try{state.completedLessons=D.agentAbgleichen(localStorage,state.completedLessons);localStorage.setItem(D.storageKey,JSON.stringify(state));storageWorks=true}catch(e){storageWorks=false;flash("Speichern ist in diesem Browser nicht möglich. Fortschritt ist nur bis zum Schließen dieser Seite verfügbar.")}renderDashboard()}
+function save(){
+ state.updatedAt=new Date().toISOString();
+ try{
+  // Merge the current legacy value rather than the stale tab's copy.
+  if(agentStand)agentStandAnwenden(D.agentAktuell(localStorage));
+  localStorage.setItem(D.storageKey,JSON.stringify(state));
+  storageWorks=!agentSpeicherFehler;
+ }catch(e){storageWorks=false;flash("Speichern ist in diesem Browser nicht möglich. Fortschritt ist nur bis zum Schließen dieser Seite verfügbar.")}
+ renderDashboard();return storageWorks;
+}
 function track(id){if(!findItem(id))return;state.recent=[id,...state.recent.filter(x=>x!==id)].slice(0,8);save()}
 function toggleFavorite(id){if(!findItem(id))return;state.favorites=state.favorites.includes(id)?state.favorites.filter(x=>x!==id):[id,...state.favorites];save();renderWayResults()}
 function itemLink(it, label, cls){const a=mk("a",cls||"",label||it.title+" ↗");a.href=it.href;a.dataset.track=it.id;return a}
@@ -108,9 +132,24 @@ $("exportState").addEventListener("click",()=>downloadText("mein-sd-hub-sicherun
 $("importState").addEventListener("click",()=>$("importFile").click());
 $("importFile").addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];e.target.value="";if(!file)return;
 if(file.size>256000){flash("Diese Datei ist zu groß. Bitte wähle eine gültige SD-Hub-Sicherung.");return}
-try{const raw=JSON.parse(await file.text());if(raw===null||typeof raw!=="object"||Array.isArray(raw)||raw.version!==1)throw Error("invalid");if(!confirm("Die gespeicherten Fortschritte und Favoriten auf diesem Gerät durch die Sicherung ersetzen?"))return;state=D.sanitizeState(raw);D.agentErsetzen(localStorage,state.completedLessons);save();renderCourses();renderPaths();renderWayResults();flash("Die Sicherung wurde importiert.")}catch(err){flash("Die Datei ist keine gültige SD-Hub-Sicherung.")}});
-$("clearState").addEventListener("click",()=>{if(!confirm("Wirklich alle persönlichen Fortschritte und Favoriten dieses SD-Hub-Bereichs auf diesem Gerät löschen?"))return;state={...D.initial(),favorites:[]};try{D.agentErsetzen(localStorage,[]);localStorage.removeItem(D.storageKey)}catch(e){}renderDashboard();renderCourses();renderPaths();renderWayResults();flash("Die lokalen SD-Hub-Daten wurden gelöscht.")});
-if(!storageWorks)flash("Private Browser-Einstellungen können die lokale Speicherung verhindern.");
+let raw;try{raw=JSON.parse(await file.text());if(raw===null||typeof raw!=="object"||Array.isArray(raw)||raw.version!==1)throw Error("invalid")}catch(err){flash("Die Datei ist keine gültige SD-Hub-Sicherung.");return}
+if(!confirm("Die gespeicherten Fortschritte und Favoriten auf diesem Gerät durch die Sicherung ersetzen?"))return;
+const neu=D.sanitizeState(raw);
+try{
+ const snapshot=await D.agentAktion(localStorage,agentLock(),"ersetzen",{ids:neu.completedLessons});
+ state=neu;agentStandAnwenden(snapshot);agentSpeicherFehler=false;
+ const ok=save();refreshAgentFortschritt(true);renderPaths();renderWayResults();if(ok)flash("Die Sicherung wurde importiert.");
+}catch(err){agentFehler()}});
+$("clearState").addEventListener("click",async()=>{
+ if(!confirm("Wirklich alle persönlichen Fortschritte und Favoriten dieses SD-Hub-Bereichs auf diesem Gerät löschen?"))return;
+ try{
+  const snapshot=await D.agentAktion(localStorage,agentLock(),"ersetzen",{ids:[]});
+  state=D.initial();agentStandAnwenden(snapshot);agentSpeicherFehler=false;
+  // Write an empty v1 snapshot so other updated tabs distinguish this explicit reset from legacy deletion.
+  const ok=save();refreshAgentFortschritt(true);renderPaths();renderWayResults();if(ok)flash("Die lokalen SD-Hub-Daten wurden gelöscht.");
+ }catch(e){agentFehler()}
+});
+if(!storageWorks&&!agentSpeicherFehler)flash("Private Browser-Einstellungen können die lokale Speicherung verhindern.");
 function downloadText(filename,text,type){const blob=new Blob([text],{type:type||"text/html;charset=utf-8"}),url=URL.createObjectURL(blob),a=mk("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 // Wayfinder: deterministic, private, no network requests.
 let activeGoal="lernen",wayItems=[];
@@ -187,11 +226,11 @@ const EINSTIEG_TEXTE={
  uk:{overline:"Знайдіть свій старт",title:"З чого ви хочете почати?",intro:"Оберіть мету — і ми запропонуємо відповідний перший курс.",hint:"Вибір можна змінити будь-коли",group:"Оберіть навчальну мету",recommend:"Рекомендований початок",path:"Можливий шлях навчання",start:"Почати цей курс",germanStart:"Відкрити вивчення німецької",hours:"годин",minutes:"хвилин",lessons:"уроків",goals:["Вивчати програмування","Покращити німецьку","Комп’ютер та інтернет","Робота і професія"],reasons:{programmieren:"Вдалий початок, якщо ви ще не програмували.",deutsch:"Розділ німецької веде від абетки до B1 та охоплює повсякденне життя, роботу й підготовку до іспиту.",computer:"Почніть з основ і крок за кроком розвивайте впевненість.",arbeit:"Спершу зміцніть рівень німецької B1, а потім вивчайте мову робочих зустрічей, електронних листів і процесів."}},
  ti:{overline:"ናይ መጀመርታ ነጥብኻ ርኸብ",title:"ካበይ ክትጅምር ትደሊ?",intro:"ሓደ ዕላማ ምረጽ፤ ንመጀመርታ ዝምችእ ኮርስ ክንምክረልካ ኢና።",hint:"ምርጫኻ ኣብ ዝኾነ ግዜ ክትቅይር ትኽእል",group:"ዕላማ ትምህርቲ ምረጽ",recommend:"ንመጀመርታ ዝምከር",path:"ዝከኣል መንገዲ ትምህርቲ",start:"ነዚ ኮርስ ጀምር",germanStart:"ትምህርቲ ጀርመን ክፈት",hours:"ሰዓታት",minutes:"ደቓይቕ",lessons:"ትምህርትታት",goals:["ፕሮግራሚንግ ተማሃር","ጀርመንኛ ኣመሓይሽ","ኮምፒዩተርን ኢንተርነትን","ስራሕን ሞያን"],reasons:{programmieren:"ቅድሚ ሕጂ ፕሮግራሚንግ እንተዘይገይርካ፡ ጽቡቕ መጀመርታ እዩ።",deutsch:"እቲ ናይ ጀርመንኛ ክፍሊ ካብ ፊደላት ክሳብ B1 ይሽፍን፤ ናይ መዓልታዊ ህይወት፣ ስራሕን ፈተናን ልምምድ የጠቓልል።",computer:"ብመሰረታት ጀምር እሞ ብደረጃ እምነትካ ኣዕብዮ።",arbeit:"ቅድም ጽኑዕ መሰረት ጀርመንኛ B1 ኣጥርዮ፣ ድሕሪኡ ናይ ኣኼባታት፣ ኢመይላትን ስራሕን ቋንቋ ተማሃር።"}}
 };
-const EINSTIEG_PFADE={agenten:["python-start","ki-agenten","python-aufbau","ki-python"],programmieren:["code","webdesign","javascript"],computer:["digital","internet-email","sicher-im-netz"],arbeit:["deutsch-b1","deutsch-beruf"]};
+const EINSTIEG_PFADE={agenten:["python-start","python-aufbau","ki-agenten","ki-python"],programmieren:["code","webdesign","javascript"],computer:["digital","internet-email","sicher-im-netz"],arbeit:["deutsch-b1","deutsch-beruf"]};
 function einstiegPfad(ziel){
  const pfad=EINSTIEG_PFADE[ziel]||EINSTIEG_PFADE.programmieren;
  if(ziel!=="agenten")return pfad;
- return D.academyLessonIds["python-start"].every(id=>state.completedLessons.includes(id))?pfad.slice(1):pfad;
+ const offen=pfad.filter(kurs=>!D.academyLessonIds[kurs].every(id=>state.completedLessons.includes(id)));return offen.length?offen:pfad.slice(-1);
 }
 function renderAkEinstieg(){
  const box=$("akEinstieg");if(!box)return;
@@ -207,7 +246,7 @@ function renderAkEinstieg(){
  const summary=course?A.t(course.summary):A.t(deutschItem?.description||"Vom Alphabet bis B1 lernen.");
  $("akEinstiegKurs").textContent=name;
  $("akEinstiegKurz").textContent=summary;
- $("akEinstiegGrund").textContent=ziel==="agenten"?A.t("Du kennst die Python-Grundlagen? Dann starte hier. Sonst beginne mit Python für Einsteiger in der Fakultät Python & KI."):t.reasons[ziel]||t.reasons.programmieren;
+ $("akEinstiegGrund").textContent=ziel==="agenten"?A.t("Beginne mit Python für Einsteiger und Python Aufbau. Wenn du beides bereits beherrschst, kannst du den Agentenkurs direkt in der Fakultät Python & KI öffnen."):t.reasons[ziel]||t.reasons.programmieren;
  const meta=$("akEinstiegMeta");meta.replaceChildren();
  const badges=deutsch?["A1–B1","Alltag & Beruf"]:[A.t(course.stufe),String(ids.length)+" "+t.lessons,(course.dauer>=60?Math.round(course.dauer/30)/2+" "+t.hours:course.dauer+" "+t.minutes)];
  badges.forEach(value=>akNode("span","",value,meta));
@@ -382,6 +421,26 @@ function deutschWeg(entries){
   const vs=w.videos();if(vs.length&&window.SDKursVideos){const d=node("details","ak-weg-videos",undefined,k);akNode("summary","",A.t("Videos ({n})").replace("{n}",vs.length),d);
    d.addEventListener("toggle",()=>{if(d.open&&!d.dataset.fertig){d.dataset.fertig="1";vs.forEach(v=>window.SDKursVideos.karte(d,v,x=>A.t(x)))}})}
  });
+}
+function refreshAgentFortschritt(ersetzt=false){
+ renderDashboard();renderAkEinstieg();renderAkStats();renderLernplatz();
+ if(ersetzt){for(const id of D.academyLessonIds["ki-agenten"])lektionsStand.delete(id);renderCourses();return}
+ if(!kursOffen){renderCourses();return}
+ const card=document.querySelector('[data-kurs="ki-agenten"]');
+ const ids=D.academyLessonIds["ki-agenten"],anzahl=ids.filter(id=>state.completedLessons.includes(id)).length;
+ if(card){
+  const ring=card.querySelector(".ak-ring");if(ring)ring.replaceWith(fortschrittsRing(anzahl/ids.length));
+  const label=card.querySelector(".progress-label");if(label)A.set(label,anzahl+" / "+ids.length+" Lektionen");
+  const cta=card.querySelector(".ak-cta");if(cta)A.set(cta,anzahl===ids.length?"✓ Abgeschlossen – wiederholen":anzahl?"Weiterlernen →":"Kurs starten →");
+ }
+ if(courseId==="ki-agenten"){
+  $("lessonList").querySelectorAll(".lesson-btn").forEach((btn,i)=>{
+   const tag=btn.lastElementChild,id=ids[i],st=stufenText(id);
+   if(tag&&id){tag.className=st?"done-tag ak-stufe-"+(L?L.stufe(id,true):1):"panel-sub";A.set(tag,st||"Öffnen ↗")}
+  });
+  const final=$("lessonDetail").querySelector(".ak-course-final");
+  if(final){final.remove();const course=findCourse(courseId);if(course?.lessons)renderCourseFinal(course)}
+ }
 }
 function renderCourses(){
  renderAkStats();renderAkToolbar();renderUniKatalog();renderLernplatz();
@@ -691,14 +750,14 @@ function lektionsFehler(st,l){
  const ul=node("ul","ak-fehler-liste",undefined,w);
  l.fehler.forEach(f=>{const li=akNode("li","",undefined,ul);akNode("b","",f.titel+": ",li);mitCode(li,f.text)});
 }
-function lektionsQuiz(st,l,beiFertig,gewertet=()=>true){
+function lektionsQuiz(st,l,beiFertig,gewertet=()=>true,automatischeWiederholung=true){
  const s=st.seite("Wissen prüfen","Beantworte alle Fragen richtig, dann geht es weiter."),w=s.el;
  akNode("h5","","Wissen prüfen",w);let richtig=0;
  l.quiz.forEach((q,qi)=>{const box=akNode("section","code-quiz",undefined,w);akNode("h5","",(qi+1)+". "+q.frage,box);const answers=akNode("div","answers",undefined,box),fb=akNode("p","feedback",undefined,box);fb.hidden=true;
   q.antworten.forEach((a,i)=>{const b=akNode("button","",a,answers);b.type="button";b.onclick=()=>{if(box.dataset.done)return;
    if(i!==q.richtig){fb.hidden=false;fb.className="feedback error";A.set(fb,"Noch nicht richtig. "+(q.begruendungen?.[i]||"Lies die Erklärung oben noch einmal."));b.classList.add("falsch");return}
    box.dataset.done="1";[...answers.children].forEach(x=>x.disabled=true);b.classList.add("correct");fb.hidden=false;fb.className="feedback";A.set(fb,"✓ Richtig. "+q.erklaerung);richtig++;
-   if(richtig===l.quiz.length){s.freigeben();if(gewertet()){try{if(L)L.geschafft(courseId,l)}catch(e){}beiFertig()}}}})});
+   if(richtig===l.quiz.length){s.freigeben();if(gewertet()){try{if(L&&automatischeWiederholung)L.geschafft(courseId,l)}catch(e){}beiFertig()}}}})});
  return ()=>richtig===l.quiz.length;
 }
 function lektionsAbschluss(st,l,extra){
@@ -843,12 +902,12 @@ function renderProgrammLektion(l){
  if(l.sprache==="python"&&/input\(/.test(l.start+(l.aufgabe.loesung||""))){akNode("label","","Eingaben für das Programm (eine pro Zeile)",rechts);const eingabe=akNode("textarea","code-textarea",undefined,rechts);eingabe.style.minHeight="60px";eingabe.value=d.eingabe;eingabe.oninput=()=>{d.eingabe=eingabe.value}}
  const leiste=akNode("div","code-tabs",undefined,rechts),out=akNode("pre","code-example prog-ausgabe",undefined,rechts);out.hidden=true;out.setAttribute("aria-live","polite");
  let letzteAusgabe=null,letzterCode=null,nichtVerfuegbar=false,agentGeprueft=false,generation=0,quizFertig=()=>false;
- const agentenKurs=courseId==="ki-agenten";
- const entwerteAgentenLauf=()=>{if(agentenKurs){generation++;agentGeprueft=false;nichtVerfuegbar=false;letzteAusgabe=null;letzterCode=null;auf.sperren(true)}};
+ const agentenKurs=courseId==="ki-agenten";let gepruefterEpoch=null,speichertAgent=false;
+ const entwerteAgentenLauf=()=>{if(agentenKurs){generation++;agentGeprueft=false;gepruefterEpoch=null;nichtVerfuegbar=false;letzteAusgabe=null;letzterCode=null;auf.sperren(true)}};
  if(agentenKurs){ta.addEventListener("input",entwerteAgentenLauf);ta.addEventListener("keydown",e=>{if(e.key==="Tab"&&!e.shiftKey)entwerteAgentenLauf()})}
  if(l.sprache==="python"){const run=akNode("button","btn primary small","▶ Ausführen",leiste);run.type="button";
   run.onclick=async()=>{run.disabled=true;entwerteAgentenLauf();const code=d.code,gen=generation;letzteAusgabe=null;letzterCode=null;
-   try{const source=agentenKurs?window.SDAgentPruefung.programm(l.id,code):code;const result=await pythonLauf(source,d.eingabe,out);
+   try{if(agentenKurs&&!window.SDAgentPruefung){nichtVerfuegbar=true;letzterCode=code;out.hidden=false;out.textContent=A.t("Python lässt sich gerade nicht im Browser starten (z. B. offline). Öffne die Lektion im Code-Studio.");return}const source=agentenKurs?window.SDAgentPruefung.programm(l.id,code):code;const result=await pythonLauf(source,d.eingabe,out);
     if(gen===generation&&code===d.code){letzteAusgabe=result.ausgabe;nichtVerfuegbar=result.nichtVerfuegbar;letzterCode=code}
    }catch(e){out.textContent=e.message}finally{run.disabled=false}}}
  const pruef=akNode("button","btn outline small code-pruefen","Prüfen",leiste);pruef.type="button";
@@ -857,11 +916,11 @@ function renderProgrammLektion(l){
  hilfeLeiter(links,l,()=>{const m=l.aufgabe.muster.find(m=>{try{return !new RegExp(m.regex,m.flags||"").test(d.code)}catch(e){return true}});return m?m.beschreibung:""},hint,loes);
  pruef.onclick=()=>{checks.replaceChildren();
   if(agentenKurs){
-   const ok=letzterCode===d.code&&window.SDAgentPruefung.bestanden(letzteAusgabe);
-   if(ok){agentGeprueft=true;st.geprueft();akNode("p","code-ok","✓ Alle Verhaltensprüfungen bestanden. Weiter geht es mit dem Quiz.",checks);auf.freigeben();if(quizFertig()&&!state.completedLessons.includes(l.id)){try{if(L)L.geschafft("ki-agenten",l)}catch(e){}lektionSpeichern()}return}
-   if(nichtVerfuegbar&&letzterCode===d.code){
+   const ok=letzterCode===d.code&&Boolean(window.SDAgentPruefung?.bestanden(letzteAusgabe));
+   if(ok){agentGeprueft=true;gepruefterEpoch=agentStand?.epoch;st.geprueft();akNode("p","code-ok","✓ Alle Verhaltensprüfungen bestanden. Weiter geht es mit dem Quiz.",checks);auf.freigeben();if(quizFertig()&&!state.completedLessons.includes(l.id))lektionSpeichern();return}
+   if(!window.SDAgentPruefung||(nichtVerfuegbar&&letzterCode===d.code)){
     akNode("p","hint","Python ist gerade nicht verfügbar. Du kannst weiterlesen und das Quiz üben; die Lektion zählt erst nach einem erfolgreichen Programmtest als abgeschlossen.",checks);
-    const weiter=akNode("button","btn outline small","Ohne Programmprüfung weiterlernen",checks);weiter.type="button";weiter.onclick=()=>{if(nichtVerfuegbar&&letzterCode===d.code){agentGeprueft=false;auf.freigeben()}};
+    const weiter=akNode("button","btn outline small","Ohne Programmprüfung weiterlernen",checks);weiter.type="button";weiter.onclick=()=>{if(!window.SDAgentPruefung||(nichtVerfuegbar&&letzterCode===d.code)){agentGeprueft=false;auf.freigeben()}};
    }else akNode("p","code-error","✗ Führe deinen aktuellen Code aus und bestehe alle Testfälle. Die Ausgabe zeigt, welche Probe noch fehlt.",checks);
    fehlversuche++;hint.hidden=false;loes.hidden=fehlversuche<2;return;
   }
@@ -874,11 +933,21 @@ function renderProgrammLektion(l){
   const alle=erg.every(Boolean);if(!alle)fehlversuche++;hint.hidden=fehlversuche<1;loes.hidden=fehlversuche<2;
   if(alle){akNode("p","code-ok","Sehr gut! Weiter geht es mit dem Quiz.",checks);auf.freigeben()}};
  loes.onclick=()=>{d.code=l.aufgabe.loesung;ta.value=d.code;entwerteAgentenLauf();checks.replaceChildren()};
- function lektionSpeichern(){if(!state.completedLessons.includes(l.id)){
-  if(agentenKurs){try{D.agentFertig(localStorage,l.id)}catch(e){storageWorks=false}}
-  state.completedLessons.push(l.id);save();renderCourses()
- }}
- quizFertig=lektionsQuiz(st,l,lektionSpeichern,()=>!agentenKurs||agentGeprueft);
+ async function lektionSpeichern(){
+  if(state.completedLessons.includes(l.id)||speichertAgent)return;
+  if(agentenKurs){
+   if(!agentGeprueft||!quizFertig())return;
+   speichertAgent=true;const gen=generation;
+   try{
+    const neu=await D.agentAktion(localStorage,agentLock(),"fertig",{id:l.id,epoch:gepruefterEpoch,gueltig:()=>gen===generation&&agentGeprueft});
+    agentStandAnwenden(neu);agentSpeicherFehler=false;
+    try{if(L)L.geschafft("ki-agenten",l)}catch(e){}
+    save();renderCourses();
+   }catch(e){agentFehler();akNode("p","code-error","Fortschritt nicht gespeichert. Bitte erneut ausführen und prüfen.",checks);auf.sperren(true)}
+   finally{speichertAgent=false}
+  }else{state.completedLessons.push(l.id);save();renderCourses()}
+ }
+ quizFertig=lektionsQuiz(st,l,lektionSpeichern,()=>!agentenKurs||agentGeprueft,!agentenKurs);
  lektionsAbschluss(st,l,w=>{
   const studio=akNode("button","btn primary","Im Code-Studio öffnen ↗",w);studio.type="button";const status=akNode("p","message","",w);
   studio.onclick=async()=>{studio.disabled=true;try{const name=await programmZuStudio("Akademie – "+l.title,sp.datei,d.code);location.href="/studio/index.html?projekt="+encodeURIComponent(name)}catch(e){A.set(status,"Projekt konnte nicht gespeichert werden: "+e.message);studio.disabled=false}}});

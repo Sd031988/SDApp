@@ -25,14 +25,13 @@ async function raumZu(page){if(await page.evaluate(()=>document.body.classList.c
   assert.equal(await page.locator("#akUni").isVisible(),false,"Eingang ohne Uni-Liste");
   await page.locator('[data-ak-ziel="agenten"]').click();
   assert.equal(await page.locator("#akEinstiegKurs").innerText(),"Python für Einsteiger");
-  assert.deepEqual(await page.locator("#akEinstiegPfad li").allInnerTexts(),["Python für Einsteiger","KI-Agenten selbst bauen","Python Aufbau","KI mit Python"]);
+  assert.deepEqual(await page.locator("#akEinstiegPfad li").allInnerTexts(),["Python für Einsteiger","Python Aufbau","KI-Agenten selbst bauen","KI mit Python"]);
   await page.locator("#akEinstiegStart").click();
   await page.locator("#courseHeading",{hasText:"Python für Einsteiger"}).waitFor();
   await page.goto(base+"/mein-sd-hub/#kurs=ki-agenten",{waitUntil:"load"});
   await page.locator("#courseHeading",{hasText:"KI-Agenten selbst bauen"}).waitFor();
   assert.equal(await page.locator('a[download="mini-agent.py"]').getAttribute("href"),"./agenten-labor/mini-agent.py");
-  await raumZu(page);
-  await page.locator("#akFakKopf button",{hasText:"Alle Fakultäten"}).click();
+  await page.goto(base+"/mein-sd-hub/?review=1#akademie",{waitUntil:"load"});
   await page.locator('[data-ak-ziel="programmieren"]').click();
 
   // Profi-Katalog: Kennzahlen, Suche, Universitätskurse mit Kostenhinweis
@@ -165,7 +164,7 @@ async function raumZu(page){if(await page.evaluate(()=>document.body.classList.c
   await offline.locator(".ak-step-nav .ak-weiter:not([disabled])").click();
   await quizLoesen(offline,"ki-agenten",0);await zuSeite(offline,"Das merkst du dir");
   assert.equal(await offline.locator(".ak-xp").count(),0);
-  assert.notEqual(await offline.evaluate(()=>localStorage.getItem("sdhub.personal.v1.agenten.agent-1")),"1");
+  assert.ok(!(await offline.evaluate(()=>JSON.parse(localStorage.getItem("sdhub.personal.v1.agenten.v2")||"{\"ids\":[]}"))).ids.includes("agent-1"));
   await offline.close();
   // Zwei Lektionen teilen sich einen Python-Worker. Ein zweiter Start wartet auf den ersten.
   const concurrent=await browser.newPage({locale:"de-DE"});
@@ -190,6 +189,31 @@ async function raumZu(page){if(await page.evaluate(()=>document.body.classList.c
   await concurrent.waitForFunction(()=>document.querySelector(".ak-seite:not([hidden]) .prog-ausgabe")?.textContent.includes("\n7\n"));
   assert.ok(!(await concurrent.locator(".ak-seite:not([hidden]) .prog-ausgabe").textContent()).includes("\n12\n"));
   await concurrent.close();
+  // Real browser tabs: legacy completion, stale overwrite, explicit clearing.
+  const share=await browser.newContext({locale:"de-DE"});
+  const aktuell=await share.newPage(),alt=await share.newPage();
+  await aktuell.goto(base+"/mein-sd-hub/#akademie",{waitUntil:"load"});
+  await aktuell.locator('#akBereiche [data-wert="Python & KI"]').click();
+  await alt.goto(base+"/mein-sd-hub/agenten-pruefung.js",{waitUntil:"load"});
+  await alt.evaluate(()=>localStorage.setItem("sdhub.personal.v1",JSON.stringify({completedLessons:["agent-1"]})));
+  await aktuell.waitForFunction(()=>document.querySelector('[data-kurs="ki-agenten"] .progress-label')?.textContent.includes("1 / 8"));
+  await alt.evaluate(()=>localStorage.setItem("sdhub.personal.v1",JSON.stringify({completedLessons:[]})));
+  await aktuell.waitForFunction(()=>JSON.parse(localStorage.getItem("sdhub.personal.v1.agenten.v2")||"{}").ids?.includes("agent-1"));
+  await alt.evaluate(()=>localStorage.clear());
+  await aktuell.waitForFunction(()=>document.querySelector('[data-kurs="ki-agenten"] .progress-label')?.textContent.includes("0 / 8"));
+  await aktuell.reload();await aktuell.locator('#akBereiche [data-wert="Python & KI"]').click();
+  assert.match(await aktuell.locator('[data-kurs="ki-agenten"] .progress-label').innerText(),/0 \/ 8/);
+  await share.close();
+  // The new script can be missing on an older offline cached page.
+  const fehlend=await browser.newPage({locale:"de-DE"});
+  await fehlend.route("**/agenten-pruefung.js*",route=>route.abort());
+  await fehlend.goto(base+"/mein-sd-hub/#kurs=ki-agenten",{waitUntil:"load"});
+  await fehlend.locator(".code-lesson h4",{hasText:"Was macht einen Agenten aus?"}).waitFor();
+  await zuSeite(fehlend,"Jetzt selbst schreiben");
+  await fehlend.locator(".ak-seite:not([hidden]) .code-pruefen").click();
+  await fehlend.locator("button",{hasText:"Ohne Programmprüfung weiterlernen"}).click();
+  assert.equal(await fehlend.locator(".ak-step-nav .ak-weiter").isDisabled(),false);
+  await fehlend.close();
   assert.deepEqual(errors.filter(e=>!/ResizeObserver/.test(e)),[]);
   console.log("Akademie Programmieren: OK"+(process.env.SD_OFFLINE?" (ohne echten Python-Lauf)":""));
  }finally{await browser.close();server.close()}
