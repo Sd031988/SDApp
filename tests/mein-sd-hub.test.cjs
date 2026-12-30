@@ -652,3 +652,31 @@ test("Agenten-Review: verspätetes Browser-Clear löscht keinen neueren Import; 
  await speicher.agentReset(storage,locks);assert.deepEqual(speicher.agentLesenState(storage).completedLessons,[]);
  mem.clear();const reset=await speicher.agentAktion(storage,locks,"browser-clear");assert.equal(reset.loeschEpoch,reset.epoch);
 });
+
+test("Agenten-Review: v1-Profiländerungen werden unter gemeinsamem Mutex zusammengeführt",async()=>{
+ const mem=new Map(),storage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
+ let q=Promise.resolve();const locks={request:(_,fn)=>{const job=q.then(fn);q=job.catch(()=>{});return job}};
+ const start=await speicher.agentAktion(storage,locks),vorher=speicher.agentLesenState(storage);
+ await Promise.all([
+  speicher.agentAktion(storage,locks,"speichern",{epoch:start.epoch,vorher,state:{...vorher,nickname:"Neu"}}),
+  speicher.agentAktion(storage,locks,"speichern",{epoch:start.epoch,vorher,state:{...vorher,completedLessons:["g-1"]}})
+ ]);
+ const state=speicher.agentLesenState(storage);assert.equal(state.nickname,"Neu");assert.deepEqual(state.completedLessons,["g-1"]);
+});
+test("Agenten-Review: verspätetes Browser-Clear verwirft neu migrierte alte v1-Daten",async()=>{
+ const mem=new Map(),storage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
+ const locks={request:(_,fn)=>Promise.resolve().then(fn)};
+ await speicher.agentAktion(storage,locks);
+ mem.clear();storage.setItem(data.storageKey,JSON.stringify({completedLessons:["agent-1"],nickname:"Alt"}));
+ const stale=await speicher.agentAktion(storage,locks);assert.deepEqual(stale.ids,["agent-1"]);
+ const clear=await speicher.agentAktion(storage,locks,"browser-clear");assert.deepEqual(clear.ids,[]);assert.equal(speicher.agentLesenState(storage).nickname,"");
+});
+test("Agenten-Review: korrupter autoritativer Snapshot wird nicht durch alte private Daten ersetzt; Import erhält XP-Belege",async()=>{
+ const mem=new Map(),storage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
+ const locks={request:(_,fn)=>Promise.resolve().then(fn)};
+ storage.setItem(data.storageKey,JSON.stringify({completedLessons:["agent-8"],nickname:"Alt"}));
+ storage.setItem(speicher.agentKey,"defekt");assert.throws(()=>speicher.agentLesenState(storage));
+ const restored=await speicher.agentAktion(storage,locks,"ersetzen",{state:{completedLessons:["agent-2"]},belege:{"agent-2":{tag:20000,xp:50},"agent-8":{tag:20000,xp:100}}});
+ assert.deepEqual(restored.belege,{"agent-2":{tag:20000,xp:50}});
+ assert.deepEqual(speicher.agentSnapshot(storage).belege,restored.belege);
+});

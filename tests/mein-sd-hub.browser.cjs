@@ -111,7 +111,7 @@ assert.equal(await page.locator("#statLessons").innerText(),"1");
 assert.equal(await page.locator("#statSteps").innerText(),"1");
 page.once("dialog",dialog=>dialog.accept());
 await page.locator("#clearState").click();
-await page.waitForFunction(()=>document.querySelector("#statLessons")?.textContent==="0");
+await page.waitForFunction(()=>document.querySelector("#storageStatus")?.textContent.includes("wurden gelöscht"));
 assert.equal(await page.locator("#statLessons").innerText(),"0");
 await page.reload();
 assert.equal(await page.locator("#statFavs").innerText(),"0");
@@ -246,6 +246,7 @@ for(const width of [320,390,1300]){
   await c1.locator(".ak-lesson-quiz .answers button").nth(correctIndex).click();
   await c1.locator(".ak-lesson-quiz button.btn").click();
  }
+ await c1.waitForFunction(()=>Array.from({length:localStorage.length},(_,i)=>localStorage.getItem(localStorage.key(i))).some(raw=>{try{return JSON.parse(raw).completedLessons?.includes("d-1")}catch{return false}}));
  assert.equal(await c1.evaluate(()=>Array.from({length:localStorage.length},(_,i)=>localStorage.getItem(localStorage.key(i))).some(raw=>{try{return JSON.parse(raw).completedLessons?.includes("d-1")}catch{return false}})),true,"C1 speichert den Abschluss erst nach allen drei richtigen Antworten");
  for(let i=0;i<8;i++){
   await c1.locator(".lesson-btn").nth(i).click();

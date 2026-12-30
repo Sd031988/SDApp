@@ -26,7 +26,7 @@ function agentStandAnwenden(neu){
  const ersetzt=agentStand&&agentStand.epoch!==neu.epoch;
  const vorher=JSON.stringify(state);
  if(ersetzt)ungespeichert=false;
- if(neu.ersatz&&(ersetzt||speicherOffen===0&&!ungespeichert))state=S.agentLesenState(localStorage);
+ if(ersetzt||speicherOffen===0&&!ungespeichert)state=S.agentLesenState(localStorage);
  agentStand=neu;state.completedLessons=S.agentAnwenden(state.completedLessons,neu);
  if(ersetzt||speicherOffen===0&&!ungespeichert)saveBase=D.sanitizeState(state);
  return vorher!==JSON.stringify(state)||ersetzt;
@@ -38,6 +38,7 @@ function agentFehler(){
 try{agentStandAnwenden(await S.agentAktion(localStorage,agentLock()))}catch(e){agentFehler()}
 window.addEventListener("storage",async e=>{
  if(loeschungOffen||!S)return;
+ try{
  if(e.key===null){
   try{
    const neu=await S.agentAktion(localStorage,agentLock(),"browser-clear");
@@ -49,28 +50,30 @@ window.addEventListener("storage",async e=>{
  if(e.key===S.agentKey||e.key===D.storageKey){
   try{
    const neu=await S.agentAktion(localStorage,agentLock(),"lesen",{legacy:e.key===D.storageKey?S.agentAusLegacy(e.newValue):[]});
-   const ersetzt=agentStand?.epoch!==neu.epoch;if(agentStandAnwenden(neu))refreshAgentFortschritt(ersetzt);
+   const ersetzt=agentStand?.epoch!==neu.epoch;if(agentStandAnwenden(neu)){refreshAgentFortschritt(ersetzt);renderPaths();renderWayResults()}
   }catch(err){agentFehler()}
  }
+ }finally{window.dispatchEvent(new CustomEvent("sdhub:storage-synced",{detail:{key:e.key}}))}
 });
 function flash(message){$("storageStatus").textContent=message}
 function save(){
  state.updatedAt=new Date().toISOString();
  try{
-  if(loeschungOffen||!agentStand&&localStorage.getItem(D.storageKey+".agenten.v2"))throw Error("Lernstand nicht verfügbar");
+  if(loeschungOffen||!agentStand&&(S||localStorage.getItem(D.storageKey+".agenten.v2")))throw Error("Lernstand nicht verfügbar");
   if(agentStand){
    const snapshot=S.agentAktuell(localStorage);
    if(snapshot.epoch!==agentStand.epoch){
     state=S.agentLesenState(localStorage);agentStandAnwenden(snapshot);
     flash("Ein anderer Tab hat den Lernstand zurückgesetzt oder importiert. Bitte wiederhole deine Änderung.");renderDashboard();return false;
    }
-   if(snapshot.ersatz){
+   {
     const danach=D.sanitizeState(state),epoch=snapshot.epoch,nr=++speicherNr;
     ungespeichert=true;speicherOffen++;
     speicherKette=speicherKette.catch(()=>{}).then(async()=>{
      try{
       const neu=await S.agentAktion(localStorage,agentLock(),"speichern",{epoch,vorher:saveBase,state:danach});
-      saveBase=danach;agentStand=neu;agentSpeicherFehler=false;storageWorks=true;
+      saveBase=danach;agentStand=neu;const warFehler=agentSpeicherFehler;agentSpeicherFehler=false;storageWorks=true;
+      if(warFehler&&nr===speicherNr)flash("Die Änderungen wurden gespeichert.");
       if(nr===speicherNr)ungespeichert=false;
      }catch(e){agentFehler()}
      finally{
@@ -82,7 +85,6 @@ function save(){
     });
     renderDashboard();return true;
    }
-   agentStandAnwenden(snapshot);
   }
   localStorage.setItem(D.storageKey,JSON.stringify(state));saveBase=D.sanitizeState(state);
   storageWorks=!agentSpeicherFehler;
@@ -161,7 +163,7 @@ else recent.forEach(it=>$("recentList").append(simpleLink(it)));
 renderApps();
 }
 $("nickname").addEventListener("input",e=>{state.nickname=e.target.value.slice(0,40).replace(/[<>]/g,"");save()});
-$("exportState").addEventListener("click",()=>downloadText("mein-sd-hub-sicherung.json",JSON.stringify({...state,version:1},null,2),"application/json;charset=utf-8"));
+$("exportState").addEventListener("click",()=>downloadText("mein-sd-hub-sicherung.json",JSON.stringify({...state,version:1,agentenBelege:agentStand?.belege||{}},null,2),"application/json;charset=utf-8"));
 $("importState").addEventListener("click",()=>$("importFile").click());
 $("importFile").addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];e.target.value="";if(!file)return;
 if(file.size>256000){flash("Diese Datei ist zu groß. Bitte wähle eine gültige SD-Hub-Sicherung.");return}
@@ -169,7 +171,7 @@ let raw;try{raw=JSON.parse(await file.text());if(raw===null||typeof raw!=="objec
 if(!confirm("Die gespeicherten Fortschritte und Favoriten auf diesem Gerät durch die Sicherung ersetzen?"))return;
 const neu=D.sanitizeState(raw);
 try{
- await speicherKette;const snapshot=await S.agentAktion(localStorage,agentLock(),"ersetzen",{state:neu});
+ await speicherKette;const snapshot=await S.agentAktion(localStorage,agentLock(),"ersetzen",{state:neu,belege:raw.agentenBelege});
  // The entire replacement was committed in one snapshot. The old v1 value is not authoritative.
  state=neu;ungespeichert=false;agentStand=snapshot;agentStandAnwenden(snapshot);agentSpeicherFehler=false;loeschungOffen=false;
  refreshAgentFortschritt(true);renderPaths();renderWayResults();flash("Die Sicherung wurde importiert.");

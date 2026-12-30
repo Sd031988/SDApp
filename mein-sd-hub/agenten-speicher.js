@@ -9,12 +9,15 @@ const storageKey=D.storageKey,agentKey=storageKey+".agenten.v2",agentIds=D.acade
 const sanitizeState=D.sanitizeState;
 function uniqueAllowed(v,valid,max){return Array.isArray(v)?Array.from(new Set(v.filter(x=>typeof x==="string"&&valid.includes(x)))).slice(0,max):[]}
 function agentAusLegacy(raw){if(!raw)return [];try{return sanitizeState(JSON.parse(raw)).completedLessons.filter(id=>agentIds.includes(id))}catch(e){return []}}
+function validBelege(ids,raw){
+ const result={};for(const id of ids){const b=raw?.[id];if(b&&Number.isInteger(b.tag)&&b.tag>=0&&b.tag<=1000000&&[50,100].includes(b.xp))result[id]={tag:b.tag,xp:b.xp}}
+ return result;
+}
 function agentSnapshot(storage){
- const raw=storage.getItem(agentKey);if(!raw)return null;
+ const raw=storage.getItem(agentKey);if(raw===null)return null;
  const v=JSON.parse(raw);
  if(!v||typeof v.epoch!=="string"||!Array.isArray(v.ids)||!Array.isArray(v.blockiert))throw Error("Ungültiger Agenten-Fortschritt");
- const ids=uniqueAllowed(v.ids,agentIds,agentIds.length),belege={};
- for(const id of ids){const b=v.belege?.[id];if(b&&Number.isInteger(b.tag)&&b.tag>=0&&b.tag<=1000000&&[50,100].includes(b.xp))belege[id]={tag:b.tag,xp:b.xp}}
+ const ids=uniqueAllowed(v.ids,agentIds,agentIds.length),belege=validBelege(ids,v.belege);
  return {epoch:v.epoch,ids,blockiert:uniqueAllowed(v.blockiert,agentIds,agentIds.length),belege,ersatz:v.ersatz?sanitizeState(v.ersatz):null,loeschEpoch:typeof v.loeschEpoch==="string"?v.loeschEpoch:""};
 }
 function agentAnwenden(stand,aufnahme){return [...stand.filter(id=>!agentIds.includes(id)),...aufnahme.ids]}
@@ -25,7 +28,7 @@ function agentLegacy(storage,snapshot){
  return sanitizeState(v);
 }
 function agentLesenState(storage){
- let snapshot;try{snapshot=agentSnapshot(storage)}catch(e){return agentLegacy(storage,null)}
+ const snapshot=agentSnapshot(storage);
  const state=agentLegacy(storage,snapshot);
  if(snapshot)state.completedLessons=agentAnwenden(state.completedLessons,snapshot);
  return state;
@@ -51,16 +54,17 @@ async function agentAktion(storage,locks,aktion="lesen",options={}){
  if(!locks||typeof locks.request!=="function")throw Error("Tabübergreifendes Speichern nicht verfügbar");
  return locks.request(agentKey,()=>{
   let neu;
-  if(aktion==="browser-clear"&&storage.getItem(agentKey)!==null){
-   // A delayed storage event must never overwrite a newer committed import.
-   return agentAktuell(storage);
+  if(aktion==="browser-clear"){
+   // Preserve only an explicit newer import/reset, never a v1-derived migration.
+   let vorhandenerStand;try{vorhandenerStand=agentSnapshot(storage)}catch(e){}
+   if(vorhandenerStand?.ersatz)return agentAktuell(storage);
   }
   if(aktion==="ersetzen"||aktion==="browser-clear"){
    // Explicit reset/import must also recover from a corrupted prior snapshot.
    const ersatz=sanitizeState(aktion==="browser-clear"?D.initial():options.state||{completedLessons:options.ids});
    const ids=ersatz.completedLessons.filter(id=>agentIds.includes(id));
    const epoch=String(Date.now())+"-"+Math.random();let loeschEpoch="";try{loeschEpoch=agentSnapshot(storage)?.loeschEpoch||""}catch(e){}
-   neu={epoch,ids,blockiert:agentIds.filter(id=>!ids.includes(id)),belege:{},ersatz,loeschEpoch:options.reset||aktion==="browser-clear"?epoch:loeschEpoch};
+   neu={epoch,ids,blockiert:agentIds.filter(id=>!ids.includes(id)),belege:validBelege(ids,options.belege),ersatz,loeschEpoch:options.reset||aktion==="browser-clear"?epoch:loeschEpoch};
   }else{
    const alte=agentSnapshot(storage),aktuell=agentAktuell(storage);
    neu={...aktuell,epoch:aktuell.epoch||String(Date.now())+"-"+Math.random()};
@@ -71,8 +75,15 @@ async function agentAktion(storage,locks,aktion="lesen",options={}){
     }
     neu.ids=agentIds.filter(id=>neu.ids.includes(id)||id===options.id);
    }else if(aktion==="speichern"){
-    if(!alte?.ersatz||options.epoch!==alte.epoch)throw Error("Lernstand wurde ersetzt");
-    neu.ersatz=zustandAenderungen(neu.ersatz,options.vorher,options.state);
+    if(!alte||options.epoch!==alte.epoch)throw Error("Lernstand wurde ersetzt");
+    const merged=zustandAenderungen(agentLegacy(storage,alte),options.vorher,options.state);
+    if(alte.ersatz)neu.ersatz=merged;
+    else{
+     // During legacy coexistence the profile remains v1. Merge field deltas,
+     // not a stale full profile, under the same mutex. Only one write here.
+     merged.completedLessons=agentAnwenden(merged.completedLessons,neu);
+     storage.setItem(storageKey,JSON.stringify(merged));return neu;
+    }
    }else if(aktion==="lesen"){
     if(!neu.ersatz)neu.ids=agentIds.filter(id=>neu.ids.includes(id)||((options.legacy||[]).includes(id)&&!neu.blockiert.includes(id)));
    }else throw Error("Unbekannte Aktion");
