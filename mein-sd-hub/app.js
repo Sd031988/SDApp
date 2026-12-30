@@ -37,7 +37,7 @@ function agentFehler(){
 }
 try{agentStandAnwenden(await S.agentAktion(localStorage,agentLock()))}catch(e){agentFehler()}
 window.addEventListener("storage",async e=>{
- if(loeschungOffen||!S)return;
+ if(loeschungOffen||!S||e.storageArea!==localStorage)return;
  try{
  if(e.key===null){
   try{
@@ -92,7 +92,7 @@ function save(){
  }catch(e){storageWorks=false;flash("Speichern ist in diesem Browser nicht möglich. Fortschritt ist nur bis zum Schließen dieser Seite verfügbar.")}
  renderDashboard();return storageWorks;
 }
-function track(id){if(!findItem(id))return;state.recent=[id,...state.recent.filter(x=>x!==id)].slice(0,8);save()}
+function track(id){if(!findItem(id))return Promise.resolve();state.recent=[id,...state.recent.filter(x=>x!==id)].slice(0,8);save();return speicherKette}
 function toggleFavorite(id){if(!findItem(id))return;state.favorites=state.favorites.includes(id)?state.favorites.filter(x=>x!==id):[id,...state.favorites];save();renderWayResults()}
 function itemLink(it, label, cls){const a=mk("a",cls||"",label||it.title+" ↗");a.href=it.href;a.dataset.track=it.id;return a}
 function setTab(id,scroll){if(!["uebersicht","wegweiser","akademie","leben","projekte","sprache"].includes(id))id="uebersicht";try{if(id!=="akademie"&&kursOffen){kursOffen=false;$("akademie").classList.remove("kurs-offen");document.body.classList.remove("ak-raum")}}catch(e){}
@@ -114,7 +114,16 @@ mobileMenu?.querySelectorAll("[data-mobile-tab]").forEach(b=>b.addEventListener(
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mobileMenu&&!mobileMenu.hidden){mobileMenu.hidden=true;mobileMore.setAttribute("aria-expanded","false");mobileMore.focus()}});
 document.addEventListener("click",e=>{if(mobileMenu&&!mobileMenu.hidden&&!e.target.closest(".tabs-shell")){mobileMenu.hidden=true;mobileMore.setAttribute("aria-expanded","false")}});
 document.querySelectorAll("[data-tablink]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();setTab(a.dataset.tablink,true)}));
-document.addEventListener("click",e=>{const b=e.target.closest("[data-goto]");if(b)setTab(b.dataset.goto,true);const a=e.target.closest("a[data-track]");if(a)track(a.dataset.track)});
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-goto]");if(b)setTab(b.dataset.goto,true);
+ const a=e.target.closest("a[data-track]");if(!a)return;
+ // Keep modified clicks, downloads and new tabs native; only same-tab links unload this page.
+ const gleichesFenster=!a.target||a.target==="_self";
+ if(!e.defaultPrevented&&gleichesFenster&&!a.hasAttribute("download")&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
+  e.preventDefault();const href=a.href;
+  try{await Promise.race([track(a.dataset.track),new Promise(resolve=>setTimeout(resolve,2000))])}finally{location.href=href}
+ }else track(a.dataset.track);
+});
 window.addEventListener("hashchange",()=>{if(!kursAusHash())setTab(location.hash.slice(1),false)});
 function clearChildren(id){$(id).replaceChildren()}
 function simpleLink(item){const a=itemLink(item,null,"simple-link");a.replaceChildren();node("span","",item.icon+"  "+item.title,a);node("span","","↗",a);return a}
@@ -966,7 +975,7 @@ function renderProgrammLektion(l){
   run.onclick=async()=>{run.disabled=true;entwerteAgentenLauf();const code=d.code,gen=generation;letzteAusgabe=null;letzterCode=null;
    try{if(agentenKurs&&!window.SDAgentPruefung){nichtVerfuegbar=true;letzterCode=code;out.hidden=false;out.textContent=A.t("Python lässt sich gerade nicht im Browser starten (z. B. offline). Öffne die Lektion im Code-Studio.");return}const source=agentenKurs?window.SDAgentPruefung.programm(l.id,code):code;const result=await pythonLauf(source,d.eingabe,out);
     if(gen===generation&&code===d.code){letzteAusgabe=result.ausgabe;nichtVerfuegbar=result.nichtVerfuegbar;letzterCode=code}
-   }catch(e){out.textContent=e.message}finally{run.disabled=false}}}
+   }catch(e){out.hidden=false;out.textContent=e.message;if(agentenKurs&&gen===generation&&code===d.code){nichtVerfuegbar=true;letzterCode=code;letzteAusgabe=null}}finally{run.disabled=false}}}
  const pruef=akNode("button","btn outline small code-pruefen","Prüfen",leiste);pruef.type="button";
  const checks=akNode("div","code-checks",undefined,links),hint=akNode("p","hint","Tipp: "+l.aufgabe.tipp,links);hint.hidden=true;
  const loes=akNode("button","btn outline small","Lösung zeigen",links);loes.type="button";loes.hidden=true;let fehlversuche=0;

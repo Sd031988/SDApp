@@ -166,6 +166,16 @@ async function raumZu(page){if(await page.evaluate(()=>document.body.classList.c
   assert.equal(await offline.locator(".ak-xp").count(),0);
   assert.ok(!(await offline.evaluate(()=>JSON.parse(localStorage.getItem("sdhub.personal.v1.agenten.v2")||"{\"ids\":[]}"))).ids.includes("agent-1"));
   await offline.close();
+  const workerFehler=await browser.newPage({locale:"de-DE"});
+  await workerFehler.addInitScript(()=>{window.SDPython={starten:async()=>{throw Error("Worker nicht verfügbar")}}});
+  await workerFehler.goto(base+"/mein-sd-hub/#kurs=ki-agenten",{waitUntil:"load"});await workerFehler.locator(".code-lesson h4").first().waitFor();
+  await zuSeite(workerFehler,"Jetzt selbst schreiben");await workerFehler.locator(".ak-seite:not([hidden]) button",{hasText:"Ausführen"}).click();
+  await workerFehler.waitForFunction(()=>document.querySelector(".ak-seite:not([hidden]) .prog-ausgabe")?.textContent.includes("Worker nicht verfügbar"));
+  await workerFehler.locator(".ak-seite:not([hidden]) .code-pruefen").click();await workerFehler.locator("button",{hasText:"Ohne Programmprüfung weiterlernen"}).click();
+  await workerFehler.locator(".ak-step-nav .ak-weiter:not([disabled])").click();await quizLoesen(workerFehler,"ki-agenten",0);await zuSeite(workerFehler,"Das merkst du dir");
+  assert.equal(await workerFehler.locator(".ak-xp").count(),0);
+  assert.ok(!(await workerFehler.evaluate(()=>SDAgentSpeicher.agentLesenState(localStorage))).completedLessons.includes("agent-1"));
+  await workerFehler.close();
   // Zwei Lektionen teilen sich einen Python-Worker. Ein zweiter Start wartet auf den ersten.
   const concurrent=await browser.newPage({locale:"de-DE"});
   await concurrent.addInitScript(()=>{
@@ -203,6 +213,10 @@ async function raumZu(page){if(await page.evaluate(()=>document.body.classList.c
   await alt.evaluate(()=>localStorage.setItem("sdhub.personal.v1",JSON.stringify({completedLessons:[]})));
   await aktuell.waitForFunction(()=>window.legacySync);
   await aktuell.waitForFunction(()=>JSON.parse(localStorage.getItem("sdhub.personal.v1.agenten.v2")||"{}").ids?.includes("agent-1"));
+  // Legacy-mode progress would be reset by a misclassified sessionStorage event.
+  await aktuell.evaluate(()=>window.dispatchEvent(new StorageEvent("storage",{key:null,storageArea:sessionStorage})));
+  const afterSession=await aktuell.evaluate(()=>SDAgentSpeicher.agentSicherung(localStorage,SDAgentSpeicher.agentKoordination(indexedDB)));
+  assert.ok(afterSession.completedLessons.includes("agent-1"));
   await alt.evaluate(()=>localStorage.clear());
   await aktuell.waitForFunction(()=>document.querySelector('[data-kurs="ki-agenten"] .progress-label')?.textContent.includes("0 / 8"));
   await aktuell.reload();await aktuell.locator('#akBereiche [data-wert="Python & KI"]').click();
@@ -220,8 +234,11 @@ async function raumZu(page){if(await page.evaluate(()=>document.body.classList.c
   assert.deepEqual(await aktuell.evaluate(()=>SDAgentSpeicher.agentSnapshot(localStorage).ids),["agent-2","agent-3"]);
   // A queued clear event must not overwrite an import committed in the meantime.
   await alt.evaluate(()=>SDAgentSpeicher.agentAktion(localStorage,SDAgentSpeicher.agentKoordination(indexedDB),"ersetzen",{state:{nickname:"Import",completedLessons:["agent-4"]}}));
-  await aktuell.evaluate(()=>window.dispatchEvent(new StorageEvent("storage",{key:null})));
+  await aktuell.evaluate(()=>window.dispatchEvent(new StorageEvent("storage",{key:null,storageArea:localStorage})));
   await aktuell.waitForFunction(()=>document.querySelector("#greeting")?.textContent.includes("Import"));
+  assert.deepEqual(await aktuell.evaluate(()=>SDAgentSpeicher.agentSnapshot(localStorage).ids),["agent-4"]);
+  // A sessionStorage clear is not a request to delete persistent progress.
+  await aktuell.evaluate(()=>window.dispatchEvent(new StorageEvent("storage",{key:null,storageArea:sessionStorage})));
   assert.deepEqual(await aktuell.evaluate(()=>SDAgentSpeicher.agentSnapshot(localStorage).ids),["agent-4"]);
   await aktuell.locator('[data-tab="uebersicht"]').click();
   await aktuell.evaluate(()=>{window.realSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==="sdhub.personal.v1.agenten.v2")throw Error("Quota");return window.realSet.call(this,k,v)}});
