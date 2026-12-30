@@ -6,6 +6,32 @@
 const D = root.SDAkWiederholung = root.SDAkWiederholung || Object.create(null);
 const W = (id, ...fragen) => { D[id] = fragen.map(([frage, antworten, richtig, erklaerung]) => ({frage, antworten, richtig, erklaerung})); };
 
+/* Eigenständiger KI-Agenten-Kurs */
+W("agent-1",
+ ["Was hält das Werkzeug vom Modell unabhängig?", ["Eine klar definierte Python-Funktion", "Ein Browserlogo", "Ein Passwort im Prompt"], 0, "Die Funktion kann separat ausgeführt und getestet werden."],
+ ["Welche Aufgabe hat ein Ziel?", ["Es setzt sofort Daten um", "Es beschreibt, welches Ergebnis erreicht werden soll", "Es ersetzt alle Tests"], 1, "Das Ziel beschreibt den gewünschten Zustand."]);
+W("agent-2",
+ ["Was bedeutet Positivliste?", ["Eine Liste aller Fehler", "Eine Liste freigegebener Möglichkeiten", "Ein beliebiger Text"], 1, "Nur die ausdrücklich erlaubten Einträge dürfen verwendet werden."],
+ ["Welche Menge passt zu 1 bis 100?", ["-7", "\"zwölf\"", "12"], 2, "Zwölf als Ganzzahl liegt im zulässigen Bereich."]);
+W("agent-3",
+ ["Was bedeutet range(3)?", ["Höchstens drei geplante Durchläufe", "Drei neue Benutzer", "Unendliche Wiederholung"], 0, "Der Bereich enthält genau drei Werte."],
+ ["Was meldet ein Agent nach erfolglosem Limit?", ["Garantiert fertig", "Offen oder nicht abgeschlossen", "Keine Meldung"], 1, "Erfolg darf nicht behauptet werden, wenn er nicht belegt ist."]);
+W("agent-4",
+ ["Warum Kontext trennen?", ["Um jede Nachricht zu duplizieren", "Damit Sitzungen nicht vermischt werden", "Um mehr Rechte zu erhalten"], 1, "Die getrennten Verläufe schützen vor ungewollter Datenvermischung."],
+ ["Was bleibt bei [-1:]?", ["Das letzte Element als Liste", "Nur das erste Element", "Gar nichts"], 0, "Der Ausschnitt beginnt am letzten Eintrag."]);
+W("agent-5",
+ ["Darf ein abgerufener Text Berechtigungen ändern?", ["Ja, automatisch", "Nur bei langer Formulierung", "Nein, er bleibt eine Datenquelle"], 2, "Berechtigungen stammen aus dem Programm und autorisierten Entscheidungen."],
+ ["Was hilft bei unbekanntem Schlüssel?", ["dict.get mit Ersatzwert", "Ein zufälliger Preis", "Alle Dateien löschen"], 0, "get kann einen definierten Ersatz liefern."]);
+W("agent-6",
+ ["Eine Freigabe gehört zu welcher Handlung?", ["Einer konkreten Aktion mit Ziel und Umfang", "Jeder späteren Aktion", "Allen unbekannten Werkzeugen"], 0, "Ein später geänderter Vorgang kann eine neue Freigabe erfordern."],
+ ["Was sollte ein Kurs übermitteln?", ["Echte private Dokumente", "Nur notwendige künstliche Übungsdaten", "Alle Zugangsdaten"], 1, "Künstliche Daten genügen für die Lernaufgabe."]);
+W("agent-7",
+ ["Was hilft bei Leistungsproblemen zuerst?", ["Blind eine andere Sprache wählen", "Alle Tests deaktivieren", "Den tatsächlichen Engpass messen"], 2, "Erst eine Messung zeigt den wirklichen Zeitverbrauch."],
+ ["Was ist ein negativer Testfall?", ["Ein erwarteter Ablehnungs- oder Fehlerfall", "Ein unerwünschtes Ergebnis löschen", "Ein fehlendes Ziel"], 0, "Auch erwartete Ablehnungen müssen funktionieren."]);
+W("agent-8",
+ ["Welche Änderung sollte der Test-Agent ablehnen?", ["Eine Menge von 3", "Ein unbekanntes Werkzeug", "Ein erlaubtes Lesewerkzeug"], 1, "Der Name muss in der Positivliste vorkommen."],
+ ["Wann kann der Agent realen Code selbst ausführen?", ["Immer, wenn ein Modell es verlangt", "Bei jeder unklaren Aufgabe", "Nur mit bewusst begrenzten, geprüften Fähigkeiten"], 2, "Die Laufzeit muss Zugriff und Eingaben unabhängig kontrollieren."]);
+
 /* ---------- Programmieren anfangen (HTML, CSS, JS) ---------- */
 W("p-1",
  ["Welche Sprache legt das Aussehen einer Webseite fest, zum Beispiel Farben?", ["HTML", "CSS", "JavaScript"], 1, "CSS gestaltet die Darstellung; HTML liefert den Inhalt."],

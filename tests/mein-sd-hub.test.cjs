@@ -19,7 +19,7 @@ test("17 direct tools and guided goals have valid IDs and unique URLs",()=>{asse
 test("all referenced local tool URLs resolve to a real file",()=>{const links=new Set(data.items.map(x=>x.href));for(const p of data.paths)for(const step of p.steps)links.add(step[2]);for(const p of data.academy)assert.ok(p.anzahl>0);for(const href of links){const file=fileForHref(href);assert.ok(file,"unsafe URL "+href);assert.ok(fs.existsSync(file),"missing "+href)}});
 test("recommendation matches natural German B1 request",()=>{const found=data.recommend("Ich möchte B1 üben");assert.ok(found.some(x=>x.id==="b1"),JSON.stringify(found.map(x=>x.id)))});
 test("recommendations handle common needs and do not leak unbounded data",()=>{for(const [query,target] of [["Pibo spielen","pibo"],["Lebenslauf schreiben","jobs"],["PDF unterschreiben","pdf"],["Code programmieren","studio"],["Brief verstehen","post"]]){const found=data.recommend(query,8);assert.ok(found.some(x=>x.id===target),query+" -> "+found.map(x=>x.id))}assert.ok(data.recommend("ich",999).length<=8);assert.deepEqual(data.recommend(""),[])});
-test("course inventory and valid correct answers",()=>{assert.equal(data.academy.length,21);const lessons=data.academy.flatMap(x=>require(path.join(root,"mein-sd-hub/kurse",x.id+".js")));assert.equal(lessons.length,167);assert.equal(new Set(lessons.map(x=>x.id)).size,167);for(const l of lessons.filter(x=>!x.schritte)){assert.ok(l.quiz?.length===3||(l.choices?.length>=3&&l.answer>=0&&l.answer<l.choices.length&&l.question.length>12));assert.ok(l.explanation.length>20);assert.ok(l.tip.length>8)}});
+test("course inventory and valid correct answers",()=>{assert.equal(data.academy.length,22);const lessons=data.academy.flatMap(x=>require(path.join(root,"mein-sd-hub/kurse",x.id+".js")));assert.equal(lessons.length,175);assert.equal(new Set(lessons.map(x=>x.id)).size,175);for(const l of lessons.filter(x=>!x.schritte)){assert.ok(l.quiz?.length===3||(l.choices?.length>=3&&l.answer>=0&&l.answer<l.choices.length&&l.question.length>12));assert.ok(l.explanation.length>20);assert.ok(l.tip.length>8)}});
 test("paths contain twenty distinct checkable steps",()=>{assert.equal(data.paths.length,4);assert.equal(data.paths.reduce((n,p)=>n+p.steps.length,0),20);for(const p of data.paths){assert.equal(p.steps.length,5);for(const step of p.steps)assert.equal(step.length,3)}});
 test("translation examples cover supported languages",()=>{assert.ok(data.phrases.length>=10);for(const p of data.phrases){for(const lang of ["de","en","fa","ur","ti"])assert.ok(typeof p[lang]==="string"&&p[lang].length>2,p.id+" "+lang)}});
 test("safe state sanitizer rejects unknown ids, duplicates and private fields",()=>{const s=data.sanitizeState({completedLessons:["g-1","g-1","not-a-lesson"],completedSteps:["job:2","job:2","bad:8"],favorites:["pibo","pibo","evil"],recent:["studio","evil"],nickname:"<script>alert(1)</script>",privateData:"must-drop",updatedAt:"s".repeat(400)});assert.deepEqual(s.completedLessons,["g-1"]);assert.deepEqual(s.completedSteps,["job:2"]);assert.deepEqual(s.favorites,["pibo"]);assert.deepEqual(s.recent,["studio"]);assert.ok(!s.nickname.includes("<"));assert.ok(!("privateData"in s));assert.ok(s.updatedAt.length<=32)});
@@ -470,7 +470,7 @@ test("DIN 5008: sichere Form-B-Maße, klare Empfehlung und verlinkte Vorlage",()
 });
 
 test("Python-, KI-, C++- und Rust-Lektionen: Muster ohne eval, Lösung besteht, Startcode nicht",()=>{
- for(const id of ["python-start","python-aufbau","ki-python","cpp-start","cpp-spiele","rust-start"]){
+ for(const id of ["python-start","python-aufbau","ki-python","ki-agenten","cpp-start","cpp-spiele","rust-start"]){
   const lessons=require(path.join(root,"mein-sd-hub/kurse",id+".js"));
   for(const l of lessons){
    assert.ok(["python","cpp","rust"].includes(l.sprache),l.id);
@@ -492,4 +492,60 @@ test("Uni-Katalog: jede Fakultät hat passende Kurse, nur erlaubte https-Adresse
  for(const b of bereiche)assert.ok(K.some(k=>k.bereich===b),"keine Kurse für "+b);
  for(const k of K){const u=new URL(k.url);assert.equal(u.protocol,"https:");assert.ok(hosts.includes(u.hostname),k.url);assert.ok(bereiche.includes(k.bereich),k.bereich);
   assert.ok(["frei","vorschau"].includes(k.kosten));assert.doesNotMatch(k.titel,/ – /,"Titel ohne Gedankenstrich: "+k.titel)}
+});
+
+test("KI-Agenten: alle 32 Beispiele sowie acht Musterlösungen mit echtem Python ausführen",()=>{
+ const {spawnSync}=require("node:child_process");
+ const ls=require(path.join(root,"mein-sd-hub/kurse/ki-agenten.js"));
+ assert.equal(ls.length,8);
+ const run=code=>{const r=spawnSync("python3",["-I","-c",code],{encoding:"utf8",timeout:5000});assert.equal(r.status,0,r.error?.message||r.stderr);return r.stdout.trim().split(/\r?\n/)};
+ for(const l of ls){assert.equal(l.schritte.length,4);for(const step of l.schritte)run(step.code);
+  const output=run(l.aufgabe.loesung);for(const expected of l.aufgabe.ausgabe)assert.ok(output.includes(expected),l.id+" Ausgabe: "+output);
+ }
+ const cap=ls.at(-1).aufgabe.loesung;
+ assert.deepEqual(run(cap.replace('"menge": 3','"menge": 4')),["[8]"]);
+ assert.deepEqual(run(cap.replace('"menge": 3','"menge": -1')),["Abgelehnt","[]"]);
+ assert.deepEqual(run(cap.replace('"werkzeug": "preis"','"werkzeug": "fremd"')),["Abgelehnt","[]"]);
+ assert.deepEqual(run(cap.replace('"werkzeug": "preis"','"werkzeug": []')),["Abgelehnt","[]"]);
+ assert.deepEqual(run(cap.replace('{"werkzeug": "fertig"}','{"werkzeug": "bestand", "menge": 2}')),["Nicht abgeschlossen"]);
+});
+test("KI-Agenten: neue Fortschritts-IDs und genau drei optionale externe Kurslinks",()=>{
+ const K=require(path.join(root,"mein-sd-hub/uni-katalog.js"));
+ assert.deepEqual(data.sanitizeState({completedLessons:["agent-1","g-1","agent-8","agent-9"]}).completedLessons,["agent-1","g-1","agent-8"]);
+ const selected=K.filter(k=>["MS","HF","OA"].includes(k.kurz));
+ assert.equal(selected.length,3);for(const k of selected){assert.equal(k.bereich,"Python & KI");assert.equal(k.kosten,"frei");assert.ok(/Kosten|kostenpflichtig/.test(k.hinweis));assert.match(k.url,/^https:\/\//)}
+});
+test("KI-Agenten-Labor: Offline-Modell, unzulässige Werkzeuge und Schrittlimit",()=>{
+ const {spawnSync}=require("node:child_process");
+ const file=path.join(root,"mein-sd-hub/agenten-labor/mini-agent.py");
+ const program=`import runpy
+from unittest.mock import patch
+m = runpy.run_path(${JSON.stringify(file)})
+a = m["agent"]
+fake = m["test_modell"]
+tool = m["werkzeug_ausfuehren"]
+assert a(fake)["ergebnisse"] == [{"ok": True, "euro": 6}]
+for name, args in [("loeschen", {"menge": 3}), ("preis", {"menge": -1}), ("preis", {"menge": True}), ("preis", {"menge": 3, "extra": 1})]:
+    assert not tool(name, args)["ok"]
+assert a(lambda _: {"role":"assistant", "content":"6 Euro"})["status"] == "kein bestätigtes Ergebnis"
+assert a(lambda _: {"role":"assistant", "tool_calls":[{"function":{"name":"fremd","arguments":{}}}]})["status"] == "abgelehnt"
+assert a(lambda _: {"role":"assistant", "tool_calls":[{"function":{"name":"preis","arguments":{"menge":3}}}]})["status"] == "Schrittlimit erreicht"
+assert a(lambda _: {"role":"assistant", "tool_calls":[{"function":{"name":"preis","arguments":{"menge":3}}}]*4})["status"] == "zu viele oder ungültige Werkzeugaufrufe"
+# Simulator als API-Ersatz: kein localhost und kein Netz werden tatsächlich kontaktiert.
+def api(pfad, payload=None):
+    if pfad == "/api/tags": return {"models":[{"name":"test:1","size":1}]}
+    if pfad == "/api/show": return {"capabilities":["tools"]}
+    if pfad == "/api/chat": return {"message":fake(payload["messages"])}
+    raise AssertionError(pfad)
+f = m["lokales_modell"]
+with patch.dict(f.__globals__, {"ollama_json": api}):
+    assert a(f("test:1"))["ergebnisse"] == [{"ok":True,"euro":6}]
+    for name in ["test:cloud","fremd:1","http://host"]:
+        try: f(name)
+        except ValueError: pass
+        else: raise AssertionError("Ungültiges Modell akzeptiert")
+print("OK")
+`;
+ const r=spawnSync("python3",["-I","-c",program],{encoding:"utf8",timeout:5000});
+ assert.equal(r.status,0,r.error?.message||r.stderr);assert.match(r.stdout,/OK/);
 });

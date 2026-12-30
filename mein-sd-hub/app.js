@@ -149,7 +149,7 @@ const WAPPEN_SYMBOL={
  "alle":'<path d="M12 18c3-1.2 6-.8 8 1.2 2-2 5-2.4 8-1.2v10.5c-3-1.2-6-.8-8 1.2-2-2-5-2.4-8-1.2zM20 19.2v10.5"/>'};
 function wappen(klasse,cls){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 40 46");s.setAttribute("aria-hidden","true");s.setAttribute("class","ak-fwappen "+(cls||""));
  s.innerHTML='<path class="ak-fw-grund" d="M20 2 37 8v14c0 11-7 19-17 22C10 41 3 33 3 22V8z"/><path class="ak-fw-rand" d="M20 2 37 8v14c0 11-7 19-17 22C10 41 3 33 3 22V8z"/><g class="ak-fw-sym">'+(WAPPEN_SYMBOL[klasse]||WAPPEN_SYMBOL.alle)+'</g>';return s}
-const KURS_CODE={"cyber-linux":"SEC 101","code":"WEB 101","webdesign":"WEB 102","javascript":"JS 101","javascript-aufbau":"JS 201","saubere-webapps":"JS 301","python-start":"PY 101","python-aufbau":"PY 201","ki-python":"KI 101","cpp-start":"CPP 101","cpp-spiele":"CPP 201","rust-start":"RS 101","digital":"IT 101","internet-email":"IT 102","sicher-im-netz":"IT 201","buero-programme":"IT 202","digitale-profiwerkzeuge":"IT 301"};
+const KURS_CODE={"ki-agenten":"KI 201","cyber-linux":"SEC 101","code":"WEB 101","webdesign":"WEB 102","javascript":"JS 101","javascript-aufbau":"JS 201","saubere-webapps":"JS 301","python-start":"PY 101","python-aufbau":"PY 201","ki-python":"KI 101","cpp-start":"CPP 101","cpp-spiele":"CPP 201","rust-start":"RS 101","digital":"IT 101","internet-email":"IT 102","sicher-im-netz":"IT 201","buero-programme":"IT 202","digitale-profiwerkzeuge":"IT 301"};
 const SVG_ICON={uhr:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',buch:'<path d="M4.5 6c2.5-1 5-.8 7.5 1 2.5-1.8 5-2 7.5-1v12c-2.5-1-5-.8-7.5 1-2.5-1.8-5-2-7.5-1zM12 7v12"/>'};
 function linienIcon(name){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");s.setAttribute("class","ak-licon");s.innerHTML=SVG_ICON[name]||"";return s}
 function fortschrittsRing(anteil){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 36 36");s.setAttribute("aria-hidden","true");s.setAttribute("class","ak-ring");
@@ -177,14 +177,14 @@ const EINSTIEG_TEXTE={
  uk:{overline:"Знайдіть свій старт",title:"З чого ви хочете почати?",intro:"Оберіть мету — і ми запропонуємо відповідний перший курс.",hint:"Вибір можна змінити будь-коли",group:"Оберіть навчальну мету",recommend:"Рекомендований початок",path:"Можливий шлях навчання",start:"Почати цей курс",germanStart:"Відкрити вивчення німецької",hours:"годин",minutes:"хвилин",lessons:"уроків",goals:["Вивчати програмування","Покращити німецьку","Комп’ютер та інтернет","Робота і професія"],reasons:{programmieren:"Вдалий початок, якщо ви ще не програмували.",deutsch:"Розділ німецької веде від абетки до B1 та охоплює повсякденне життя, роботу й підготовку до іспиту.",computer:"Почніть з основ і крок за кроком розвивайте впевненість.",arbeit:"Спершу зміцніть рівень німецької B1, а потім вивчайте мову робочих зустрічей, електронних листів і процесів."}},
  ti:{overline:"ናይ መጀመርታ ነጥብኻ ርኸብ",title:"ካበይ ክትጅምር ትደሊ?",intro:"ሓደ ዕላማ ምረጽ፤ ንመጀመርታ ዝምችእ ኮርስ ክንምክረልካ ኢና።",hint:"ምርጫኻ ኣብ ዝኾነ ግዜ ክትቅይር ትኽእል",group:"ዕላማ ትምህርቲ ምረጽ",recommend:"ንመጀመርታ ዝምከር",path:"ዝከኣል መንገዲ ትምህርቲ",start:"ነዚ ኮርስ ጀምር",germanStart:"ትምህርቲ ጀርመን ክፈት",hours:"ሰዓታት",minutes:"ደቓይቕ",lessons:"ትምህርትታት",goals:["ፕሮግራሚንግ ተማሃር","ጀርመንኛ ኣመሓይሽ","ኮምፒዩተርን ኢንተርነትን","ስራሕን ሞያን"],reasons:{programmieren:"ቅድሚ ሕጂ ፕሮግራሚንግ እንተዘይገይርካ፡ ጽቡቕ መጀመርታ እዩ።",deutsch:"እቲ ናይ ጀርመንኛ ክፍሊ ካብ ፊደላት ክሳብ B1 ይሽፍን፤ ናይ መዓልታዊ ህይወት፣ ስራሕን ፈተናን ልምምድ የጠቓልል።",computer:"ብመሰረታት ጀምር እሞ ብደረጃ እምነትካ ኣዕብዮ።",arbeit:"ቅድም ጽኑዕ መሰረት ጀርመንኛ B1 ኣጥርዮ፣ ድሕሪኡ ናይ ኣኼባታት፣ ኢመይላትን ስራሕን ቋንቋ ተማሃር።"}}
 };
-const EINSTIEG_PFADE={programmieren:["code","webdesign","javascript"],computer:["digital","internet-email","sicher-im-netz"],arbeit:["deutsch-b1","deutsch-beruf"]};
+const EINSTIEG_PFADE={agenten:["ki-agenten","ki-python"],programmieren:["code","webdesign","javascript"],computer:["digital","internet-email","sicher-im-netz"],arbeit:["deutsch-b1","deutsch-beruf"]};
 function renderAkEinstieg(){
  const box=$("akEinstieg");if(!box)return;
  const lang=(A&&A.lang&&A.lang())||"de",t=EINSTIEG_TEXTE[lang]||EINSTIEG_TEXTE.de;
  const copy={overline:"akEinstiegOverline",title:"akEinstiegTitel",intro:"akEinstiegIntro",hint:"akEinstiegHinweis",label:"akEinstiegLabel",path:"akEinstiegPfadTitel"};
  for(const [key,id] of Object.entries(copy))$(id).textContent=t[key];
  $("akEinstiegZiele").setAttribute("aria-label",t.group);
- [...box.querySelectorAll("[data-ak-ziel]")].forEach((b,i)=>{b.setAttribute("aria-pressed",String(b.dataset.akZiel===(box.dataset.ziel||"programmieren")));b.lastElementChild.textContent=t.goals[i]});
+ [...box.querySelectorAll("[data-ak-ziel]")].forEach((b,i)=>{b.setAttribute("aria-pressed",String(b.dataset.akZiel===(box.dataset.ziel||"programmieren")));b.lastElementChild.textContent=b.dataset.akZiel==="agenten"?A.t("KI-Agenten selbst bauen"):t.goals[i]});
  const ziel=box.dataset.ziel||"programmieren",deutsch=ziel==="deutsch";
  const deutschItem=findItem("deutsch"),course=deutsch?null:findCourse((EINSTIEG_PFADE[ziel]||EINSTIEG_PFADE.programmieren)[0]);
  const ids=course?(D.academyLessonIds[course.id]||[]):[];
@@ -192,7 +192,7 @@ function renderAkEinstieg(){
  const summary=course?A.t(course.summary):A.t(deutschItem?.description||"Vom Alphabet bis B1 lernen.");
  $("akEinstiegKurs").textContent=name;
  $("akEinstiegKurz").textContent=summary;
- $("akEinstiegGrund").textContent=t.reasons[ziel]||t.reasons.programmieren;
+ $("akEinstiegGrund").textContent=ziel==="agenten"?A.t("Du kennst die Python-Grundlagen? Dann starte hier. Sonst beginne mit Python für Einsteiger in der Fakultät Python & KI."):t.reasons[ziel]||t.reasons.programmieren;
  const meta=$("akEinstiegMeta");meta.replaceChildren();
  const badges=deutsch?["A1–B1","Alltag & Beruf"]:[A.t(course.stufe),String(ids.length)+" "+t.lessons,(course.dauer>=60?Math.round(course.dauer/30)/2+" "+t.hours:course.dauer+" "+t.minutes)];
  badges.forEach(value=>akNode("span","",value,meta));
@@ -406,22 +406,23 @@ function renderCourses(){
 }
 function renderUniKatalog(){
  const grid=$("akUniGrid"),filter=$("akUniFilter"),K=window.SDUniKatalog;if(!grid||!Array.isArray(K))return;
- if(!filter.dataset.fertig){filter.dataset.fertig="1";[["","Alle"],["frei","Komplett kostenlos"],["vorschau","Coursera (Vorschau kostenlos)"]].forEach(([w,t])=>{const b=akNode("button","",t,filter);b.type="button";b.dataset.wert=w;b.setAttribute("aria-pressed",String(w===""));
+ if(!filter.dataset.fertig){filter.dataset.fertig="1";[["","Alle"],["frei","Kursmaterial kostenlos"],["vorschau","Coursera (Vorschau kostenlos)"]].forEach(([w,t])=>{const b=akNode("button","",t,filter);b.type="button";b.dataset.wert=w;b.setAttribute("aria-pressed",String(w===""));
   b.onclick=()=>{filter.dataset.wahl=w;[...filter.children].forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.wert===w)));renderUniKatalog()}})}
  const wahl=filter.dataset.wahl||"";grid.replaceChildren();const uni=$("akUni");
  if(uni){const passend=akFilter.bereich&&K.some(k=>k.bereich===akFilter.bereich);uni.hidden=!passend;if(!passend)return}
  // Kosten-Filter nur zeigen, wenn es in dieser Fakultät auch Kurse mit kostenpflichtigem Teil gibt
  const mitVorschau=K.some(k=>k.bereich===akFilter.bereich&&k.kosten==="vorschau");filter.hidden=!mitVorschau;
  if(!mitVorschau&&wahl){filter.dataset.wahl="";[...filter.children].forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.wert==="")));renderUniKatalog();return}
- const erlaubt=["cs50.harvard.edu","ocw.mit.edu","programming-26.mooc.fi","www.elementsofai.com","open.hpi.de","ki-campus.org","www.coursera.org","www.vhs-lernportal.de"];
+ const erlaubt=["github.com","huggingface.co","academy.openai.com","cs50.harvard.edu","ocw.mit.edu","programming-26.mooc.fi","www.elementsofai.com","open.hpi.de","ki-campus.org","www.coursera.org","www.vhs-lernportal.de"];
  const farben={HU:"#a51c30",MIT:"#8a8b8c",UH:"#1d4f91",HPI:"#b1063a",KI:"#2b6cb0",UM:"#00274c",SU:"#8c1515",UI:"#e84a27",DU:"#012169",MSU:"#18453b",DVV:"#0b5f8a"};
  for(const k of K){
   if(wahl&&k.kosten!==wahl)continue;if(akFilter.bereich&&k.bereich!==akFilter.bereich&&k.bereich!=="Alle Stufen")continue;
-  let url;try{url=new URL(k.url)}catch(e){continue}if(url.protocol!=="https:"||!erlaubt.includes(url.hostname))continue;
+  let url;try{url=new URL(k.url)}catch(e){continue}if(url.protocol!=="https:"||url.username||url.password||!erlaubt.includes(url.hostname))continue;
   const c=node("article","ak-uni-karte",undefined,grid),kopf=node("div","ak-uni-kopf",undefined,c),mono=node("span","ak-mono",k.kurz,kopf);mono.style.background=farben[k.kurz]||"#334155";mono.setAttribute("aria-hidden","true");
   const w=node("div","",undefined,kopf);node("b","",k.uni,w);node("small","",k.anbieter,w);
   node("h4","",k.titel,c);
-  const tags=node("div","ak-tags",undefined,c);akNode("span",k.kosten==="frei"?"ak-frei":"ak-vorschau",k.kosten==="frei"?"Kostenlos":"Vorschau kostenlos",tags);akNode("span","",k.stufe,tags);node("span","",k.sprache,tags);if(k.video)akNode("span","","Videos",tags);
+  const tags=node("div","ak-tags",undefined,c);akNode("span",k.kosten==="frei"?"ak-frei":"ak-vorschau",k.kosten==="frei"?(k.hinweis?"Kursmaterial kostenlos":"Kostenlos"):"Vorschau kostenlos",tags);akNode("span","",k.stufe,tags);node("span","",k.sprache,tags);if(k.video)akNode("span","","Videos",tags);
+  if(k.hinweis)akNode("p","ak-kosten",k.hinweis,c);
   if(k.kosten==="vorschau")akNode("p","ak-kosten","Das erste Modul ist kostenlos. Für den ganzen Kurs und das Zertifikat verlangt Coursera Geld; Finanzhilfe kann man dort beantragen.",c);
   const a=akNode("a","",k.anbieter==="Coursera"?"Bei Coursera ansehen ↗":"Zum Kurs ↗",c);a.href=url.href;a.target="_blank";a.rel="noopener noreferrer";
  }
@@ -446,6 +447,12 @@ function renderLessonList(){
  $("courseHeading").replaceChildren();$("courseHeading").append(document.createTextNode(c.icon+" "));akNode("span","",c.name,$("courseHeading"));
  $("courseSummary").replaceChildren();akNode("span","",c.summary,$("courseSummary"));
  if(c.id==="deutsch-b1"){const a=akNode("a","btn outline small","B1-Prüfungstraining öffnen ↗",$("courseSummary"));a.href="/deutsch/b1-pruefung.html";}
+ if(c.id==="ki-agenten"){
+  const p=akNode("p","panel-sub","Freiwillige Vertiefung: Erst den Offline-Testagenten verstehen, dann bewusst ein eigenes lokales Modell am PC ausprobieren.",$("courseSummary"));
+  const link=akNode("a","btn outline small","Mini-Agent (.py) herunterladen",p);link.href="./agenten-labor/mini-agent.py";link.download="mini-agent.py";
+  const guide=akNode("a","btn outline small","Anleitung zum lokalen Modell ↗",$("courseSummary"));guide.href="./agenten-labor/README.md";guide.target="_blank";guide.rel="noopener noreferrer";
+ }
+
 
  clearChildren("lessonList");clearChildren("lessonDetail");$("lessonList").dataset.kurs=c.id;
  if(!c.lessons){
@@ -513,7 +520,7 @@ function renderCourseFinal(course){
 }
 function academySourceUrl(raw){
  let url;try{url=new URL(raw)}catch{return null}
- const hosts=["docs.python.org","doc.rust-lang.org","www.learncpp.com","en.cppreference.com","cs50.harvard.edu","ocw.mit.edu","programming-26.mooc.fi","open.hpi.de","ki-campus.org","www.elementsofai.com","www.freecodecamp.org","developers.google.com","course.fast.ai","www.khanacademy.org","www.rust-lang.org","www.python.org","numpy.org","www.gesetze-im-internet.de","www.bmas.de","www.arbeitsagentur.de","www.anerkennung-in-deutschland.de","www.kfw.de","www.existenzgruendungsportal.de","www.verbraucherzentrale.de","www.make-it-in-germany.com","desy.zoll-portal.de","www.dinmedia.de","ubuntu.com","help.ubuntu.com","man7.org","www.sudo.ws","www.virtualbox.org","www.bsi.bund.de","owasp.org","portswigger.net","tryhackme.com"];
+ const hosts=["github.com","huggingface.co","academy.openai.com","docs.ollama.com","docs.python.org","doc.rust-lang.org","www.learncpp.com","en.cppreference.com","cs50.harvard.edu","ocw.mit.edu","programming-26.mooc.fi","open.hpi.de","ki-campus.org","www.elementsofai.com","www.freecodecamp.org","developers.google.com","course.fast.ai","www.khanacademy.org","www.rust-lang.org","www.python.org","numpy.org","www.gesetze-im-internet.de","www.bmas.de","www.arbeitsagentur.de","www.anerkennung-in-deutschland.de","www.kfw.de","www.existenzgruendungsportal.de","www.verbraucherzentrale.de","www.make-it-in-germany.com","desy.zoll-portal.de","www.dinmedia.de","ubuntu.com","help.ubuntu.com","man7.org","www.sudo.ws","www.virtualbox.org","www.bsi.bund.de","owasp.org","portswigger.net","tryhackme.com"];
  return url.protocol==="https:"&&!url.username&&!url.password&&hosts.includes(url.hostname)?url:null;
 }
 function renderLesson(){clearChildren("lessonDetail");const l=findCourse(courseId).lessons.find(x=>x.id===lessonId);if(!l)return;try{if(L)L.zuletzt(courseId,l.id)}catch(e){}A.notice($("lessonDetail"));if(l.sprache){renderProgrammLektion(l);return}if(l.terminal&&l.schritte){renderTerminalLektion(l);return}if(l.schritte){renderCodeLesson(l);return}const q=akNode("div","quiz",undefined,$("lessonDetail"));akNode("span","badge","LEKTION · "+l.minutes+" MIN",q);akNode("h4","",l.title,q);akNode("p","",l.explanation,q);
@@ -639,6 +646,7 @@ function lektionsStepper(wrap,l){
   const li=node("li","",undefined,balken),seg=node("button","",undefined,li);seg.type="button";A.attr(seg,"aria-label",name);A.attr(seg,"title",name);
   const s={el,seg,name,sperrText:sperrText||"",offen:!sperrText||gelernt};
   s.freigeben=()=>{if(s.offen)return;s.offen=true;if(seiten[merk.pos]===s){wei.disabled=false;wei.classList.add("ak-puls");A.set(sperrHinweis,"")}};
+  s.sperren=()=>{if(gelernt)return;s.offen=false;const k=seiten.indexOf(s);merk.frei=Math.min(merk.frei,k);zeige(Math.min(merk.pos,k),false)};
   seg.onclick=()=>{const k=seiten.indexOf(s);if(k<=merk.frei)zeige(k,true)};
   seiten.push(s);return s;
  }
@@ -813,23 +821,26 @@ function renderProgrammLektion(l){
  ta.addEventListener("keydown",e=>{if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();const s=ta.selectionStart;ta.setRangeText("    ",s,ta.selectionEnd,"end");d.code=ta.value}});
  if(l.sprache==="python"&&/input\(/.test(l.start+(l.aufgabe.loesung||""))){akNode("label","","Eingaben für das Programm (eine pro Zeile)",rechts);const eingabe=akNode("textarea","code-textarea",undefined,rechts);eingabe.style.minHeight="60px";eingabe.value=d.eingabe;eingabe.oninput=()=>{d.eingabe=eingabe.value}}
  const leiste=akNode("div","code-tabs",undefined,rechts),out=akNode("pre","code-example prog-ausgabe",undefined,rechts);out.hidden=true;out.setAttribute("aria-live","polite");
- let letzteAusgabe=null;
+ let letzteAusgabe=null,letzterCode=null;
+ const agentenKurs=courseId==="ki-agenten";
+ const entwerteAgentenLauf=()=>{if(agentenKurs){letzteAusgabe=null;letzterCode=null;auf.sperren()}};
+ if(agentenKurs){ta.addEventListener("input",entwerteAgentenLauf);ta.addEventListener("keydown",e=>{if(e.key==="Tab"&&!e.shiftKey)entwerteAgentenLauf()})}
  if(l.sprache==="python"){const run=akNode("button","btn primary small","▶ Ausführen",leiste);run.type="button";
-  run.onclick=async()=>{run.disabled=true;try{letzteAusgabe=await pythonLauf(d.code,d.eingabe,out)}catch(e){out.textContent=e.message}finally{run.disabled=false}}}
+  run.onclick=async()=>{run.disabled=true;entwerteAgentenLauf();const code=d.code;letzteAusgabe=null;letzterCode=null;try{letzteAusgabe=await pythonLauf(code,d.eingabe,out);letzterCode=code}catch(e){out.textContent=e.message}finally{run.disabled=false}}}
  const pruef=akNode("button","btn outline small code-pruefen","Prüfen",leiste);pruef.type="button";
  const checks=akNode("div","code-checks",undefined,links),hint=akNode("p","hint","Tipp: "+l.aufgabe.tipp,links);hint.hidden=true;
  const loes=akNode("button","btn outline small","Lösung zeigen",links);loes.type="button";loes.hidden=true;let fehlversuche=0;
  hilfeLeiter(links,l,()=>{const m=l.aufgabe.muster.find(m=>{try{return !new RegExp(m.regex,m.flags||"").test(d.code)}catch(e){return true}});return m?m.beschreibung:""},hint,loes);
  pruef.onclick=()=>{checks.replaceChildren();
   const erg=l.aufgabe.muster.map(m=>{let ok=false;try{ok=new RegExp(m.regex,m.flags||"").test(d.code)}catch(e){ok=false}akNode("p",ok?"code-ok":"code-error",(ok?"✓ ":"✗ ")+m.beschreibung,checks);return ok});
-  if(l.sprache==="python"&&Array.isArray(l.aufgabe.ausgabe)&&l.aufgabe.ausgabe.length&&pythonNichtVerfuegbar&&letzteAusgabe===null)akNode("p","hint","Python läuft auf diesem Gerät gerade nicht. Die Ausgabe wird deshalb nicht geprüft.",checks);
+  if(!agentenKurs&&l.sprache==="python"&&Array.isArray(l.aufgabe.ausgabe)&&l.aufgabe.ausgabe.length&&pythonNichtVerfuegbar&&letzteAusgabe===null)akNode("p","hint","Python läuft auf diesem Gerät gerade nicht. Die Ausgabe wird deshalb nicht geprüft.",checks);
   else if(l.sprache==="python"&&Array.isArray(l.aufgabe.ausgabe)&&l.aufgabe.ausgabe.length){
-   const ok=letzteAusgabe!==null&&l.aufgabe.ausgabe.every(s=>letzteAusgabe.includes(s));
-   akNode("p",ok?"code-ok":"code-error",(ok?"✓ ":"✗ ")+(letzteAusgabe===null?"Führe dein Programm zuerst mit ▶ Ausführen aus.":"Die Ausgabe enthält: "+l.aufgabe.ausgabe.join(" · ")),checks);erg.push(ok)}
+   const ok=letzteAusgabe!==null&&(!agentenKurs||letzterCode===d.code)&&l.aufgabe.ausgabe.every(s=>agentenKurs?letzteAusgabe.split(/\r?\n/).some(line=>line.trim()===s):letzteAusgabe.includes(s));
+   akNode("p",ok?"code-ok":"code-error",(ok?"✓ ":"✗ ")+(letzteAusgabe===null||(agentenKurs&&letzterCode!==d.code)?"Führe dein aktuelles Programm zuerst mit ▶ Ausführen aus.":"Erwartete Ausgabe: "+l.aufgabe.ausgabe.join(" · ")),checks);erg.push(ok)}
   else if(l.sprache!=="python")akNode("p","hint","Diese Prüfung liest deinen Code. Ausführen kannst du ihn mit „Im Code-Studio öffnen“.",checks);
   const alle=erg.every(Boolean);if(!alle)fehlversuche++;hint.hidden=fehlversuche<1;loes.hidden=fehlversuche<2;
   if(alle){akNode("p","code-ok","Sehr gut! Weiter geht es mit dem Quiz.",checks);auf.freigeben()}};
- loes.onclick=()=>{d.code=l.aufgabe.loesung;ta.value=d.code;checks.replaceChildren()};
+ loes.onclick=()=>{d.code=l.aufgabe.loesung;ta.value=d.code;entwerteAgentenLauf();checks.replaceChildren()};
  lektionsQuiz(st,l,()=>{if(!state.completedLessons.includes(l.id)){state.completedLessons.push(l.id);save();renderCourses()}});
  lektionsAbschluss(st,l,w=>{
   const studio=akNode("button","btn primary","Im Code-Studio öffnen ↗",w);studio.type="button";const status=akNode("p","message","",w);
