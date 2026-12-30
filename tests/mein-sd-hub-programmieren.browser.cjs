@@ -32,6 +32,7 @@ async function raumZu(page){if(await page.evaluate(()=>document.body.classList.c
   await page.locator("#courseHeading",{hasText:"KI-Agenten selbst bauen"}).waitFor();
   assert.equal(await page.locator('a[download="mini-agent.py"]').getAttribute("href"),"./agenten-labor/mini-agent.py");
   await raumZu(page);
+  await page.locator("#akFakKopf button",{hasText:"Alle Fakultäten"}).click();
   await page.locator('[data-ak-ziel="programmieren"]').click();
 
   // Profi-Katalog: Kennzahlen, Suche, Universitätskurse mit Kostenhinweis

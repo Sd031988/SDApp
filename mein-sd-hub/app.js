@@ -22,7 +22,11 @@ function readState(){try{const value=localStorage.getItem(D.storageKey);return v
 let state=readState();
 try{state.completedLessons=D.agentAbgleichen(localStorage,state.completedLessons)}catch(e){storageWorks=false}
 window.addEventListener("storage",e=>{
- if(e.key===null||e.key?.startsWith(D.agentKey)){
+ if(e.key===null){
+  // Ein bewusst gelöschter Browserspeicher darf nicht aus einem offenen Tab wiederhergestellt werden.
+  state=D.initial();renderDashboard();return;
+ }
+ if(e.key?.startsWith(D.agentKey)){
   try{state.completedLessons=D.agentAbgleichen(localStorage,state.completedLessons);renderDashboard()}catch(err){storageWorks=false}
  }
 });
