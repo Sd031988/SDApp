@@ -19,15 +19,16 @@ const REC=window.SpeechRecognition||window.webkitSpeechRecognition;
 let recognizer=null,storageWorks=true;
 let appFilter="Alle",appSearch="";
 function readState(){try{if(S)return S.agentLesenState(localStorage);if(localStorage.getItem(D.storageKey+".agenten.v2"))throw Error("Fortschrittsspeicher fehlt");return D.sanitizeState(JSON.parse(localStorage.getItem(D.storageKey)||"null"))}catch(e){storageWorks=false;return D.initial()}}
-let state=readState(),agentStand=null,agentSpeicherFehler=false,loeschungOffen=false,speicherKette=Promise.resolve(),speicherNr=0,speicherOffen=0;
+let state=readState(),agentStand=null,agentSpeicherFehler=false,loeschungOffen=false,speicherKette=Promise.resolve(),speicherNr=0,speicherOffen=0,ungespeichert=false;
 let saveBase=D.sanitizeState(state);
 const agentLock=()=>S.agentKoordination(window.indexedDB);
 function agentStandAnwenden(neu){
  const ersetzt=agentStand&&agentStand.epoch!==neu.epoch;
  const vorher=JSON.stringify(state);
- if(neu.ersatz&&(ersetzt||speicherOffen===0))state=S.agentLesenState(localStorage);
+ if(ersetzt)ungespeichert=false;
+ if(neu.ersatz&&(ersetzt||speicherOffen===0&&!ungespeichert))state=S.agentLesenState(localStorage);
  agentStand=neu;state.completedLessons=S.agentAnwenden(state.completedLessons,neu);
- if(speicherOffen===0)saveBase=D.sanitizeState(state);
+ if(ersetzt||speicherOffen===0&&!ungespeichert)saveBase=D.sanitizeState(state);
  return vorher!==JSON.stringify(state)||ersetzt;
 }
 function agentFehler(){
@@ -37,12 +38,14 @@ function agentFehler(){
 try{agentStandAnwenden(await S.agentAktion(localStorage,agentLock()))}catch(e){agentFehler()}
 window.addEventListener("storage",async e=>{
  if(loeschungOffen||!S)return;
- let ersetztVorhanden=false;try{ersetztVorhanden=Boolean(S.agentSnapshot(localStorage)?.ersatz)}catch(err){}
- if(e.key===null||e.key===D.storageKey&&e.newValue===null&&!ersetztVorhanden){
-  state=D.initial();agentStand=null;
-  try{agentStandAnwenden(await S.agentAktion(localStorage,agentLock(),"ersetzen",{state:state,reset:true}));}catch(err){agentFehler()}
-  refreshAgentFortschritt(true);return;
+ if(e.key===null){
+  try{
+   const neu=await S.agentAktion(localStorage,agentLock(),"browser-clear");
+   if(agentStandAnwenden(neu))refreshAgentFortschritt(true);
+  }catch(err){agentFehler()}
+  return;
  }
+ // A removed legacy key is not a full reset of the authoritative snapshot.
  if(e.key===S.agentKey||e.key===D.storageKey){
   try{
    const neu=await S.agentAktion(localStorage,agentLock(),"lesen",{legacy:e.key===D.storageKey?S.agentAusLegacy(e.newValue):[]});
@@ -54,7 +57,7 @@ function flash(message){$("storageStatus").textContent=message}
 function save(){
  state.updatedAt=new Date().toISOString();
  try{
-  if(loeschungOffen||!S&&localStorage.getItem(D.storageKey+".agenten.v2"))throw Error("Lernstand nicht verfügbar");
+  if(loeschungOffen||!agentStand&&localStorage.getItem(D.storageKey+".agenten.v2"))throw Error("Lernstand nicht verfügbar");
   if(agentStand){
    const snapshot=S.agentAktuell(localStorage);
    if(snapshot.epoch!==agentStand.epoch){
@@ -62,16 +65,17 @@ function save(){
     flash("Ein anderer Tab hat den Lernstand zurückgesetzt oder importiert. Bitte wiederhole deine Änderung.");renderDashboard();return false;
    }
    if(snapshot.ersatz){
-    const vorher=saveBase,danach=D.sanitizeState(state),epoch=snapshot.epoch,nr=++speicherNr;
-    saveBase=danach;speicherOffen++;
+    const danach=D.sanitizeState(state),epoch=snapshot.epoch,nr=++speicherNr;
+    ungespeichert=true;speicherOffen++;
     speicherKette=speicherKette.catch(()=>{}).then(async()=>{
      try{
-      const neu=await S.agentAktion(localStorage,agentLock(),"speichern",{epoch,vorher,state:danach});
-      agentStand=neu;agentSpeicherFehler=false;storageWorks=true;
+      const neu=await S.agentAktion(localStorage,agentLock(),"speichern",{epoch,vorher:saveBase,state:danach});
+      saveBase=danach;agentStand=neu;agentSpeicherFehler=false;storageWorks=true;
+      if(nr===speicherNr)ungespeichert=false;
      }catch(e){agentFehler()}
      finally{
       speicherOffen--;
-      if(nr===speicherNr&&!loeschungOffen){
+      if(nr===speicherNr&&!loeschungOffen&&!ungespeichert){
        try{const neu=S.agentAktuell(localStorage);agentStandAnwenden(neu);refreshAgentFortschritt(false);renderPaths();renderWayResults()}catch(e){agentFehler()}
       }
      }
@@ -167,18 +171,16 @@ const neu=D.sanitizeState(raw);
 try{
  await speicherKette;const snapshot=await S.agentAktion(localStorage,agentLock(),"ersetzen",{state:neu});
  // The entire replacement was committed in one snapshot. The old v1 value is not authoritative.
- state=neu;agentStand=snapshot;agentStandAnwenden(snapshot);agentSpeicherFehler=false;loeschungOffen=false;
+ state=neu;ungespeichert=false;agentStand=snapshot;agentStandAnwenden(snapshot);agentSpeicherFehler=false;loeschungOffen=false;
  refreshAgentFortschritt(true);renderPaths();renderWayResults();flash("Die Sicherung wurde importiert.");
 }catch(err){agentFehler()}});
 $("clearState").addEventListener("click",async()=>{
  if(!confirm("Wirklich alle persönlichen Fortschritte und Favoriten dieses SD-Hub-Bereichs auf diesem Gerät löschen?"))return;
- state=D.initial();loeschungOffen=true;agentStand=null;L?.lokalLeeren?.();
+ state=D.initial();loeschungOffen=true;ungespeichert=false;agentStand=null;L?.lokalLeeren?.();
  refreshAgentFortschritt(true);renderPaths();renderWayResults();
  try{
-  await speicherKette;const snapshot=await S.agentAktion(localStorage,agentLock(),"ersetzen",{state:state,reset:true});
+  await speicherKette;const snapshot=await S.agentReset(localStorage,agentLock());
   agentStand=snapshot;agentStandAnwenden(snapshot);agentSpeicherFehler=false;loeschungOffen=false;
-  // Removal is explicit, never performed during automatic migration.
-  localStorage.removeItem(D.storageKey);
   refreshAgentFortschritt(true);flash("Die lokalen SD-Hub-Daten wurden gelöscht.");
  }catch(e){loeschungOffen=true;agentFehler();flash("Lernstand auf dieser Seite geleert. Die Löschung im Browserspeicher konnte nicht vollständig gespeichert werden; bitte erneut versuchen.")}
 });

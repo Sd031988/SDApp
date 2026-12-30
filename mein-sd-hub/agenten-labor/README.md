@@ -50,3 +50,7 @@ automatisch im Browser starten.
 
 Offizielle Dokumentation: https://docs.ollama.com/capabilities/tool-calling und
 https://docs.ollama.com/quickstart
+
+
+### Lokaler Lernstand (Web-Anwendung)
+Der Fortschritt wird gemeinsam mit den Agenten-Abschlussbelegen in einem lokalen Snapshot gespeichert. Die Schaltfläche „Lokale Daten löschen“ führt den expliziten Reset aus; eine einzelne Entfernung des alten Schlüssels `sdhub.personal.v1` ist **kein** vollständiger Reset der aktualisierten Anwendung. Integrationen müssen `SDAgentSpeicher.agentReset(localStorage, SDAgentSpeicher.agentKoordination(indexedDB))` verwenden; der Aufruf setzt den persönlichen Snapshot einschließlich des alten Schlüssels zurück. Die Lernoberfläche übernimmt auch die Löschung der Wiederholungskarten. Die alte Seite bitte in allen Tabs aktualisieren. Falls IndexedDB blockiert ist, werden koordinierte Schreibvorgänge absichtlich abgelehnt: ein unabhängiger Web-Locks-Fallback könnte parallel zu einer anderen IndexedDB-Transaktion laufen. In diesem Fall Einstellungen prüfen und den Lernstand gegebenenfalls als Sicherung exportieren.

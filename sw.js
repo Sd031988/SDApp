@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sd-bewerbungsstudio-v243';
+const CACHE_NAME = 'sd-bewerbungsstudio-v244';
 const APP_FILES = [
   './Lebenslauf_app.html',
   './manifest.json',
@@ -12,6 +12,8 @@ const APP_FILES = [
   './mein-sd-hub/agenten-speicher.js',
   './mein-sd-hub/akademie-lernen.js',
   './mein-sd-hub/kurse/ki-agenten.js',
+  './mein-sd-hub/kurse/python-start.js',
+  './mein-sd-hub/kurse/python-aufbau.js',
   './design/theme.js',
   './design/theme.css',
   './mein-sd-hub/akademie-i18n.js',

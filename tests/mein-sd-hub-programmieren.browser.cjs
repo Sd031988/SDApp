@@ -204,6 +204,29 @@ async function raumZu(page){if(await page.evaluate(()=>document.body.classList.c
   await aktuell.waitForFunction(()=>document.querySelector('[data-kurs="ki-agenten"] .progress-label')?.textContent.includes("0 / 8"));
   await aktuell.reload();await aktuell.locator('#akBereiche [data-wert="Python & KI"]').click();
   assert.match(await aktuell.locator('[data-kurs="ki-agenten"] .progress-label').innerText(),/0 \/ 8/);
+  // Competing writes use the real production IndexedDB mutex in two tabs.
+  await alt.goto(base+"/mein-sd-hub/#akademie",{waitUntil:"load"});
+  const epoch=await aktuell.evaluate(()=>SDAgentSpeicher.agentSnapshot(localStorage).epoch);
+  await Promise.all([[aktuell,"agent-2"],[alt,"agent-3"]].map(([tab,id])=>tab.evaluate(({id,epoch})=>SDAgentSpeicher.agentAktion(localStorage,SDAgentSpeicher.agentKoordination(indexedDB),"fertig",{id,epoch,tag:20000,xp:100}),{id,epoch})));
+  assert.deepEqual(await aktuell.evaluate(()=>SDAgentSpeicher.agentSnapshot(localStorage).ids),["agent-2","agent-3"]);
+  await alt.evaluate(()=>localStorage.removeItem("sdhub.personal.v1"));
+  assert.deepEqual(await aktuell.evaluate(()=>SDAgentSpeicher.agentSnapshot(localStorage).ids),["agent-2","agent-3"]);
+  // A queued clear event must not overwrite an import committed in the meantime.
+  await alt.evaluate(()=>SDAgentSpeicher.agentAktion(localStorage,SDAgentSpeicher.agentKoordination(indexedDB),"ersetzen",{state:{nickname:"Import",completedLessons:["agent-4"]}}));
+  await aktuell.evaluate(()=>window.dispatchEvent(new StorageEvent("storage",{key:null})));
+  await aktuell.waitForFunction(()=>document.querySelector("#greeting")?.textContent.includes("Import"));
+  assert.deepEqual(await aktuell.evaluate(()=>SDAgentSpeicher.agentSnapshot(localStorage).ids),["agent-4"]);
+  await aktuell.locator('[data-tab="uebersicht"]').click();
+  await aktuell.evaluate(()=>{window.realSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==="sdhub.personal.v1.agenten.v2")throw Error("Quota");return window.realSet.call(this,k,v)}});
+  await aktuell.locator("#nickname").fill("Nicht verloren");
+  await aktuell.waitForFunction(()=>document.querySelector("#storageStatus")?.textContent.includes("nicht sicher gespeichert"));
+  assert.match(await aktuell.locator("#greeting").innerText(),/Nicht verloren/);
+  await aktuell.evaluate(()=>{Storage.prototype.setItem=window.realSet});
+  // A later unrelated action retries the failed nickname edit as well.
+  await aktuell.locator('[data-tab="wegweiser"]').click();
+  await aktuell.locator("#wayResults .star").first().click();
+  await aktuell.waitForFunction(()=>SDAgentSpeicher.agentLesenState(localStorage).nickname==="Nicht verloren");
+  assert.ok(await aktuell.evaluate(()=>SDAgentSpeicher.agentLesenState(localStorage).favorites.length>0));
   await share.close();
   // Clearing in-memory progress must still work when a storage write fails.
   const failClear=await browser.newPage({locale:"de-DE"});

@@ -537,12 +537,18 @@ assert a(lambda _: {"role":"assistant", "tool_calls":[{"function":{"name":"preis
 # Simulator als API-Ersatz: kein localhost und kein Netz werden tatsächlich kontaktiert.
 def api(pfad, payload=None):
     if pfad == "/api/tags": return {"models":[{"name":"test:1","size":1},{"name":"user/test:1","size":1},{"name":"user/remote:1","size":1,"remote_model":"remote"}]}
-    if pfad == "/api/show": return {"capabilities":["tools"]}
-    if pfad == "/api/chat": return {"message":fake(payload["messages"])}
+    if pfad == "/api/show":
+        assert payload["model"] == erwartet
+        return {"capabilities":["tools"]}
+    if pfad == "/api/chat":
+        assert payload["model"] == erwartet
+        return {"message":fake(payload["messages"])}
     raise AssertionError(pfad)
 f = m["lokales_modell"]
 with patch.dict(f.__globals__, {"ollama_json": api}):
+    erwartet = "test:1"
     assert a(f("test:1"))["ergebnisse"] == [{"ok":True,"euro":6}]
+    erwartet = "user/test:1"
     assert a(f("user/test:1"))["ergebnisse"] == [{"ok":True,"euro":6}]
     for name in ["test:cloud","fremd:1","http://host","user/remote:1","user/../test:1"]:
         try: f(name)
@@ -633,4 +639,16 @@ test("Agenten-Review: spätere Änderungen nach Import bleiben atomar und alte v
  const reset=await speicher.agentAktion(storage,locks,"ersetzen",{state:data.initial(),reset:true});
  await assert.rejects(speicher.agentAktion(storage,locks,"speichern",{epoch:start.epoch,vorher:before,state:nach}));
  assert.deepEqual(speicher.agentLesenState(storage).completedLessons,[]);assert.equal(reset.loeschEpoch,reset.epoch);
+});
+
+test("Agenten-Review: verspätetes Browser-Clear löscht keinen neueren Import; v1-Key allein ist kein Reset",async()=>{
+ const mem=new Map(),storage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
+ const locks={request:(_,fn)=>Promise.resolve().then(fn)};
+ const imported=await speicher.agentAktion(storage,locks,"ersetzen",{state:{nickname:"Neu",completedLessons:["agent-4"]}});
+ assert.equal((await speicher.agentAktion(storage,locks,"browser-clear")).epoch,imported.epoch);
+ assert.equal(speicher.agentLesenState(storage).nickname,"Neu");
+ storage.removeItem(data.storageKey);
+ assert.deepEqual(speicher.agentLesenState(storage).completedLessons,["agent-4"]);
+ await speicher.agentReset(storage,locks);assert.deepEqual(speicher.agentLesenState(storage).completedLessons,[]);
+ mem.clear();const reset=await speicher.agentAktion(storage,locks,"browser-clear");assert.equal(reset.loeschEpoch,reset.epoch);
 });

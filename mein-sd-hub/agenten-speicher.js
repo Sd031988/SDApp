@@ -51,12 +51,16 @@ async function agentAktion(storage,locks,aktion="lesen",options={}){
  if(!locks||typeof locks.request!=="function")throw Error("Tabübergreifendes Speichern nicht verfügbar");
  return locks.request(agentKey,()=>{
   let neu;
-  if(aktion==="ersetzen"){
+  if(aktion==="browser-clear"&&storage.getItem(agentKey)!==null){
+   // A delayed storage event must never overwrite a newer committed import.
+   return agentAktuell(storage);
+  }
+  if(aktion==="ersetzen"||aktion==="browser-clear"){
    // Explicit reset/import must also recover from a corrupted prior snapshot.
-   const ersatz=sanitizeState(options.state||{completedLessons:options.ids});
+   const ersatz=sanitizeState(aktion==="browser-clear"?D.initial():options.state||{completedLessons:options.ids});
    const ids=ersatz.completedLessons.filter(id=>agentIds.includes(id));
    const epoch=String(Date.now())+"-"+Math.random();let loeschEpoch="";try{loeschEpoch=agentSnapshot(storage)?.loeschEpoch||""}catch(e){}
-   neu={epoch,ids,blockiert:agentIds.filter(id=>!ids.includes(id)),belege:{},ersatz,loeschEpoch:options.reset?epoch:loeschEpoch};
+   neu={epoch,ids,blockiert:agentIds.filter(id=>!ids.includes(id)),belege:{},ersatz,loeschEpoch:options.reset||aktion==="browser-clear"?epoch:loeschEpoch};
   }else{
    const alte=agentSnapshot(storage),aktuell=agentAktuell(storage);
    neu={...aktuell,epoch:aktuell.epoch||String(Date.now())+"-"+Math.random()};
@@ -96,7 +100,15 @@ function agentKoordination(indexedDB){
   };
  })}};
 }
-const api={agentKey,agentSnapshot,agentAusLegacy,agentAnwenden,agentAktuell,agentAktion,agentLesenState,agentKoordination};
+// Do not use independent fallback locks: a tab with inaccessible IndexedDB
+// cannot prove that other tabs are not using its transaction mutex. Fail closed.
+// Explicit reset, including when no dashboard tab is open. The old key alone
+// is only a legacy mirror and removing it must not erase the new snapshot.
+async function agentReset(storage,locks){
+ const result=await agentAktion(storage,locks,"ersetzen",{state:D.initial(),reset:true});
+ storage.removeItem(storageKey);return result;
+}
+const api={agentReset,agentKey,agentSnapshot,agentAusLegacy,agentAnwenden,agentAktuell,agentAktion,agentLesenState,agentKoordination};
 root.SDAgentSpeicher=api;
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
