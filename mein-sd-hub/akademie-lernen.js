@@ -8,16 +8,17 @@
   const ABSTAND = [1, 3, 7, 21, 60];      // Tage bis zur nächsten Wiederholung je Box
   const ZIEL = 50;                         // Tagesziel in XP
   const XP_LEKTION = 100, XP_FRAGE = 10;
-  let speicherOk = true;
+  let speicherOk = true, agentQuittungen = {};
 
   const tag = d => { d = d || new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };
   const woche = t => Math.floor((t + 3) / 7); // Wochen beginnen am Montag
-  const leer = () => ({v: 1, k: {}, p: {}, l: {}, t: {}, z: null});
+  const leer = () => ({v: 1, k: {}, p: {}, l: {}, t: {}, z: null,epoch:""});
   const zahl = (x, max) => Number.isInteger(x) && x >= 0 && x <= max ? x : null;
   const id = s => typeof s === "string" && /^[\w-]{1,40}$/.test(s);
 
   function pruefen(x) {
     const d = leer(); if (!x || typeof x !== "object") return d;
+    if(typeof x.epoch==="string")d.epoch=x.epoch.slice(0,100);
     for (const [s, c] of Object.entries(x.k || {})) {
       const m = /^([\w-]{1,40}):(w?\d{1,2})$/.exec(s);
       if (m && c && id(c.k) && zahl(c.b, ABSTAND.length) !== null && zahl(c.d, 1e6) !== null) d.k[s] = {k: c.k, b: c.b, d: c.d};
@@ -32,6 +33,17 @@
   let daten = (() => { try { return pruefen(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) { speicherOk = false; return leer(); } })();
   function sichern() { try { localStorage.setItem(KEY, JSON.stringify(daten)); speicherOk = true; } catch (e) { speicherOk = false; } }
   function xpDazu(n) { const h = tag(); daten.t[h] = (daten.t[h] || 0) + n; }
+  // Agent completion XP is derived from immutable, atomically committed receipts.
+  // Never add it a second time to the older daily aggregate.
+  function lokalLeeren(){daten=leer();agentQuittungen={}}
+  function agentBelege(belege,loeschEpoch="",geschafft=null) {
+    if(loeschEpoch&&daten.epoch!==loeschEpoch){lokalLeeren();daten.epoch=loeschEpoch;sichern()}
+    agentQuittungen={};
+    for(const [l,b] of Object.entries(belege||{}))if(/^agent-[1-8]$/.test(l)&&b&&zahl(b.tag,1e6)!==null&&[50,100].includes(b.xp))agentQuittungen[l]={tag:b.tag,xp:b.xp};
+    if(Array.isArray(geschafft)){let neu=false;for(const id of Object.keys(daten.l).filter(l=>/^agent-[1-8]$/.test(l)&&!geschafft.includes(l))){if(daten.l[id].g){delete daten.l[id];delete daten.p[id];for(const k of Object.keys(daten.k))if(k.startsWith(id+":"))delete daten.k[k];neu=true}}if(neu)sichern()}
+  }
+  function xpAmTag(t) { return (daten.t[t]||0)+Object.values(agentQuittungen).filter(b=>b.tag===t).reduce((n,b)=>n+b.xp,0); }
+
 
   // Lektionen, die schon vor dieser Funktion geschafft wurden, kommen einmal in die Wiederholung
   function abgleichen(geschafft, kursVon) {
@@ -39,6 +51,10 @@
     // zusätzliche Wiederholungsfragen auch für früher geschaffte Lektionen anlegen (ab morgen fällig)
     for (const l of geschafft) { const k = kursVon(l); if (k && daten.l[l] && daten.l[l].g && !daten.p[l] && extraKarten(l, k, tag() + 1)) neu = true; }
     for (const l of geschafft) {
+      // A receipt also repairs missing quiz cards after interruption or a stale learning-store write.
+      if(agentQuittungen[l]&&kursVon(l)==="ki-agenten"&&[0,1,2].some(i=>!daten.k[l+":"+i])){
+        daten.p[l]="ki-agenten";daten.l[l]=Object.assign(daten.l[l]||{h:0},{g:1});neu=true;continue;
+      }
       if ((daten.l[l] && daten.l[l].g) || daten.p[l]) continue;
       const k = kursVon(l); if (!k) continue;
       daten.p[l] = k; daten.l[l] = Object.assign(daten.l[l] || {h: 0}, {g: 1}); neu = true;
@@ -91,7 +107,7 @@
     let neu = false;
     for (const [l, k] of Object.entries(daten.p)) {
       if (k !== kurs) continue; const lek = lektionen.find(x => x.id === l);
-      if (lek) { (lek.quiz || []).forEach((q, i) => { const s = l + ":" + i; if (!daten.k[s]) daten.k[s] = {k: kurs, b: 0, d: tag()}; }); extraKarten(l, kurs, tag() + 1); }
+      if (lek) { (lek.quiz || []).forEach((q, i) => { const s = l + ":" + i; if (!daten.k[s]) daten.k[s] = {k: kurs, b: 0, d: agentQuittungen[l]?agentQuittungen[l].tag+1:tag()}; }); extraKarten(l, kurs, tag() + 1); }
       delete daten.p[l]; neu = true;
     }
     if (neu) sichern();
@@ -124,22 +140,22 @@
   function serie() {
     const h = tag(); let n = 0, schutz = new Set(), genutzt = false;
     for (let t = h; t > h - 70; t--) {
-      if (daten.t[t]) { n++; continue; }
+      if (xpAmTag(t)) { n++; continue; }
       if (t === h) continue;
       const w = woche(t);
-      if (!schutz.has(w) && daten.t[t - 1]) { schutz.add(w); genutzt = true; continue; }
+      if (!schutz.has(w) && xpAmTag(t - 1)) { schutz.add(w); genutzt = true; continue; }
       break;
     }
-    return {tage: n, heute: !!daten.t[h], schutz: genutzt};
+    return {tage: n, heute: !!xpAmTag(h), schutz: genutzt};
   }
-  const heuteXp = () => daten.t[tag()] || 0;
+  const heuteXp = () => xpAmTag(tag());
   function zuletzt(kurs, lektion) {
     if (kurs === undefined) return daten.z;
     if (id(kurs) && id(lektion) && (!daten.z || daten.z.kurs !== kurs || daten.z.lektion !== lektion)) { daten.z = {kurs, lektion}; sichern(); }
   }
   const datumVon = t => new Date(t * 86400000 + new Date().getTimezoneOffset() * 60000);
 
-  root.SDAkLernen = {abgleichen, wartet, verwerfen, geschafft, hilfe, hilfeStufe, stufe, faellig, anzahlFaellig, naechste, ausklappen, offeneKurse, auswahl, antwort, entfernen, bereinigen,
+  root.SDAkLernen = {agentBelege,lokalLeeren,lerntag:tag,abgleichen, wartet, verwerfen, geschafft, hilfe, hilfeStufe, stufe, faellig, anzahlFaellig, naechste, ausklappen, offeneKurse, auswahl, antwort, entfernen, bereinigen,
     serie, heuteXp, zuletzt, datumVon, ZIEL, XP_LEKTION, XP_FRAGE, speicherOk: () => speicherOk,
-    _test: {tag, setzen: x => { daten = pruefen(x); }, roh: () => daten}};
+    _test: {tag, setzen: x => { daten = pruefen(x); agentQuittungen={}; }, roh: () => daten}};
 })(typeof window !== "undefined" ? window : globalThis);

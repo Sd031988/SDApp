@@ -1,7 +1,7 @@
 /* Mein SD Hub – on-device dashboard, tasks, lessons, projects and speech. */
 (async function(){
 "use strict";
-const D=window.SDPersonalData;
+const D=window.SDPersonalData,S=window.SDAgentSpeicher;
 /* Text mit `Code` sicher als Textknoten und <code> einsetzen (kein innerHTML). */
 function mitCode(el,text){String(text||"").split("`").forEach((teil,i)=>{if(!teil)return;if(i%2){const c=document.createElement("code");c.textContent=teil;el.appendChild(c)}else el.appendChild(document.createTextNode(teil))});return el}
 if(!D){document.body.insertAdjacentText("afterbegin","SD Hub konnte die Lerninhalte nicht laden. Bitte die Seite neu laden.");return}
@@ -18,29 +18,34 @@ const findProject=id=>D.projects.find(x=>x.id===id);
 const REC=window.SpeechRecognition||window.webkitSpeechRecognition;
 let recognizer=null,storageWorks=true;
 let appFilter="Alle",appSearch="";
-function readState(){try{const value=localStorage.getItem(D.storageKey);return value?D.sanitizeState(JSON.parse(value)):D.initial()}catch(e){storageWorks=false;return D.initial()}}
-let state=readState(),agentStand=null,agentSpeicherFehler=false;
-const agentLock=()=>navigator.locks;
+function readState(){try{if(S)return S.agentLesenState(localStorage);if(localStorage.getItem(D.storageKey+".agenten.v2"))throw Error("Fortschrittsspeicher fehlt");return D.sanitizeState(JSON.parse(localStorage.getItem(D.storageKey)||"null"))}catch(e){storageWorks=false;return D.initial()}}
+let state=readState(),agentStand=null,agentSpeicherFehler=false,loeschungOffen=false,speicherKette=Promise.resolve(),speicherNr=0,speicherOffen=0;
+let saveBase=D.sanitizeState(state);
+const agentLock=()=>S.agentKoordination(window.indexedDB);
 function agentStandAnwenden(neu){
- const anders=state.completedLessons.join("|")!==D.agentAnwenden(state.completedLessons,neu).join("|");
  const ersetzt=agentStand&&agentStand.epoch!==neu.epoch;
- agentStand=neu;state.completedLessons=D.agentAnwenden(state.completedLessons,neu);
- return anders||ersetzt;
+ const vorher=JSON.stringify(state);
+ if(neu.ersatz&&(ersetzt||speicherOffen===0))state=S.agentLesenState(localStorage);
+ agentStand=neu;state.completedLessons=S.agentAnwenden(state.completedLessons,neu);
+ if(speicherOffen===0)saveBase=D.sanitizeState(state);
+ return vorher!==JSON.stringify(state)||ersetzt;
 }
 function agentFehler(){
  agentSpeicherFehler=true;storageWorks=false;
  flash("Agenten-Fortschritt konnte nicht sicher gespeichert werden. Bitte erneut versuchen oder Browser-Tabs aktualisieren.");
 }
-try{agentStandAnwenden(await D.agentAktion(localStorage,agentLock()))}catch(e){agentFehler()}
+try{agentStandAnwenden(await S.agentAktion(localStorage,agentLock()))}catch(e){agentFehler()}
 window.addEventListener("storage",async e=>{
- if(e.key===null||e.key===D.storageKey&&e.newValue===null){
+ if(loeschungOffen||!S)return;
+ let ersetztVorhanden=false;try{ersetztVorhanden=Boolean(S.agentSnapshot(localStorage)?.ersatz)}catch(err){}
+ if(e.key===null||e.key===D.storageKey&&e.newValue===null&&!ersetztVorhanden){
   state=D.initial();agentStand=null;
-  try{agentStandAnwenden(await D.agentAktion(localStorage,agentLock(),"ersetzen",{ids:[]}));}catch(err){agentFehler()}
+  try{agentStandAnwenden(await S.agentAktion(localStorage,agentLock(),"ersetzen",{state:state,reset:true}));}catch(err){agentFehler()}
   refreshAgentFortschritt(true);return;
  }
- if(e.key===D.agentKey||e.key===D.storageKey){
+ if(e.key===S.agentKey||e.key===D.storageKey){
   try{
-   const neu=await D.agentAktion(localStorage,agentLock(),"lesen",{legacy:e.key===D.storageKey?D.agentAusLegacy(e.newValue):[]});
+   const neu=await S.agentAktion(localStorage,agentLock(),"lesen",{legacy:e.key===D.storageKey?S.agentAusLegacy(e.newValue):[]});
    const ersetzt=agentStand?.epoch!==neu.epoch;if(agentStandAnwenden(neu))refreshAgentFortschritt(ersetzt);
   }catch(err){agentFehler()}
  }
@@ -49,9 +54,33 @@ function flash(message){$("storageStatus").textContent=message}
 function save(){
  state.updatedAt=new Date().toISOString();
  try{
-  // Merge the current legacy value rather than the stale tab's copy.
-  if(agentStand)agentStandAnwenden(D.agentAktuell(localStorage));
-  localStorage.setItem(D.storageKey,JSON.stringify(state));
+  if(loeschungOffen||!S&&localStorage.getItem(D.storageKey+".agenten.v2"))throw Error("Lernstand nicht verfügbar");
+  if(agentStand){
+   const snapshot=S.agentAktuell(localStorage);
+   if(snapshot.epoch!==agentStand.epoch){
+    state=S.agentLesenState(localStorage);agentStandAnwenden(snapshot);
+    flash("Ein anderer Tab hat den Lernstand zurückgesetzt oder importiert. Bitte wiederhole deine Änderung.");renderDashboard();return false;
+   }
+   if(snapshot.ersatz){
+    const vorher=saveBase,danach=D.sanitizeState(state),epoch=snapshot.epoch,nr=++speicherNr;
+    saveBase=danach;speicherOffen++;
+    speicherKette=speicherKette.catch(()=>{}).then(async()=>{
+     try{
+      const neu=await S.agentAktion(localStorage,agentLock(),"speichern",{epoch,vorher,state:danach});
+      agentStand=neu;agentSpeicherFehler=false;storageWorks=true;
+     }catch(e){agentFehler()}
+     finally{
+      speicherOffen--;
+      if(nr===speicherNr&&!loeschungOffen){
+       try{const neu=S.agentAktuell(localStorage);agentStandAnwenden(neu);refreshAgentFortschritt(false);renderPaths();renderWayResults()}catch(e){agentFehler()}
+      }
+     }
+    });
+    renderDashboard();return true;
+   }
+   agentStandAnwenden(snapshot);
+  }
+  localStorage.setItem(D.storageKey,JSON.stringify(state));saveBase=D.sanitizeState(state);
   storageWorks=!agentSpeicherFehler;
  }catch(e){storageWorks=false;flash("Speichern ist in diesem Browser nicht möglich. Fortschritt ist nur bis zum Schließen dieser Seite verfügbar.")}
  renderDashboard();return storageWorks;
@@ -136,18 +165,22 @@ let raw;try{raw=JSON.parse(await file.text());if(raw===null||typeof raw!=="objec
 if(!confirm("Die gespeicherten Fortschritte und Favoriten auf diesem Gerät durch die Sicherung ersetzen?"))return;
 const neu=D.sanitizeState(raw);
 try{
- const snapshot=await D.agentAktion(localStorage,agentLock(),"ersetzen",{ids:neu.completedLessons});
- state=neu;agentStandAnwenden(snapshot);agentSpeicherFehler=false;
- const ok=save();refreshAgentFortschritt(true);renderPaths();renderWayResults();if(ok)flash("Die Sicherung wurde importiert.");
+ await speicherKette;const snapshot=await S.agentAktion(localStorage,agentLock(),"ersetzen",{state:neu});
+ // The entire replacement was committed in one snapshot. The old v1 value is not authoritative.
+ state=neu;agentStand=snapshot;agentStandAnwenden(snapshot);agentSpeicherFehler=false;loeschungOffen=false;
+ refreshAgentFortschritt(true);renderPaths();renderWayResults();flash("Die Sicherung wurde importiert.");
 }catch(err){agentFehler()}});
 $("clearState").addEventListener("click",async()=>{
  if(!confirm("Wirklich alle persönlichen Fortschritte und Favoriten dieses SD-Hub-Bereichs auf diesem Gerät löschen?"))return;
+ state=D.initial();loeschungOffen=true;agentStand=null;L?.lokalLeeren?.();
+ refreshAgentFortschritt(true);renderPaths();renderWayResults();
  try{
-  const snapshot=await D.agentAktion(localStorage,agentLock(),"ersetzen",{ids:[]});
-  state=D.initial();agentStandAnwenden(snapshot);agentSpeicherFehler=false;
-  // Write an empty v1 snapshot so other updated tabs distinguish this explicit reset from legacy deletion.
-  const ok=save();refreshAgentFortschritt(true);renderPaths();renderWayResults();if(ok)flash("Die lokalen SD-Hub-Daten wurden gelöscht.");
- }catch(e){agentFehler()}
+  await speicherKette;const snapshot=await S.agentAktion(localStorage,agentLock(),"ersetzen",{state:state,reset:true});
+  agentStand=snapshot;agentStandAnwenden(snapshot);agentSpeicherFehler=false;loeschungOffen=false;
+  // Removal is explicit, never performed during automatic migration.
+  localStorage.removeItem(D.storageKey);
+  refreshAgentFortschritt(true);flash("Die lokalen SD-Hub-Daten wurden gelöscht.");
+ }catch(e){loeschungOffen=true;agentFehler();flash("Lernstand auf dieser Seite geleert. Die Löschung im Browserspeicher konnte nicht vollständig gespeichert werden; bitte erneut versuchen.")}
 });
 if(!storageWorks&&!agentSpeicherFehler)flash("Private Browser-Einstellungen können die lokale Speicherung verhindern.");
 function downloadText(filename,text,type){const blob=new Blob([text],{type:type||"text/html;charset=utf-8"}),url=URL.createObjectURL(blob),a=mk("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
@@ -319,6 +352,7 @@ function lektionKurs(id){for(const [k,ids] of Object.entries(D.academyLessonIds)
 function datumText(d){return d.toLocaleDateString(document.documentElement.lang||"de-DE",{weekday:"long",day:"numeric",month:"long"})}
 function renderLernplatz(){
  const box=$("akLernplatz");if(!box||!L)return;box.replaceChildren();
+ L.agentBelege?.(agentStand?.belege||{},agentStand?.loeschEpoch||"",state.completedLessons);
  L.bereinigen(Object.keys(D.academyLessonIds));
  L.abgleichen(state.completedLessons,lektionKurs);
  // Lektionen von früher: Fragen erst aus den Kursdateien holen, dann neu zeichnen (keine geschätzte Zahl anzeigen)
@@ -326,7 +360,7 @@ function renderLernplatz(){
  if(offen.length){Promise.all(offen.map(k=>ladeKurs(k).then(c=>L.ausklappen(k,c.lessons)).catch(()=>L.verwerfen(k)))).then(()=>renderLernplatz());}
  const kopf=akNode("h3","","Dein Lernplatz",box);kopf.id="akLernplatzTitel";
  const grid=node("div","ak-lp-grid",undefined,box);
- const xp=state.completedLessons.length*100;let rang=RAENGE[0],next=null;
+ const xp=state.completedLessons.length*100-Object.values(agentStand?.belege||{}).reduce((n,b)=>n+100-b.xp,0);let rang=RAENGE[0],next=null;
  RAENGE.forEach((r,i)=>{if(xp>=r[0]){rang=r;next=RAENGE[i+1]||null}});
  // Lernausweis
  const aus=node("div","ak-lp ak-lp-ausweis",undefined,grid);akNode("span","ak-lp-label","Lernausweis",aus);
@@ -762,7 +796,7 @@ function lektionsQuiz(st,l,beiFertig,gewertet=()=>true,automatischeWiederholung=
 }
 function lektionsAbschluss(st,l,extra){
  const w=st.seite("Das merkst du dir").el;
- if(state.completedLessons.includes(l.id)){const b=akNode("p","ak-xp",L&&L.hilfeStufe(l.id)>=3?"🏆 Lektion geschafft · +50 XP (mit Lösung)":"🏆 Lektion geschafft · +100 XP",w);b.setAttribute("role","status");akNode("p","hint","Dein Stand: "+(state.completedLessons.length*100)+" XP",w)}
+ if(state.completedLessons.includes(l.id)){const b=akNode("p","ak-xp",(agentStand?.belege?.[l.id]?.xp===50||!agentStand?.belege?.[l.id]&&L&&L.hilfeStufe(l.id)>=3)?"🏆 Lektion geschafft · +50 XP (mit Lösung)":"🏆 Lektion geschafft · +100 XP",w);b.setAttribute("role","status");akNode("p","hint","Dein Stand: "+(state.completedLessons.length*100)+" XP",w)}
  akNode("h5","","Das merkst du dir",w);const ul=akNode("ul","",undefined,w);l.merke.forEach(x=>mitCode(akNode("li","",undefined,ul),x));
  if(Array.isArray(l.quellen)&&l.quellen.length){akNode("h5","","Weiterlernen (kostenlos)",w);const ql=akNode("ul","",undefined,w);
   for(const q of l.quellen){const url=academySourceUrl(q.url);if(!url)continue;const li=akNode("li","",undefined,ql),a=akNode("a","",q.titel+" ↗",li);a.href=url.href;a.target="_blank";a.rel="noopener noreferrer";if(q.info)akNode("small",""," · "+q.info,li)}}
@@ -939,10 +973,10 @@ function renderProgrammLektion(l){
    if(!agentGeprueft||!quizFertig())return;
    speichertAgent=true;const gen=generation;
    try{
-    const neu=await D.agentAktion(localStorage,agentLock(),"fertig",{id:l.id,epoch:gepruefterEpoch,gueltig:()=>gen===generation&&agentGeprueft});
+    const neu=await S.agentAktion(localStorage,agentLock(),"fertig",{id:l.id,epoch:gepruefterEpoch,tag:L?.lerntag?.()??Math.floor(Date.now()/86400000),xp:L&&L.hilfeStufe(l.id)>=3?50:100,gueltig:()=>gen===generation&&agentGeprueft&&!loeschungOffen});
     agentStandAnwenden(neu);agentSpeicherFehler=false;
-    try{if(L)L.geschafft("ki-agenten",l)}catch(e){}
-    save();renderCourses();
+    // XP receipts are persisted atomically with the completion and derived on every render.
+    if(!neu.ersatz)save();else renderDashboard();renderCourses();
    }catch(e){agentFehler();akNode("p","code-error","Fortschritt nicht gespeichert. Bitte erneut ausführen und prüfen.",checks);auf.sperren(true)}
    finally{speichertAgent=false}
   }else{state.completedLessons.push(l.id);save();renderCourses()}

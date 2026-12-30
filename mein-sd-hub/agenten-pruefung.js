@@ -33,8 +33,13 @@ for _nr, _test in enumerate(_d["tests"]):
         _werte = _test.get("values", {})
         _getroffen = set()
         for _stmt in _baum.body:
-            if isinstance(_stmt, ast.Assign) and len(_stmt.targets) == 1 and isinstance(_stmt.targets[0], ast.Name):
-                _name = _stmt.targets[0].id
+            _ziel = None
+            if isinstance(_stmt, ast.Assign) and len(_stmt.targets) == 1:
+                _ziel = _stmt.targets[0]
+            elif isinstance(_stmt, ast.AnnAssign) and _stmt.value is not None:
+                _ziel = _stmt.target
+            if isinstance(_ziel, ast.Name):
+                _name = _ziel.id
                 if _name in _werte and _name not in _getroffen:
                     _stmt.value = ast.parse(repr(_werte[_name]), mode="eval").body
                     _getroffen.add(_name)

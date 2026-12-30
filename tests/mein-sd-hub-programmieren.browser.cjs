@@ -191,6 +191,7 @@ async function raumZu(page){if(await page.evaluate(()=>document.body.classList.c
   await concurrent.close();
   // Real browser tabs: legacy completion, stale overwrite, explicit clearing.
   const share=await browser.newContext({locale:"de-DE"});
+  await share.addInitScript(()=>Object.defineProperty(navigator,"locks",{value:undefined}));
   const aktuell=await share.newPage(),alt=await share.newPage();
   await aktuell.goto(base+"/mein-sd-hub/#akademie",{waitUntil:"load"});
   await aktuell.locator('#akBereiche [data-wert="Python & KI"]').click();
@@ -204,6 +205,18 @@ async function raumZu(page){if(await page.evaluate(()=>document.body.classList.c
   await aktuell.reload();await aktuell.locator('#akBereiche [data-wert="Python & KI"]').click();
   assert.match(await aktuell.locator('[data-kurs="ki-agenten"] .progress-label').innerText(),/0 \/ 8/);
   await share.close();
+  // Clearing in-memory progress must still work when a storage write fails.
+  const failClear=await browser.newPage({locale:"de-DE"});
+  await failClear.addInitScript(()=>localStorage.setItem("sdhub.personal.v1",JSON.stringify({version:1,completedLessons:["g-1"],nickname:"Test"})));
+  await failClear.goto(base+"/mein-sd-hub/",{waitUntil:"load"});
+  await failClear.locator('[data-tab="uebersicht"]').click();
+  await failClear.waitForFunction(()=>document.querySelector("#statLessons")?.textContent==="1");
+  await failClear.evaluate(()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==="sdhub.personal.v1.agenten.v2")throw Error("Quota");return set.call(this,k,v)}});
+  failClear.once("dialog",d=>d.accept());await failClear.locator("#clearState").click();
+  await failClear.waitForFunction(()=>document.querySelector("#storageStatus")?.textContent.includes("konnte nicht vollständig"));
+  assert.equal(await failClear.locator("#statLessons").innerText(),"0");
+  assert.equal(await failClear.evaluate(()=>JSON.parse(localStorage.getItem("sdhub.personal.v1")).completedLessons[0]),"g-1");
+  await failClear.close();
   // The new script can be missing on an older offline cached page.
   const fehlend=await browser.newPage({locale:"de-DE"});
   await fehlend.route("**/agenten-pruefung.js*",route=>route.abort());

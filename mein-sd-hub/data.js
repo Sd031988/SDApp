@@ -94,42 +94,7 @@ function sanitizeState(input){const s=initial();if(!input||typeof input!=="objec
  s.nickname=cleanString(input.nickname,40).replace(/[<>]/g,"");
  s.updatedAt=cleanString(input.updatedAt,32);
  return s}
-// A single atomic snapshot, guarded across updated tabs. Legacy tabs may only
-// write v1; after an explicit replacement, omitted IDs are blocked from legacy re-import.
-const agentKey=storageKey+".agenten.v2",agentIds=academyLessonIds["ki-agenten"];
-function agentAusLegacy(raw){if(!raw)return [];try{return sanitizeState(JSON.parse(raw)).completedLessons.filter(id=>agentIds.includes(id))}catch(e){return []}}
-function agentSnapshot(storage){
- const raw=storage.getItem(agentKey);if(!raw)return null;
- const v=JSON.parse(raw);
- if(!v||typeof v.epoch!=="string"||!Array.isArray(v.ids)||!Array.isArray(v.blockiert))throw Error("Ungültiger Agenten-Fortschritt");
- return {epoch:v.epoch,ids:uniqueAllowed(v.ids,agentIds,agentIds.length),blockiert:uniqueAllowed(v.blockiert,agentIds,agentIds.length)};
-}
-function agentAnwenden(stand,aufnahme){return [...stand.filter(id=>!agentIds.includes(id)),...aufnahme.ids]}
-function agentAktuell(storage){
- const snapshot=agentSnapshot(storage),legacy=agentAusLegacy(storage.getItem(storageKey));
- if(!snapshot)return {epoch:"",ids:legacy,blockiert:[]};
- return {...snapshot,ids:agentIds.filter(id=>snapshot.ids.includes(id)||(legacy.includes(id)&&!snapshot.blockiert.includes(id)))};
-}
-async function agentAktion(storage,locks,aktion="lesen",options={}){
- if(!locks||typeof locks.request!=="function")throw Error("Tabübergreifendes Speichern nicht verfügbar");
- return locks.request(agentKey,()=>{
-  const alte=agentSnapshot(storage),aktuell=agentAktuell(storage);
-  let neu={...aktuell,epoch:aktuell.epoch||String(Date.now())+"-"+Math.random()};
-  if(aktion==="ersetzen"){
-   const ids=uniqueAllowed(options.ids,agentIds,agentIds.length);
-   neu={epoch:String(Date.now())+"-"+Math.random(),ids,blockiert:agentIds.filter(id=>!ids.includes(id))};
-  }else if(aktion==="fertig"){
-   if(!alte||options.epoch!==alte.epoch||!agentIds.includes(options.id)||options.gueltig?.()===false)throw Error("Lernfortschritt verändert; bitte erneut prüfen");
-   neu.ids=agentIds.filter(id=>neu.ids.includes(id)||id===options.id);
-  }else if(aktion==="lesen"){
-   neu.ids=agentIds.filter(id=>neu.ids.includes(id)||((options.legacy||[]).includes(id)&&!neu.blockiert.includes(id)));
-  }else throw Error("Unbekannte Aktion");
-  const wert=JSON.stringify(neu);
-  if(storage.getItem(agentKey)!==wert)storage.setItem(agentKey,wert); // atomic or throws; no partial keys
-  return neu;
- });
-}
-const api={items,goals,academy,academyLessonIds,paths,phrases,projects,normalize,recommend,storageKey,initial,sanitizeState,pruefeCode,agentKey,agentSnapshot,agentAusLegacy,agentAnwenden,agentAktuell,agentAktion};
+const api={items,goals,academy,academyLessonIds,paths,phrases,projects,normalize,recommend,storageKey,initial,sanitizeState,pruefeCode};
 root.SDPersonalData=api;
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
