@@ -17,6 +17,7 @@ function agentSnapshot(storage){
  const raw=storage.getItem(agentKey);if(raw===null)return null;
  const v=JSON.parse(raw);
  if(!v||typeof v.epoch!=="string"||!Array.isArray(v.ids)||!Array.isArray(v.blockiert))throw Error("Ungültiger Agenten-Fortschritt");
+ if(v.ersatz!=null&&(typeof v.ersatz!=="object"||Array.isArray(v.ersatz)||!["completedLessons","completedSteps","favorites","recent"].every(k=>Array.isArray(v.ersatz[k]))||typeof v.ersatz.nickname!=="string"||typeof v.ersatz.updatedAt!=="string"))throw Error("Ungültiger persönlicher Lernstand");
  const ids=uniqueAllowed(v.ids,agentIds,agentIds.length),belege=validBelege(ids,v.belege);
  return {epoch:v.epoch,ids,blockiert:uniqueAllowed(v.blockiert,agentIds,agentIds.length),belege,ersatz:v.ersatz?sanitizeState(v.ersatz):null,loeschEpoch:typeof v.loeschEpoch==="string"?v.loeschEpoch:""};
 }
@@ -119,7 +120,20 @@ async function agentReset(storage,locks){
  const result=await agentAktion(storage,locks,"ersetzen",{state:D.initial(),reset:true});
  storage.removeItem(storageKey);return result;
 }
-const api={agentReset,agentKey,agentSnapshot,agentAusLegacy,agentAnwenden,agentAktuell,agentAktion,agentLesenState,agentKoordination};
+// Read the current completion IDs and receipts together under the same mutex.
+function agentSicherungLesen(storage,optionen={}){
+ const stand=agentAktuell(storage);let state=agentLegacy(storage,stand);
+ if(optionen.ungespeichert){
+  if(optionen.epoch!==stand.epoch)throw Error("Lernstand wurde ersetzt");
+  state=zustandAenderungen(state,optionen.vorher,optionen.state);
+ }
+ state.completedLessons=agentAnwenden(state.completedLessons,stand);
+ return {...state,version:1,agentenBelege:stand.belege};
+}
+async function agentSicherung(storage,locks,optionen={}){
+ return locks.request(agentKey,()=>agentSicherungLesen(storage,optionen));
+}
+const api={agentSicherungLesen,agentSicherung,agentReset,agentKey,agentSnapshot,agentAusLegacy,agentAnwenden,agentAktuell,agentAktion,agentLesenState,agentKoordination};
 root.SDAgentSpeicher=api;
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);

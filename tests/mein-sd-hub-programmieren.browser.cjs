@@ -234,6 +234,16 @@ async function raumZu(page){if(await page.evaluate(()=>document.body.classList.c
   await aktuell.locator("#wayResults .star").first().click();
   await aktuell.waitForFunction(()=>SDAgentSpeicher.agentLesenState(localStorage).nickname==="Nicht verloren");
   assert.ok(await aktuell.evaluate(()=>SDAgentSpeicher.agentLesenState(localStorage).favorites.length>0));
+  // Two changes are queued synchronously: second one must undo first after it commits.
+  await aktuell.locator('[data-tab="uebersicht"]').click();
+  await aktuell.evaluate(()=>{
+   const real=SDAgentSpeicher.agentAktion;window.doneSaves=0;
+   SDAgentSpeicher.agentAktion=async(...args)=>{const res=await real(...args);if(args[2]==="speichern")window.doneSaves++;return res};
+   const input=document.querySelector("#nickname");
+   for(const name of ["Zwischenwert","Nicht verloren"]){input.value=name;input.dispatchEvent(new Event("input",{bubbles:true}))}
+  });
+  await aktuell.waitForFunction(()=>window.doneSaves===2);
+  assert.equal(await aktuell.evaluate(()=>SDAgentSpeicher.agentLesenState(localStorage).nickname),"Nicht verloren");
   await share.close();
   // Clearing in-memory progress must still work when a storage write fails.
   const failClear=await browser.newPage({locale:"de-DE"});
@@ -247,6 +257,17 @@ async function raumZu(page){if(await page.evaluate(()=>document.body.classList.c
   assert.equal(await failClear.locator("#statLessons").innerText(),"0");
   assert.equal(await failClear.evaluate(()=>JSON.parse(localStorage.getItem("sdhub.personal.v1")).completedLessons[0]),"g-1");
   await failClear.close();
+  // Corrupt authoritative data must not erase the existing repetition cards.
+  const corrupt=await browser.newPage({locale:"de-DE"});
+  await corrupt.addInitScript(()=>{
+   localStorage.setItem("sdhub.personal.v1.agenten.v2","defekt");
+   const learning={v:1,k:{"agent-1:0":{k:"ki-agenten",b:1,d:20000}},p:{},l:{"agent-1":{h:0,g:1}},t:{},z:null,epoch:""};
+   window.oldLearning=JSON.stringify(learning);localStorage.setItem("sdhub.akademie.lernen.v1",window.oldLearning);
+  });
+  await corrupt.goto(base+"/mein-sd-hub/#akademie",{waitUntil:"load"});
+  await corrupt.waitForFunction(()=>document.querySelector("#akLernplatz")?.textContent.includes("vorübergehend nicht verfügbar"));
+  assert.equal(await corrupt.evaluate(()=>localStorage.getItem("sdhub.akademie.lernen.v1")),await corrupt.evaluate(()=>window.oldLearning));
+  await corrupt.close();
   // The new script can be missing on an older offline cached page.
   const fehlend=await browser.newPage({locale:"de-DE"});
   await fehlend.route("**/agenten-pruefung.js*",route=>route.abort());
@@ -256,6 +277,10 @@ async function raumZu(page){if(await page.evaluate(()=>document.body.classList.c
   await fehlend.locator(".ak-seite:not([hidden]) .code-pruefen").click();
   await fehlend.locator("button",{hasText:"Ohne Programmprüfung weiterlernen"}).click();
   assert.equal(await fehlend.locator(".ak-step-nav .ak-weiter").isDisabled(),false);
+  await fehlend.locator(".ak-step-nav .ak-weiter:not([disabled])").click();
+  await quizLoesen(fehlend,"ki-agenten",0);await zuSeite(fehlend,"Das merkst du dir");
+  assert.equal(await fehlend.locator(".ak-xp").count(),0);
+  assert.ok(!(await fehlend.evaluate(()=>SDAgentSpeicher.agentLesenState(localStorage))).completedLessons.includes("agent-1"));
   await fehlend.close();
   assert.deepEqual(errors.filter(e=>!/ResizeObserver/.test(e)),[]);
   console.log("Akademie Programmieren: OK"+(process.env.SD_OFFLINE?" (ohne echten Python-Lauf)":""));

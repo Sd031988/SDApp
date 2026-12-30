@@ -680,3 +680,23 @@ test("Agenten-Review: korrupter autoritativer Snapshot wird nicht durch alte pri
  assert.deepEqual(restored.belege,{"agent-2":{tag:20000,xp:50}});
  assert.deepEqual(speicher.agentSnapshot(storage).belege,restored.belege);
 });
+
+test("Agenten-Review: Sicherung enthält aktuelle Belege und lokale ausstehende Änderungen",async()=>{
+ const mem=new Map(),storage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
+ const locks={request:(_,fn)=>Promise.resolve().then(fn)};
+ const stand=await speicher.agentAktion(storage,locks,"ersetzen",{state:{nickname:"Alt"}});
+ const vorher=speicher.agentLesenState(storage);
+ await speicher.agentAktion(storage,locks,"fertig",{id:"agent-1",epoch:stand.epoch,tag:20000,xp:50});
+ const backup=await speicher.agentSicherung(storage,locks,{ungespeichert:true,epoch:stand.epoch,vorher,state:{...vorher,nickname:"Neu"}});
+ assert.equal(backup.nickname,"Neu");assert.deepEqual(backup.completedLessons,["agent-1"]);assert.deepEqual(backup.agentenBelege,{"agent-1":{tag:20000,xp:50}});
+ const reset=await speicher.agentReset(storage,locks);assert.notEqual(reset.epoch,stand.epoch);
+ await assert.rejects(speicher.agentSicherung(storage,locks,{ungespeichert:true,epoch:stand.epoch,vorher,state:backup}));
+});
+test("Agenten-Review: fehlerhafte Ersatzstruktur wird als beschädigt erkannt",()=>{
+ const memory=new Map(),storage={getItem:k=>memory.get(k)??null};
+ memory.set(data.storageKey,JSON.stringify({nickname:"Nicht verlieren"}));
+ for(const ersatz of ["kaputt",[],{},true,{completedLessons:[]}]){
+  memory.set(speicher.agentKey,JSON.stringify({epoch:"a",ids:[],blockiert:[],ersatz}));
+  assert.throws(()=>speicher.agentLesenState(storage));
+ }
+});

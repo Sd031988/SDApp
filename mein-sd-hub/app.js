@@ -19,7 +19,7 @@ const REC=window.SpeechRecognition||window.webkitSpeechRecognition;
 let recognizer=null,storageWorks=true;
 let appFilter="Alle",appSearch="";
 function readState(){try{if(S)return S.agentLesenState(localStorage);if(localStorage.getItem(D.storageKey+".agenten.v2"))throw Error("Fortschrittsspeicher fehlt");return D.sanitizeState(JSON.parse(localStorage.getItem(D.storageKey)||"null"))}catch(e){storageWorks=false;return D.initial()}}
-let state=readState(),agentStand=null,agentSpeicherFehler=false,loeschungOffen=false,speicherKette=Promise.resolve(),speicherNr=0,speicherOffen=0,ungespeichert=false;
+let state=readState(),agentStand=null,agentSpeicherFehler=false,loeschungOffen=false,speicherKette=Promise.resolve(),speicherNr=0,speicherOffen=0,ungespeichert=false,agentStandVerlaesslich=false;
 let saveBase=D.sanitizeState(state);
 const agentLock=()=>S.agentKoordination(window.indexedDB);
 function agentStandAnwenden(neu){
@@ -27,12 +27,12 @@ function agentStandAnwenden(neu){
  const vorher=JSON.stringify(state);
  if(ersetzt)ungespeichert=false;
  if(ersetzt||speicherOffen===0&&!ungespeichert)state=S.agentLesenState(localStorage);
- agentStand=neu;state.completedLessons=S.agentAnwenden(state.completedLessons,neu);
+ agentStand=neu;agentStandVerlaesslich=true;state.completedLessons=S.agentAnwenden(state.completedLessons,neu);
  if(ersetzt||speicherOffen===0&&!ungespeichert)saveBase=D.sanitizeState(state);
  return vorher!==JSON.stringify(state)||ersetzt;
 }
 function agentFehler(){
- agentSpeicherFehler=true;storageWorks=false;
+ agentSpeicherFehler=true;storageWorks=false;agentStandVerlaesslich=false;
  flash("Agenten-Fortschritt konnte nicht sicher gespeichert werden. Bitte erneut versuchen oder Browser-Tabs aktualisieren.");
 }
 try{agentStandAnwenden(await S.agentAktion(localStorage,agentLock()))}catch(e){agentFehler()}
@@ -71,8 +71,9 @@ function save(){
     ungespeichert=true;speicherOffen++;
     speicherKette=speicherKette.catch(()=>{}).then(async()=>{
      try{
+      // Read the baseline at queue execution, after the previous commit (not at enqueue).
       const neu=await S.agentAktion(localStorage,agentLock(),"speichern",{epoch,vorher:saveBase,state:danach});
-      saveBase=danach;agentStand=neu;const warFehler=agentSpeicherFehler;agentSpeicherFehler=false;storageWorks=true;
+      saveBase=danach;agentStand=neu;agentStandVerlaesslich=true;const warFehler=agentSpeicherFehler;agentSpeicherFehler=false;storageWorks=true;
       if(warFehler&&nr===speicherNr)flash("Die Änderungen wurden gespeichert.");
       if(nr===speicherNr)ungespeichert=false;
      }catch(e){agentFehler()}
@@ -163,7 +164,24 @@ else recent.forEach(it=>$("recentList").append(simpleLink(it)));
 renderApps();
 }
 $("nickname").addEventListener("input",e=>{state.nickname=e.target.value.slice(0,40).replace(/[<>]/g,"");save()});
-$("exportState").addEventListener("click",()=>downloadText("mein-sd-hub-sicherung.json",JSON.stringify({...state,version:1,agentenBelege:agentStand?.belege||{}},null,2),"application/json;charset=utf-8"));
+$("exportState").addEventListener("click",async()=>{
+ try{
+  await speicherKette;
+  let backup;
+  if(S){
+   const optionen={ungespeichert,epoch:agentStand?.epoch,vorher:saveBase,state};
+   try{backup=await S.agentSicherung(localStorage,agentLock(),optionen)}
+   catch(e){
+    // Read-only rescue export, never a fallback for writes; malformed data still throws.
+    backup=S.agentSicherungLesen(localStorage,optionen);
+    flash("Sicherung ohne Tab-Abgleich: zuletzt lesbarer Lernstand. Bitte Browser-Einstellungen prüfen.");
+   }
+  }
+  else if(!localStorage.getItem(D.storageKey+".agenten.v2")&&storageWorks)backup={...state,version:1};
+  else throw Error("Lernstand nicht verfügbar");
+  downloadText("mein-sd-hub-sicherung.json",JSON.stringify(backup,null,2),"application/json;charset=utf-8");
+ }catch(e){flash("Der Lernstand konnte nicht sicher gelesen werden. Die Sicherung wurde nicht erstellt. Bitte Browser-Einstellungen prüfen oder Tabs aktualisieren.")}
+});
 $("importState").addEventListener("click",()=>$("importFile").click());
 $("importFile").addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];e.target.value="";if(!file)return;
 if(file.size>256000){flash("Diese Datei ist zu groß. Bitte wähle eine gültige SD-Hub-Sicherung.");return}
@@ -356,6 +374,7 @@ function lektionKurs(id){for(const [k,ids] of Object.entries(D.academyLessonIds)
 function datumText(d){return d.toLocaleDateString(document.documentElement.lang||"de-DE",{weekday:"long",day:"numeric",month:"long"})}
 function renderLernplatz(){
  const box=$("akLernplatz");if(!box||!L)return;box.replaceChildren();
+ if((!agentStandVerlaesslich&&(S||!storageWorks))||loeschungOffen){akNode("p","message","Lernstand vorübergehend nicht verfügbar. Wiederholungsdaten bleiben unverändert.",box);return;}
  L.agentBelege?.(agentStand?.belege||{},agentStand?.loeschEpoch||"",state.completedLessons);
  L.bereinigen(Object.keys(D.academyLessonIds));
  L.abgleichen(state.completedLessons,lektionKurs);

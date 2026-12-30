@@ -245,6 +245,10 @@ for(const width of [320,390,1300]){
   assert.equal(await c1.locator(".ak-lesson-quiz .answers button").count(),3);
   await c1.locator(".ak-lesson-quiz .answers button").nth(correctIndex).click();
   await c1.locator(".ak-lesson-quiz button.btn").click();
+  if(questionIndex<2){
+   const backup=await c1.evaluate(()=>SDAgentSpeicher.agentSicherung(localStorage,SDAgentSpeicher.agentKoordination(indexedDB)));
+   assert.ok(!backup.completedLessons.includes("d-1"),"Kein Abschluss vor der dritten Antwort");
+  }
  }
  await c1.waitForFunction(()=>Array.from({length:localStorage.length},(_,i)=>localStorage.getItem(localStorage.key(i))).some(raw=>{try{return JSON.parse(raw).completedLessons?.includes("d-1")}catch{return false}}));
  assert.equal(await c1.evaluate(()=>Array.from({length:localStorage.length},(_,i)=>localStorage.getItem(localStorage.key(i))).some(raw=>{try{return JSON.parse(raw).completedLessons?.includes("d-1")}catch{return false}})),true,"C1 speichert den Abschluss erst nach allen drei richtigen Antworten");
