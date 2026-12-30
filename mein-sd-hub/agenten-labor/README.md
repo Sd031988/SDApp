@@ -1,0 +1,52 @@
+# Dein erster Agent mit einem echten lokalen Modell (freiwillige Vertiefung)
+
+Nach dem deutschen KI-Agenten-Kurs kennst du die Komponenten. Das Zusatzprojekt
+`mini-agent.py` verbindet sie. Es verwendet ausschließlich eine feste künstliche Preisfrage
+und keine fremden Konten, Urheberdaten, Dateien, Eingaben oder Zugangsschlüssel.
+
+## 1. Erst ohne Modell
+Lade die Python-Datei herunter. Kopiere sie in ein neues Testprojekt, zum Beispiel im
+SD Code-Studio. Klicke Ausführen. Alternativ öffne eine lokale Python-Konsole im
+Ordner und starte `python mini-agent.py` (auf manchen Systemen `python3`).
+Du solltest als bestätigtes Werkzeugergebnis 6 Euro sehen. Das ist noch keine echte KI,
+sondern eine Testfunktion, die eine Modellantwort nachstellt.
+
+Finde die Funktion `preis`. Erkläre selbst, wie die Menge in Euro umgerechnet wird.
+Ändere den Preis auf 3 Euro, teste erneut und erwarte 9 Euro. Prüfe danach, was bei einer
+unerlaubten Menge oder einem unbekannten Werkzeug passiert. Der Status muss „abgelehnt“
+sein. Erweitere nie die erlaubten Funktionen auf beliebige Terminalbefehle.
+
+## 2. Optional am eigenen Computer mit lokalem Ollama
+Der Browser-Durchlauf bleibt der kostenlose Testmodus. Für die echte Modellausführung
+benötigst du separat eine lokale Python-Umgebung, laufendes Ollama und ein bereits
+installiertes **lokales** Modell mit Tool-Calling-Unterstützung. Schalte Cloud-Funktionen
+in Ollama bewusst ab und verwende ausschließlich künstliche Daten. Keine Ports ins
+Netzwerk öffnen, keine API-Schlüssel erforderlich.
+
+Mit `ollama list` siehst du die installierten Modelle. Kopiere den exakten Namen des
+lokalen Modells, nicht eines Cloud-Modells. Im lokalen Terminal startest du:
+
+```
+python mini-agent.py --lokales-modell MODELLNAME
+```
+
+Ersetze MODELLNAME durch den Namen aus deiner Liste. Falls kein geeignetes Modell
+vorhanden ist oder Ollama nicht antwortet, bricht das Programm verständlich ab.
+Das Skript lädt nicht automatisch Modelle herunter. Die Modellantwort ist nicht
+deterministisch; vergleiche jede Antwort mit dem tatsächlich ausgeführten Werkzeug.
+Das Beispiel verarbeitet nur die Testfrage, die im Code steht. Nicht für echte
+Kundendaten oder freie Online-Aktionen verwenden.
+
+## 3. Dein nächster eigener Versuch
+- Erweitere den Testrechner um einen zweiten erlaubten, rein lesenden Befehl für den
+  künstlichen Warenbestand. Schreibe dafür den passenden Test, bevor du den Agenten änderst.
+- Wie verhält sich der Agent, wenn das Modell kein Werkzeug aufruft?
+- Erfindet er einen Namen? Prüfe, dass die Positivliste ihn abweist.
+- Teste das Schrittlimit und bestätige, dass kein Ergebnis fälschlich als erledigt gilt.
+
+Diese Vertiefung ist kein fertiges Produkt. Der Modellanschluss muss auf der konkreten
+Hardware ausprobiert werden. Die SD Akademie kann das reale lokale Modell nicht
+automatisch im Browser starten.
+
+Offizielle Dokumentation: https://docs.ollama.com/capabilities/tool-calling und
+https://docs.ollama.com/quickstart

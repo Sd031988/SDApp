@@ -28,6 +28,7 @@
 
   // je Kurs: _kurs = Video zum ganzen Kurs (wenn eine Lektion kein eigenes hat), sonst Lektions-ID → Videos
   const DATEN = {
+    "ki-agenten": {_kurs: [V("yN2iYWbwFFs", "KI-Agenten für Einsteiger: Grundlagen auf Deutsch (Jonas Keil)"), V("OhI005_aJkA", "AI Agents for Beginners: Lektionen 1–10 (Microsoft Developer, Englisch)")]},
     "german": {_kurs: [NICO_A1],
       "g-1": [V("h1YIcXjQx8k", "Deutsch lernen A1: Begrüßung und sich vorstellen (Dialoge für Anfänger)")],
       "g-2": [V("7cP9dSC5-WQ", "Im Supermarkt (Deutsch A1 – German lesson for beginners)")],

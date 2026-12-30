@@ -4,6 +4,10 @@
 (function(root){
 "use strict";
 const K=[
+ {"uni":"Microsoft","kurz":"MS","titel":"AI Agents for Beginners: KI-Agenten entwickeln","anbieter":"Microsoft Learn / GitHub","url":"https://github.com/microsoft/ai-agents-for-beginners/blob/main/translations/de/README.md","bereich":"Python & KI","stufe":"Einsteiger","sprache":"Deutsche Übersetzung","kosten":"frei","video":true,"hinweis":"Kursmaterial kostenlos. Für manche Praxisbeispiele können Cloud-Dienste oder API-Kosten anfallen."},
+ {"uni":"Hugging Face","kurz":"HF","titel":"AI Agents Course: Werkzeuge und Agenten","anbieter":"Hugging Face Learn","url":"https://huggingface.co/learn/agents-course/en/unit0/introduction","bereich":"Python & KI","stufe":"Fortgeschritten","sprache":"Englisch","kosten":"frei","video":false,"hinweis":"Kostenlose Lerninhalte und Kurszertifikat nach den Anbieterbedingungen. Externe Modell- oder Hosting-Nutzung kann Kosten verursachen."},
+ {"uni":"OpenAI","kurz":"OA","titel":"Building agents: Agenten planen und aufbauen","anbieter":"OpenAI Academy","url":"https://academy.openai.com/en/public/clubs/builders-etkn1/externals/building-agents-2025-08-18","bereich":"Python & KI","stufe":"Aufbau","sprache":"Englisch","kosten":"frei","video":true,"hinweis":"Öffentliches Lernmaterial. API-Aufrufe außerhalb der Leselektionen können kostenpflichtig sein; kein API-Schlüssel für den SD-Hub-Einstieg erforderlich."},
+
  {uni:"Harvard University",kurz:"HU",titel:"CS50x: Einführung in die Informatik",anbieter:"cs50.harvard.edu",url:"https://cs50.harvard.edu/x/",bereich:"Programmieren",stufe:"Einsteiger",sprache:"Englisch, Untertitel",kosten:"frei",video:true},
  {uni:"Harvard University",kurz:"HU",titel:"CS50P: Programmieren mit Python",anbieter:"cs50.harvard.edu",url:"https://cs50.harvard.edu/python/",bereich:"Python & KI",stufe:"Einsteiger",sprache:"Englisch, Untertitel",kosten:"frei",video:true},
  {uni:"Harvard University",kurz:"HU",titel:"CS50 AI: Künstliche Intelligenz mit Python",anbieter:"cs50.harvard.edu",url:"https://cs50.harvard.edu/ai/",bereich:"Python & KI",stufe:"Fortgeschritten",sprache:"Englisch, Untertitel",kosten:"frei",video:true},

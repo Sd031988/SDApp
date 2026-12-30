@@ -23,6 +23,14 @@ async function raumZu(page){if(await page.evaluate(()=>document.body.classList.c
   assert.deepEqual(await page.locator("#akBereiche .ak-fak b").allInnerTexts(),["Deutsch","Computer & Internet","Programmieren","Python & KI","C++ & Rust","Cybersecurity"]);
   assert.equal(await page.locator("#courses button.course").count(),0,"Eingang ohne Kursliste");
   assert.equal(await page.locator("#akUni").isVisible(),false,"Eingang ohne Uni-Liste");
+  await page.locator('[data-ak-ziel="agenten"]').click();
+  assert.equal(await page.locator("#akEinstiegKurs").innerText(),"KI-Agenten selbst bauen");
+  await page.locator("#akEinstiegStart").click();
+  await page.locator("#courseHeading",{hasText:"KI-Agenten selbst bauen"}).waitFor();
+  assert.equal(await page.locator('a[download="mini-agent.py"]').getAttribute("href"),"./agenten-labor/mini-agent.py");
+  await raumZu(page);
+  await page.locator('[data-ak-ziel="programmieren"]').click();
+
   // Profi-Katalog: Kennzahlen, Suche, Universitätskurse mit Kostenhinweis
   assert.equal(await page.locator("#akStats .ak-stat").count(),5);
   await page.locator("#akSuche").fill("Ownership");
@@ -31,13 +39,22 @@ async function raumZu(page){if(await page.evaluate(()=>document.body.classList.c
   // Fakultät: eigene Seite mit Kursen, Videos und passenden Uni-Kursen; zurück zum Eingang
   await page.locator('#akBereiche [data-wert="Python & KI"]').click();
   assert.equal(await page.locator("#akFakKopf h3").innerText(),"Python & KI");
-  assert.equal(await page.locator("#courses button.course").count(),3);
+  assert.equal(await page.locator("#courses button.course").count(),4);
   assert.ok(await page.locator("#akFakVideos .kv-start").count()>=3,"Videos der Fakultät");
   assert.equal(await page.locator("#akFakVideos iframe").count(),0,"kein YouTube vor dem Klick");
   const uniPy=await page.evaluate(()=>window.SDUniKatalog.filter(k=>k.bereich==="Python & KI").length);
   assert.equal(await page.locator("#akUniGrid .ak-uni-karte").count(),uniPy);
+  for(const provider of ["Microsoft Learn / GitHub","Hugging Face Learn","OpenAI Academy"]){
+   const card=page.locator("#akUniGrid .ak-uni-karte").filter({hasText:provider});
+   assert.equal(await card.count(),1,provider);assert.match(await card.locator("a").getAttribute("href"),/^https:\/\//);
+   assert.equal(await card.locator("a").getAttribute("rel"),"noopener noreferrer");
+   assert.ok(await card.locator(".ak-kosten").isVisible());
+  }
+  assert.equal(await page.locator("#akUniGrid iframe").count(),0);
+  assert.equal(await page.locator('button.course[data-kurs="ki-agenten"]').count(),1);
+
   assert.ok(await page.locator("#akUniGrid .ak-kosten").count()>=1,"Coursera-Kostenhinweis fehlt");
-  await page.locator("#akUniFilter button",{hasText:"Komplett kostenlos"}).click();
+  await page.locator("#akUniFilter button",{hasText:"Kursmaterial kostenlos"}).click();
   assert.equal(await page.locator("#akUniGrid .ak-vorschau").count(),0);
   await page.locator("#akFakKopf button",{hasText:"Alle Fakultäten"}).click();
   assert.equal(await page.locator("#akBereiche").isVisible(),true,"zurück am Eingang");
@@ -93,6 +110,34 @@ async function raumZu(page){if(await page.evaluate(()=>document.body.classList.c
   await Promise.all([page.waitForURL(/studio\/index\.html\?projekt=/,{timeout:20000}),page.locator(".code-lesson button",{hasText:"Im Code-Studio öffnen"}).click()]);
   const projekt=await page.evaluate(()=>new Promise(r=>{const q=indexedDB.open("sdCodeStudio",1);q.onsuccess=()=>{const g=q.result.transaction("projekte").objectStore("projekte").getAll();g.onsuccess=()=>r(g.result.map(p=>({name:p.name,haupt:p.haupt})))}}));
   assert.ok(projekt.some(p=>/Hallo Welt in C\+\+/.test(p.name)&&p.haupt==="main.cpp"),JSON.stringify(projekt));
+  // Eigener Agentenkurs: echter Python-Lauf, alte Ausgabe darf geänderten Code nicht freischalten.
+  if(!process.env.SD_OFFLINE){
+   await page.goto(base+"/mein-sd-hub/#kurs=ki-agenten",{waitUntil:"load"});
+   await page.locator(".code-lesson h4",{hasText:"Was macht einen Agenten aus?"}).waitFor();
+   assert.equal(await page.locator("#lessonList button").count(),8);
+   await zuSeite(page,"Jetzt selbst schreiben");
+   const agentInput=page.locator(".ak-seite:not([hidden]) textarea.code-textarea");
+   await page.locator(".ak-seite:not([hidden]) .code-pruefen").click();
+   assert.ok(await page.locator(".ak-seite:not([hidden]) .code-error").count()>0);
+   const answer=await page.evaluate(()=>window.SDAkademieKurse["ki-agenten"][0].aufgabe.loesung);
+   await agentInput.fill(answer);
+   await page.locator(".ak-seite:not([hidden]) button",{hasText:"Ausführen"}).click();
+   await page.waitForFunction(()=>/Ausgeführt/.test(document.querySelector(".ak-seite:not([hidden]) .prog-ausgabe")?.textContent||""),null,{timeout:180000});
+   await agentInput.fill(answer.replace("7, 5","7, 6"));
+   await page.locator(".ak-seite:not([hidden]) .code-pruefen").click();
+   assert.ok(await page.locator(".ak-seite:not([hidden]) .code-error").count()>0,"Alte Ausgabe darf nicht genügen");
+   await agentInput.fill(answer);
+   await page.locator(".ak-seite:not([hidden]) button",{hasText:"Ausführen"}).click();
+   await page.waitForFunction(()=>/Ausgeführt/.test(document.querySelector(".ak-seite:not([hidden]) .prog-ausgabe")?.textContent||""),null,{timeout:180000});
+   await page.locator(".ak-seite:not([hidden]) .code-pruefen").click();
+   assert.equal(await page.locator(".ak-seite:not([hidden]) .code-error").count(),0);
+   await page.locator(".ak-step-nav .ak-weiter:not([disabled])").click();
+   await quizLoesen(page,"ki-agenten",0);await zuSeite(page,"Das merkst du dir");
+   await page.locator(".ak-xp").waitFor();
+   await Promise.all([page.waitForURL(/studio\/index\.html\?projekt=/,{timeout:20000}),page.locator(".code-lesson button",{hasText:"Im Code-Studio öffnen"}).click()]);
+   const agentProjekt=await page.evaluate(()=>new Promise(r=>{const q=indexedDB.open("sdCodeStudio",1);q.onsuccess=()=>{const g=q.result.transaction("projekte").objectStore("projekte").getAll();g.onsuccess=()=>r(g.result.find(p=>p.name.includes("Was macht einen Agenten aus?")))}}));
+   assert.ok(agentProjekt&&agentProjekt.haupt==="main.py");assert.equal(agentProjekt.dateien["main.py"],answer);
+  }
   assert.deepEqual(errors.filter(e=>!/ResizeObserver/.test(e)),[]);
   console.log("Akademie Programmieren: OK"+(process.env.SD_OFFLINE?" (ohne echten Python-Lauf)":""));
  }finally{await browser.close();server.close()}
