@@ -3261,22 +3261,28 @@
     $('btnCloudSave').onclick = async () => {
       if (!requireLoginOrPrompt()) return;
       if (!state.pages.length) { showToast(t('toast_no_pages_to_save')); return; }
+      if ($('btnCloudLoad').disabled || $('btnCloudSave').disabled) return;
+      $('btnCloudLoad').disabled = true;
       $('btnCloudSave').disabled = true;
       showToast(t('toast_cloud_saving'), 15000);
       try {
+        const operation = window.SD_AUTH.beginCloudOperation();
+        const pages = structuredClone(state.pages);
+        const selectedPageId = state.selectedPageId;
+        if (!pages.every(page => cloudPagePath(page.id))) throw new Error('Ungültige Seitenreferenz.');
         const pagesMeta = [];
-        for (const page of state.pages) {
-          await window.SD_AUTH.saveFile('pdf-studio/pages/' + page.id + '.jpg', page.src);
+        for (const page of pages) {
+          await operation.saveFile(cloudPagePath(page.id), page.src);
           pagesMeta.push({
             id: page.id, name: page.name, width: page.width, height: page.height,
             rotation: page.rotation, flipX: page.flipX, flipY: page.flipY,
             drawings: page.drawings || [], overlays: page.overlays || [],
             shapes: page.shapes || [], corrections: page.corrections || [],
-            storagePath: 'pdf-studio/pages/' + page.id + '.jpg'
+            storagePath: cloudPagePath(page.id)
           });
         }
-        await window.SD_AUTH.saveJSON('pdf-studio/project', {
-          pages: pagesMeta, selectedPageId: state.selectedPageId
+        await operation.saveJSON('pdf-studio/project', {
+          pages: pagesMeta, selectedPageId
         });
         showToast(t('toast_cloud_saved'));
       } catch (err) {
@@ -3284,23 +3290,33 @@
         showToast(t('toast_cloud_save_err') + (err && err.message ? err.message : err));
       } finally {
         $('btnCloudSave').disabled = false;
+        $('btnCloudLoad').disabled = false;
       }
     };
 
+    function cloudPagePath(id) {
+      return typeof id === 'string' && /^[a-zA-Z0-9_-]{1,96}$/.test(id) ? 'pdf-studio/pages/' + id + '.jpg' : null;
+    }
+
     $('btnCloudLoad').onclick = async () => {
       if (!requireLoginOrPrompt()) return;
+      if ($('btnCloudSave').disabled || $('btnCloudLoad').disabled) return;
+      $('btnCloudSave').disabled = true;
       $('btnCloudLoad').disabled = true;
       const generation = importGeneration;
       showToast(t('toast_cloud_loading'), 15000);
       try {
-        const data = await window.SD_AUTH.loadJSON('pdf-studio/project');
+        const operation = window.SD_AUTH.beginCloudOperation();
+        const data = await operation.loadJSON('pdf-studio/project');
         if (!data || !data.pages || !data.pages.length) {
           showToast(t('toast_cloud_none_found'));
           return;
         }
+        if (!Array.isArray(data.pages) || !data.pages.every(m => m && cloudPagePath(m.id) && m.storagePath === cloudPagePath(m.id)))
+          throw new Error('Ungültige Seitenreferenz.');
         const newPages = [];
         for (const m of data.pages) {
-          const src = await window.SD_AUTH.loadFileAsDataUrl(m.storagePath);
+          const src = await operation.loadFileAsDataUrl(cloudPagePath(m.id));
           const page = createPageModel(src, m.name, m.width, m.height);
           page.id = m.id;
           page.rotation = m.rotation || 0;
@@ -3312,8 +3328,10 @@
           page.corrections = m.corrections || [];
           newPages.push(page);
         }
+        operation.assertCurrent();
         if (generation !== importGeneration) return;
         if (state.pages.length && !confirm('Aktuelle Seiten hier ersetzen durch den gespeicherten Cloud-Stand?')) return;
+        operation.assertCurrent();
         pushUndoState();
         state.pages = newPages;
         state.selectedPageId = data.selectedPageId || (newPages[0] && newPages[0].id) || null;
@@ -3329,6 +3347,7 @@
         showToast(t('toast_cloud_load_err') + (err && err.message ? err.message : err));
       } finally {
         $('btnCloudLoad').disabled = false;
+        $('btnCloudSave').disabled = false;
       }
     };
 
@@ -7118,7 +7137,7 @@
   </script>
 
   <!-- Konto & Cloud-Synchronisierung (optional - App funktioniert weiter auch ohne Login) -->
-  <script type="module" src="./sd-auth.js?v=5"></script>
+  <script type="module" src="./sd-auth.js?v=8"></script>
   <script src="../i18n-mehr/pdf-studio.js?v=1"></script>
   <script src="../i18n.js?v=1"></script>
   <script src="../i18n-mehr/sprachwahl.js?v=2"></script>

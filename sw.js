@@ -1,9 +1,11 @@
-const CACHE_NAME = 'sd-bewerbungsstudio-v240';
+const CACHE_NAME = 'sd-bewerbungsstudio-v243';
 const APP_FILES = [
   './Lebenslauf_app.html',
   './manifest.json',
   './icon.svg',
-  './sd-auth.js?v=5',
+  './sd-auth.js?v=8',
+  './sd-sync.js?v=2',
+  './sd-sync.js?v=3',
   './i18n.js?v=1',
   './mein-sd-hub/index.html',
   './mein-sd-hub/data.js',
@@ -62,6 +64,7 @@ self.addEventListener('fetch', event => {
     if (/(^|\/)feedback(?:-server|-api)?(\/|$)/.test(url.pathname) || event.request.headers.has('Authorization')) return;
     if (NICHT_CACHEN.test(url.hostname)) return;
   } catch (e) { /* ungueltige URL: normal weiter */ }
+  const versionGenau = /(?:^|\/)sd-(?:auth|sync|ki)\.js$/.test(new URL(event.request.url).pathname);
   // Netzwerk zuerst, damit Änderungen sofort ankommen; nur erfolgreiche
   // Antworten werden zwischengespeichert (nie eine Fehlerseite/404), und nur
   // wenn das Netz nicht erreichbar ist, wird auf den Cache zurückgegriffen.
@@ -72,6 +75,6 @@ self.addEventListener('fetch', event => {
         caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
       }
       return response;
-    }).catch(() => caches.match(event.request).then(r => r || caches.match(event.request, { ignoreSearch: true })))
+    }).catch(() => caches.match(event.request).then(r => r || (versionGenau ? Response.error() : caches.match(event.request, { ignoreSearch: true }))))
   );
 });

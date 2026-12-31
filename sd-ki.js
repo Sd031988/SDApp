@@ -46,8 +46,8 @@
       key_link_gemini: '🔗 Kostenlosen Schlüssel bei Google holen', key_lbl_gemini: 'Dein Gemini-API-Schlüssel',
       gemini_key_hinweis: 'Kostenlos bei Google AI Studio. Deine Texte gehen direkt von deinem Gerät an Google – nicht über uns. Derselbe Schlüssel gilt in allen SD-Apps.',
       key_lbl_openai: 'Dein OpenAI-API-Schlüssel', key_lbl_claude: 'Dein Anthropic-API-Schlüssel (Claude)',
-      key_ph: 'Schlüssel hier einfügen …', key_speichern: 'Schlüssel speichern', key_dauerhaft: 'Dauerhaft in diesem Browser merken',
-      key_gespeichert: '✓ Gespeichert', key_entfernt: 'Schlüssel entfernt',
+      key_ph: 'Schlüssel hier einfügen …', key_speichern: 'Schlüssel speichern', key_sitzung: 'Nur für diese Browser-Tab-Sitzung. Leer speichern entfernt den Schlüssel.',
+      key_gespeichert: '✓ Gespeichert', key_entfernt: 'Schlüssel entfernt', key_speicherfehler: 'Browserspeicher nicht verfügbar; Änderung nicht bestätigt.',
       online_hinweis: 'Du zahlst direkt beim Anbieter nur, was du nutzt (vorher Guthaben aufladen, meist ab 5 $). Deine Texte gehen direkt von deinem Gerät an {firma} – nicht über uns. Derselbe Schlüssel gilt auch im KI-Assistenten.',
       kein_key_online: 'Für {name} ist ein eigener Schlüssel nötig – bitte oben im KI-Bereich eintragen.',
       online_key_falsch: '{name} hat den Schlüssel abgelehnt. Bitte prüfen.',
@@ -130,8 +130,8 @@
       key_link_gemini: '🔗 Get a free key from Google', key_lbl_gemini: 'Your Gemini API key',
       gemini_key_hinweis: 'Free at Google AI Studio. Your texts go directly from your device to Google – not through us. The same key works in all SD apps.',
       key_lbl_openai: 'Your OpenAI API key', key_lbl_claude: 'Your Anthropic API key (Claude)',
-      key_ph: 'Paste key here …', key_speichern: 'Save key', key_dauerhaft: 'Remember permanently in this browser',
-      key_gespeichert: '✓ Saved', key_entfernt: 'Key removed',
+      key_ph: 'Paste key here …', key_speichern: 'Save key', key_sitzung: 'For this browser tab session only. Save empty to remove the key.',
+      key_gespeichert: '✓ Saved', key_entfernt: 'Key removed', key_speicherfehler: 'Browser storage unavailable; change not confirmed.',
       online_hinweis: 'You pay the provider directly for what you use (top up credit first, usually from $5). Your texts go directly from your device to {firma} – not through us. The same key also works in the AI assistant.',
       kein_key_online: '{name} needs your own key – please enter it in the AI section above.',
       online_key_falsch: '{name} rejected the key. Please check it.',
@@ -326,7 +326,7 @@
   }, ONLINE);
   function onlineKey(a) {
     const k = SCHLUESSEL[a].keyStorage;
-    return lesen(sessionStorage, k) || lesen(localStorage, k) || '';
+    return lesen(sessionStorage, k) || '';
   }
   function onlineModell(a) {
     try {
@@ -337,12 +337,11 @@
   }
   function schluesselBoxHtml(a) {
     const o = SCHLUESSEL[a];
-    const dauerhaft = !!lesen(localStorage, o.keyStorage);
     return '<div class="sdki-key">' +
       '<a class="sdki-keylink" href="' + o.link + '" target="_blank" rel="noopener">' + esc(tx('key_link_' + a)) + '</a>' +
       '<label for="sdki-key-' + a + '">' + esc(tx('key_lbl_' + a)) + '</label>' +
-      '<input type="password" id="sdki-key-' + a + '" autocomplete="off" placeholder="' + esc(tx('key_ph')) + '" value="' + esc(onlineKey(a)) + '">' +
-      '<div class="sdki-zeile"><label style="font-weight:normal;display:flex;gap:6px;align-items:center"><input type="checkbox" data-dauerhaft' + (dauerhaft ? ' checked' : '') + '> ' + esc(tx('key_dauerhaft')) + '</label></div>' +
+      '<input type="password" id="sdki-key-' + a + '" autocomplete="off" placeholder="' + esc(tx('key_ph')) + '">' +
+      '<p class="sdki-hinweis">' + esc(tx('key_sitzung')) + '</p>' +
       '<div class="sdki-zeile"><button type="button" class="sdki-btn prim" data-speichern>' + esc(tx('key_speichern')) + '</button><span data-status aria-live="polite"></span></div>' +
       '<p class="sdki-hinweis">' + esc(a === 'gemini' ? tx('gemini_key_hinweis') : tx('online_hinweis', { firma: o.firma })) + '</p>' +
       '</div>';
@@ -353,10 +352,15 @@
     const status = box.querySelector('[data-status]');
     box.querySelector('[data-speichern]').onclick = () => {
       const wert = (feld.value || '').trim();
-      const dauerhaft = box.querySelector('[data-dauerhaft]').checked;
-      try { sessionStorage.removeItem(o.keyStorage); localStorage.removeItem(o.keyStorage); } catch (e) { /* egal */ }
-      if (wert) schreiben(dauerhaft ? localStorage : sessionStorage, o.keyStorage, wert);
-      status.textContent = wert ? tx('key_gespeichert') : tx('key_entfernt');
+      try {
+        localStorage.removeItem(o.keyStorage);
+        if (wert) sessionStorage.setItem(o.keyStorage, wert);
+        else sessionStorage.removeItem(o.keyStorage);
+        feld.value = '';
+        status.textContent = wert ? tx('key_gespeichert') : tx('key_entfernt');
+      } catch {
+        status.textContent = tx('key_speicherfehler');
+      }
     };
   }
 
@@ -599,7 +603,7 @@
   // Gemini (einfacher Text-Aufruf, Gratis-Flash-Modelle)
   // ------------------------------------------------------------
   function geminiKey() {
-    return lesen(sessionStorage, GEMINI_KEY_STORAGE) || lesen(localStorage, GEMINI_KEY_STORAGE) || '';
+    return onlineKey('gemini');
   }
 
   function dateiListe(opt) {
@@ -659,6 +663,7 @@
       if (a === 'openai') {
         antwort = await fetch('https://api.openai.com/v1/responses', {
           method: 'POST',
+          redirect: 'error',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
           body: JSON.stringify({ model: modell, instructions: system,
             input: dateien.length ? [{ role: 'user', content: dateien.map(d => /^image\//.test(d.mime)
@@ -670,6 +675,7 @@
       } else {
         antwort = await fetch('https://api.anthropic.com/v1/messages', {
           method: 'POST',
+          redirect: 'error',
           headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
           body: JSON.stringify({ model: modell, max_tokens: Math.max(1500, opt.maxTokens || 1200), system,
             messages: [{ role: 'user', content: dateien.length ? dateien.map(d => /^image\//.test(d.mime)
@@ -687,7 +693,7 @@
       if (antwort.status === 401 || antwort.status === 403 || /invalid.?api.?key|authentication/i.test(code + ' ' + detail)) throw new Error(tx('online_key_falsch', { name: o.name }));
       if (/insufficient_quota|credit balance|billing/i.test(code + ' ' + detail)) throw new Error(tx('online_guthaben', { firma: o.firma }));
       if (antwort.status === 429) throw new Error(tx('online_rate', { name: o.name }));
-      throw new Error(tx('online_fehler', { name: o.name, status: antwort.status }) + (detail ? ' – ' + detail : ''));
+      throw new Error(tx('online_fehler', { name: o.name, status: antwort.status }));
     }
     const daten = await antwort.json();
     let text = '';

@@ -4,6 +4,10 @@ on:
     paths:
       - 'agent/pc-online/**'
       - '.github/workflows/agent-pc-online.yml'
+  pull_request:
+    paths:
+      - 'agent/pc-online/**'
+      - '.github/workflows/agent-pc-online.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -43,17 +49,19 @@ jobs:
         working-directory: agent/pc-online
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Abhängigkeiten installieren
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Plattformpaket erstellen
         run: npx electron-builder --${{ matrix.target }} --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           name: sd-lotze-online-${{ matrix.platform }}
           path: agent/pc-online/dist/**
